@@ -1,0 +1,295 @@
+// Every note has two times: when it was made and when it was last changed
+const made = (n) => n.made || n.at,
+  edited = (n) => n.at - made(n) > 6e4,
+  clock = (t) => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }),
+  dmy = (t, y) => {
+    const d = new Date(t);
+    return d.toLocaleDateString('en-GB', {
+      day: 'numeric',
+      month: 'short',
+      ...(y || d.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}),
+    });
+  },
+  full8 = (t) =>
+    new Date(t).toLocaleDateString('en-GB', { weekday: 'short' }) + ' ' + dmy(t, 1) + ', ' + clock(t);
+const iso = (t) => {
+  const d = new Date(t),
+    o = -d.getTimezoneOffset(),
+    p = (x) => String(Math.floor(Math.abs(x))).padStart(2, '0');
+  return new Date(t + o * 6e4).toISOString().slice(0, 19) + (o < 0 ? '-' : '+') + p(o / 60) + ':' + p(o % 60);
+};
+const when = (n) =>
+  n.bin
+    ? `<span class="wh"><span>${esc(gone(n))}</span></span>`
+    : `<span class="wh"><time datetime="${iso(made(n))}" title="Created ${full8(made(n))}">${dmy(made(n))}, ${clock(made(n))}</time>${SY.folder && (!navigator.onLine || SY.err) && n !== cur && due(n) ? '<span class="wt">Waiting</span>' : ''}${edited(n) ? `<time datetime="${iso(n.at)}" title="Edited ${full8(n.at)}">Edited ${ago(n.at)}${/^\d+ (min|h|day)/.test(ago(n.at)) ? ' ago' : ''}</time>` : ''}</span>`;
+const stamps = () => {
+  if (!cur) return;
+  $('e8').innerHTML =
+    `<span>Created <time datetime="${iso(made(cur))}">${full8(made(cur))}</time></span><span>${edited(cur) ? `Edited <time datetime="${iso(cur.at)}">${full8(cur.at)}</time>` : 'Not edited since'}</span>`;
+};
+const il = (s) =>
+  esc(s)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*([^*\s][^*]*)\*/g, '<em>$1</em>')
+    .replace(/\[\[([^\]]+)\]\]/g, '<span class="lk" role="link" tabindex="0" data-l="$1">$1</span>')
+    .replace(/(^|\s)#([\p{L}\p{N}_-]+)/gu, '$1<span class="hs">#$2</span>');
+function md(b) {
+  const o = [];
+  let L = null,
+    P = [];
+  const fp = () => {
+      if (P.length) o.push('<p>' + P.join('<br>') + '</p>');
+      P = [];
+    },
+    fl = () => {
+      if (L) o.push(`<${L[0]}>${L[1].join('')}</${L[0]}>`);
+      L = null;
+    };
+  b.split('\n').forEach((l, i) => {
+    let m;
+    if ((m = l.match(/^\s*[-*] \[([ xX])\] ?(.*)/))) {
+      fp();
+      fl();
+      const on = m[1] !== ' ';
+      o.push(
+        `<div class="ck ${on ? 'on' : ''}" data-ck="${i}" role="checkbox" tabindex="0" aria-checked="${on}"><b>${on ? '✓' : ''}</b><span>${il(m[2])}</span></div>`,
+      );
+    } else if ((m = l.match(/^\s*[-*] (.*)/))) {
+      fp();
+      if (!L || L[0] !== 'ul') {
+        fl();
+        L = ['ul', []];
+      }
+      L[1].push('<li>' + il(m[1]) + '</li>');
+    } else if ((m = l.match(/^\s*\d+[.)] (.*)/))) {
+      fp();
+      if (!L || L[0] !== 'ol') {
+        fl();
+        L = ['ol', []];
+      }
+      L[1].push('<li>' + il(m[1]) + '</li>');
+    } else {
+      fl();
+      if ((m = l.match(/^(#{1,4}) (.*)/))) {
+        fp();
+        o.push(`<h${m[1].length > 1 ? 4 : 3}>${il(m[2])}</h${m[1].length > 1 ? 4 : 3}>`);
+      } else if (/^(---+|\*\*\*+)$/.test(l.trim())) {
+        fp();
+        o.push('<hr>');
+      } else if ((m = l.match(/^> ?(.*)/))) {
+        fp();
+        o.push('<blockquote>' + il(m[1]) + '</blockquote>');
+      } else if (!l.trim()) fp();
+      else P.push(il(l));
+    }
+  });
+  fp();
+  fl();
+  return o.join('');
+}
+const BLANK =
+  'data:image/svg+xml,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 3"><path fill="#8883" d="M0 0h4v3H0z"/></svg>',
+  );
+let mdt = 0;
+async function fetchMedia(n, k) {
+  const u = k === 'img' ? 'url' : 'aurl',
+    d = n[k];
+  if (!d || d instanceof Blob || n[u] || (n['_l' + k] && Date.now() - n['_l' + k] < 8000)) return;
+  n['_l' + k] = Date.now();
+  try {
+    let b = await mGet(d.n);
+    if (!b && d.id && navigator.onLine && SY.folder) {
+      b = await (await api('files/' + d.id + '?alt=media')).blob();
+      await mPut(d.n, b);
+    }
+    if (b && n[k] === d) {
+      n[u] = URL.createObjectURL(b);
+      clearTimeout(mdt);
+      mdt = setTimeout(() => {
+        if (cur && (cur.img || cur.audio) && $('ed').open && !write) ed();
+        if (!cur || docked()) draw();
+      }, 140);
+    }
+  } catch (e) {}
+}
+const pic = (n) =>
+    !n.img
+      ? ''
+      : n.img instanceof Blob
+        ? n.url || (n.url = URL.createObjectURL(n.img))
+        : n.url || (fetchMedia(n, 'img'), BLANK),
+  snd = (n) =>
+    !n.audio
+      ? ''
+      : n.audio instanceof Blob
+        ? n.aurl || (n.aurl = URL.createObjectURL(n.audio))
+        : n.aurl || (fetchMedia(n, 'audio'), '');
+const isLoose = (n) => !n.lk && !tagsOf(n).some((t) => !yr(t));
+const listDone = (b) => {
+  const m = b.match(/^\s*[-*] \[[ xX]\]/gm);
+  return m ? m.filter((x) => /x/i.test(x)).length + ' of ' + m.length + ' done' : '';
+};
+const wave = (n) =>
+    `<div class="wv" aria-hidden="true">${(n.pk || Array(26).fill(0.15)).map((p) => `<i style="height:${Math.round(4 + p * 32)}px"></i>`).join('')}</div>`,
+  mmss = (x) => Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0');
+function card(n) {
+  if (n.lk && !n.bin)
+    return `<div data-f="${esc(n.id)}" class="card lkd${slc(n)}" role="button" tabindex="0" data-n="${esc(n.id)}"><span class="tk" aria-hidden="true">${tickIco}</span><div class="lkc">${ico('lock8')}<span dir="auto">${esc(name(n))}</span></div><footer>${when(n)}</footer></div>`;
+  const g = tagsOf(n),
+    j = joined(n).length,
+    w = words(n),
+    k = n.img
+      ? 'photo'
+      : n.audio
+        ? 'voice'
+        : q
+          ? ''
+          : !n.t && w > 7 && w < 30 && !/^\s*([-*]|\d+\.) /m.test(n.b)
+            ? 'idea'
+            : w > 28 && !/^\s*([-*]|\d+[.)]) /m.test(n.b)
+              ? 'long'
+              : '',
+    o = `<div data-f="${esc(n.id)}" class="card ${k} ${cur === n && docked() ? 'sel' : ''}${slc(n)}" role="button" tabindex="0" ${SEL.size ? `aria-pressed="${SEL.has(n.id)}" ` : ''}data-n="${esc(n.id)}"><span class="tk" aria-hidden="true">${tickIco}</span>`,
+    f = `<footer>${g.map((t) => `<span class="tl1" style="${col(t)}">${esc(t)}</span>`).join('')}${j ? `<b>${j} ${j > 1 ? 'links' : 'link'}</b>` : ''}${when(n)}</footer>`;
+  if (k === 'photo') {
+    const d =
+      listDone(n.b) ||
+      n.b
+        .replace(/[#*>\[\]]/g, '')
+        .split('\n')[0]
+        .slice(0, 60);
+    return (
+      o +
+      `<img src="${esc(pic(n))}" alt="">${n.im && n.im.length ? `<span class="mor">+${n.im.length}</span>` : ''}<div class="cp">${n.t ? `<h3 dir="auto">${esc(n.t)}</h3>` : ''}${d ? `<p dir="auto">${esc(d)}</p>` : ''}${when(n)}</div></div>`
+    );
+  }
+  if (k === 'voice')
+    return (
+      o +
+      `<div class="vp"><button data-play="${esc(n.id)}" aria-label="Play ${esc(name(n))}">${ico(playing && playing.id === n.id ? 'stop' : 'play')}</button>${wave(n)}</div>${auto.test(n.t) && !n.b ? `<button class="ask" data-ab="${esc(n.id)}">What is it about?</button>` : `<h3 dir="auto">${esc(auto.test(n.t) ? brief(n.b) : name(n))}</h3>`}${n.b ? `<div class="t md" dir="auto">${q && !n.bin ? hitline(n) : md(n.b)}</div>` : ''}<footer><span>${mmss(n.sec || 0)}</span>${g.map((t) => `<span>${esc(t)}</span>`).join('')}${when(n)}</footer></div>`
+    );
+  return (
+    o +
+    `${n.t ? `<h3 dir="auto">${esc(n.t)}</h3>` : ''}<div class="t md" dir="auto">${q && !n.bin ? hitline(n) : md(n.b)}</div>${f}</div>`
+  );
+}
+let playing = null;
+function play(id) {
+  const n = N.find((x) => x.id === id),
+    was = playing;
+  if (was) {
+    was.a.pause();
+    playing = null;
+  }
+  if (!was || was.id !== id) {
+    if (!snd(n)) {
+      draw();
+      setTimeout(() => (n.aurl ? play(id) : toast("This recording isn't on this device yet.")), 1200);
+      return;
+    }
+    const a = new Audio(snd(n));
+    playing = { id, a };
+    a.onended = () => {
+      playing = null;
+      draw();
+    };
+    a.play().catch(() => {
+      playing = null;
+      draw();
+    });
+  }
+  draw();
+}
+let wt = 0;
+function wall(el, ns) {
+  const w = el.clientWidth,
+    k = Math.max(w < 300 ? 1 : 2, Math.floor((w + 14) / 246));
+  el.innerHTML = '<div></div>'.repeat(k);
+  const c = [...el.children];
+  const put = (n) => {
+      const m = c.reduce((a, b) => (b.offsetHeight < a.offsetHeight - 4 ? b : a));
+      m.insertAdjacentHTML('beforeend', card(n));
+    },
+    me = wt;
+  let i = 0;
+  // What you can see comes first, the rest follows in small batches
+  const far = Math.max(scrollY, keepY) + innerHeight * 1.6;
+  while (
+    i < ns.length &&
+    (i < k * 3 || i % k || Math.min(...c.map((x) => x.getBoundingClientRect().bottom + scrollY)) < far)
+  )
+    put(ns[i++]);
+  const more = () => {
+    if (me !== wt) return;
+    const t = performance.now();
+    while (i < ns.length && performance.now() - t < 7) put(ns[i++]);
+    if (i < ns.length) setTimeout(more, 12);
+  };
+  if (i < ns.length) setTimeout(more, 420);
+}
+const docked = () => innerWidth >= 1180;
+let od = 0;
+const later = () => {
+  clearTimeout(od);
+  od = setTimeout(() => {
+    if (cur && docked() && view !== 'map' && !$('zen').open) draw();
+  }, 350);
+};
+const VS = [
+  ['notes', 'Notes'],
+  ['index', 'Index'],
+  ['map', 'Map'],
+];
+function chrome() {
+  const at = allTags();
+  $('navs').innerHTML =
+    VS.map(
+      ([v, l]) =>
+        `<button data-v="${v}" ${view === v && !(v === 'index' && loose) ? 'aria-current="page"' : ''}>${l}${v === 'notes' ? `<span>${N.length}</span>` : ''}</button>`,
+    ).join('') + sideNav();
+  $('tags').innerHTML = sideTags(at);
+  $('mt').innerHTML =
+    `<button data-a="all" aria-pressed="${!tag && !(view === 'index' && loose)}">Everything</button>` +
+    at.map(([t]) => `<button data-t="${esc(t)}" aria-pressed="${tag === t}">${esc(t)}</button>`).join('');
+  $('bot').innerHTML =
+    `<button data-v="notes" aria-label="Notes" ${view === 'notes' ? 'aria-current="page"' : ''}>${ico('notes')}Notes</button><button data-v="index" aria-label="Index" ${view === 'index' ? 'aria-current="page"' : ''}>${ico('index')}Index</button><button data-v="map" aria-label="Map" ${view === 'map' ? 'aria-current="page"' : ''}>${ico('map')}Map</button><button class="talk" data-a="talk" aria-label="Talk to make a note">${ico('mic')}</button><button class="pn" data-a="write" aria-haspopup="menu" aria-label="Write. Hold for a quick note">${ico('pen')}</button>`;
+}
+function draw0() {
+  wt++;
+  LV++;
+  chrome();
+  const v = $('v'),
+    L = hits();
+  if (sim) {
+    cancelAnimationFrame(sim.raf);
+    sim = null;
+  }
+  if (view === 'notes') {
+    const p = L.filter((n) => n.pin),
+      r = L.filter((n) => !n.pin);
+    v.innerHTML =
+      oldDay() +
+      (L.length
+        ? (p.length ? '<h2 class="s">Pinned</h2><div class="wall" id="w1"></div>' : '') +
+          (r.length
+            ? (p.length ? '<h2 class="s">Everything else</h2>' : '') + '<div class="wall" id="w2"></div>'
+            : '')
+        : N.length
+          ? '<div class="none">Nothing here. Try another word or tag.</div>'
+          : SY.folder
+            ? `<div class="none">${SY.run ? 'Reading your folder' : 'No notes yet. Press the pen to write your first one.'}</div>`
+            : '<div class="hero"><h2>Notes that live in your own Google Drive</h2><p>Every note is a plain Markdown file in a folder you choose. Write here or there, and both stay the same.</p><button class="nw" data-a="drive">Connect Google Drive</button><button class="b" data-a="quick">Write first</button></div>');
+    if (p.length) wall($('w1'), p);
+    if (r.length) wall($('w2'), r);
+  } else if (view === 'index') index(L);
+  else if (view === 'trash') trash();
+  else if (view === 'cols') cols();
+  else map(L);
+  fltDraw(L);
+  if (SEL.size) selPaint();
+}
+const kind = (n) =>
+  n.audio ? 'Voice' : n.img ? 'Photo' : /^\s*[-*] \[/m.test(n.b) ? 'List' : words(n) > 45 ? 'Long' : 'Quick';

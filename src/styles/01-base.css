@@ -1,0 +1,331 @@
+@property --bg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #888;
+}
+@property --card {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #888;
+}
+@property --ink {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #888;
+}
+@property --go {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #888;
+}
+@property --on {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #888;
+}
+@property --say {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #888;
+}
+@property --soft {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #888;
+}
+@property --body {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #888;
+}
+@property --line {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #888;
+}
+@property --field {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #888;
+}
+@property --edge {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #888;
+}
+@property --ring {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #888;
+}
+@property --c0 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #888;
+}
+@property --c1 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #888;
+}
+@property --c2 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #888;
+}
+@property --c3 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #888;
+}
+@property --c4 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #888;
+}
+@property --c5 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #888;
+}
+@property --c6 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #888;
+}
+@property --la {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #888;
+}
+@property --l1 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #888;
+}
+@property --l2 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #888;
+}
+@property --l3 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #888;
+}
+@property --l4 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #888;
+}
+@property --l5 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #888;
+}
+@property --l6 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #888;
+}
+@property --wd {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #888;
+}
+@property --rm {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #888;
+}
+@property --b1 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #888;
+}
+@property --b2 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #888;
+}
+@property --b3 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #888;
+}
+@property --b4 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #888;
+}
+@property --r {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 12px;
+}
+@property --gl {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+html.lively {
+  transition:
+    --bg 0.42s ease,
+    --card 0.42s ease,
+    --ink 0.42s ease,
+    --go 0.42s ease,
+    --on 0.42s ease,
+    --say 0.42s ease,
+    --soft 0.42s ease,
+    --body 0.42s ease,
+    --line 0.42s ease,
+    --field 0.42s ease,
+    --edge 0.42s ease,
+    --ring 0.42s ease,
+    --c0 0.42s ease,
+    --c1 0.42s ease,
+    --c2 0.42s ease,
+    --c3 0.42s ease,
+    --c4 0.42s ease,
+    --c5 0.42s ease,
+    --c6 0.42s ease,
+    --r 0.42s ease;
+}
+@font-face {
+  font-family: 'Google Sans L';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(fonts/google-sans.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Google Sans L';
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(fonts/google-sans-italic.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Figtree L';
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url(fonts/figtree.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Nunito L';
+  font-style: normal;
+  font-weight: 200 1000;
+  font-display: swap;
+  src: url(fonts/nunito.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Atkinson L';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url(fonts/atkinson.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Literata L';
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url(fonts/literata.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Courier L';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/courier.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Courier L';
+  font-style: normal;
+  font-weight: 600 700;
+  font-display: swap;
+  src: url(fonts/courier-bold.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Vazirmatn L';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range:
+    U+600-6FF, U+750-77F, U+870-88E, U+890-891, U+898-8E1, U+8E3-8FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+  src: url(fonts/vazirmatn.woff2) format('woff2');
+}
+:root {
+  color-scheme: light dark;
+  --c0: light-dark(#cf8420, #e0a24c);
+  --c1: light-dark(#4f9a52, #79bd7b);
+  --c2: light-dark(#3f86c4, #70aee4);
+  --c3: light-dark(#cc5876, #e78aa2);
+  --c4: light-dark(#7c62d6, #a893ee);
+  --c5: light-dark(#2f9488, #5fbfb3);
+  --c6: light-dark(#a08a12, #cdb845);
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html,
+body {
+  height: 100%;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.5 var(--ui);
+  overflow-x: clip;
+}
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+}
+:focus-visible {
+  outline: 2px solid var(--go);
+  outline-offset: 2px;
+}
+svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+[hidden] {
+  display: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -92,11 +92,31 @@ For older versions, Leaves asks Drive to keep the last version for good before e
 | `manifest.webmanifest`, `icon-*.png`, `logo.svg` | Installing and icons |
 | `privacy.html` | Privacy policy |
 | `helper/worker.js` | The sign-in helper, which runs on Cloudflare |
+| `src/` | The parts the app is built from |
+| `tests/` | Tests that use made-up notes and a stand-in for Google Drive |
 | `docs/` | These pages |
 
-There are no packages to install. `index.html`, `app.js` and `look.js` are put together from smaller parts that aren't in this repository, so the code in them is dense. A change made directly in them is overwritten by the next release.
+## Change the app
 
-**The version number:** `sw.js` starts with a version, `V`. Devices keep using their stored copy until it changes, so any edit to the app's files needs a new `V`. `config.js` is the exception: it's fetched fresh when online.
+`index.html`, `app.js`, `look.js` and `sw.js` are built from `src/`. **Don't edit them directly,** because the next build overwrites them.
+
+| In `src/` | What's there |
+|---|---|
+| `app/` | The code, one file per feature, such as `19-trash.js` |
+| `styles/` | The styles, one file per area |
+| `fonts/` | Fonts, which the build puts inside the page |
+| `page.html` | The page itself |
+| `look.js`, `sw.js` | Themes, and offline use |
+| `build.py` | Puts it all together |
+
+1. Change a file in `src/`.
+2. Run `python3 src/build.py`. It needs only Python 3, and no packages.
+3. Run `tests/run.sh`. The top of that file says what it needs.
+4. Commit everything, including the built files. GitHub Pages serves those.
+
+The files in `app/` are joined in the order of their numbers and share one scope. So two files can't both declare the same name at the top level.
+
+The build gives `sw.js` a new version number whenever the app changes. Devices keep their stored copy until that number changes. `config.js` is fetched fresh when online, but run the build after changing it too, because the security line in `index.html` has to name your helper.
 
 ## Links into the app
 

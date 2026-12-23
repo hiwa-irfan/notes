@@ -1,43 +1,219 @@
+// Built by src/build.py. Change the files in src/, not this one.
 'use strict';
 // GitHub opens /Notes/ and /notes/ alike, Google does not: always use the lowercase address
-if(/\.github\.io$/.test(location.hostname)&&location.pathname!==location.pathname.toLowerCase()&&navigator.onLine)location.replace(location.pathname.toLowerCase()+location.search+location.hash);
+if (
+  /\.github\.io$/.test(location.hostname) &&
+  location.pathname !== location.pathname.toLowerCase() &&
+  navigator.onLine
+)
+  location.replace(location.pathname.toLowerCase() + location.search + location.hash);
 {
-// Colours and font of the whole app. Kept per browser.
-if(window.top!==window)document.documentElement.hidden=true;
-const el=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)');
-const BASE=[
- ['clear','Clear',['#f0f1f1','#ffffff','#1b1d20','#0f6b5c'],['#151718','#1f2224','#eceeee','#5cc4ae'],12],
- ['snow','Snow',['#ffffff','#f5f6f8','#16181d','#2459d6'],['#0e1014','#191c22','#eef0f4','#8fb0ff'],14],
- ['sea','Sea',['#dfeaf2','#ffffff','#10283a','#0b6796'],['#0d1d29','#152b3b','#e2eef6','#6cc3ef'],16],
- ['sage','Sage',['#dde6d9','#fafcf8','#20301f','#3b6b33'],['#141c14','#1f2a1e','#e7efe4','#9acb8c'],12],
- ['rose','Rose',['#f6dfe4','#fffafb','#3b1621','#ab2f55'],['#22131a','#321d26','#f8e6eb','#f38fae'],20],
- ['lilac','Lilac',['#e6e0f5','#fdfcff','#251c3d','#6540bd'],['#181327','#251e39','#ece7f9','#b59cf5'],18],
- ['butter','Butter',['#fbe58c','#fffdf2','#2c2407','#7a5600'],['#1e1a0c','#2d2714','#f7f0d6','#f0c84a'],14],
- ['ink','Ink',['#ffffff','#ffffff','#000000','#000000'],['#000000','#0d0d0d','#ffffff','#ffffff'],4]
-].map(([id,name,l,d,r])=>({id,name,l,d,r}));
-const FONTS=[['google','Google Sans','"Google Sans L"',.86,600],['figtree','Figtree','Figtree L',.86,600],['nunito','Nunito','Nunito L',.87,700],['atkinson','Atkinson','Atkinson L',.88,600],['literata','Literata','Literata L',.86,500],['courier','Courier','Courier L',.84,700],['device','Device font','system-ui',.86,600]];
-const lum=h=>{const c=[1,3,5].map(i=>{const v=parseInt(h.substr(i,2),16)/255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
-const con=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
-const mix=(a,b,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*k+parseInt(b.substr(i,2),16)*(1-k)).toString(16).padStart(2,'0')).join('');
-const reach=(from,to,bg,min)=>{let k=1,c=from;while(k>0&&con(c,bg)<min){k-=.05;c=mix(from,to,Math.max(0,k))}return c};
-const both=(p,min,k)=>{let c=k;for(;c<1;c+=.04){const s=mix(p[2],p[0],c);if(con(s,p[0])>=min&&con(s,p[1])>=min)return s}return p[2]};
-const hsl=h=>{const[r,g,b]=[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255),M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2,d=M-m;if(!d)return[0,0,l];const H=M===r?((g-b)/d+6)%6:M===g?(b-r)/d+2:(r-g)/d+4;return[H*60,d/(1-Math.abs(2*l-1)),l]};
-const hex=(h,s,l)=>{const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')};return '#'+f(0)+f(8)+f(4)};
-// The other mode of a theme the person makes, worked out from its colours.
-const flip=(p,toDark)=>{const[bh,bs]=hsl(p[0]),[ah,as]=hsl(p[3]),s=Math.min(bs,.28);return toDark?[hex(bh,s,.09),hex(bh,s*.85,.145),hex(bh,s*.6,.93),hex(ah,Math.min(as,.75),.7)]:[hex(bh,Math.min(bs,.5),.92),'#ffffff',hex(bh,Math.min(bs,.4),.12),hex(ah,Math.min(as,.8),.32)]};
-let S={mode:'light',theme:'snow',font:'google',mine:[]};
-try{const v=JSON.parse(localStorage.getItem('leaves-look'));if(v&&Array.isArray(v.mine))S={...S,...v}}catch(e){}
-const L=window.Look={S,BASE,FONTS,con,flip,all:()=>[...BASE,...S.mine],
- dark:()=>S.mode==='dark'||S.mode==='device'&&mq.matches,
- now:()=>L.all().find(t=>t.id===S.theme)||BASE[1],
- pal:t=>L.dark()?t.d:t.l,
- keep(){try{localStorage.setItem('leaves-look',JSON.stringify(S))}catch(e){}},
- apply(){const t=L.now(),p=L.pal(t),[bg,card,ink,ac]=p,f=FONTS.find(x=>x[0]===S.font)||FONTS[0],v=(k,x)=>el.style.setProperty('--'+k,x);
-  el.dataset.theme=L.dark()?'dark':'light';
-  const go=reach(ac,ink,card,3.2),say=L.dark()?reach(mix(ac,bg,.42),'#000000','#ffffff',5):reach(ac,'#000000','#ffffff',4.6);
-  const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=bg;  v('bg',bg);v('card',card);v('ink',ink);v('go',go);v('on',con('#ffffff',go)>=con('#101214',go)?'#ffffff':'#101214');v('say',say);
-  v('soft',both(p,4.6,.62));v('body',both(p,7,.84));v('line',mix(ink,card,.13));v('field',mix(ink,bg,.075));v('edge',mix(ink,bg,.1));v('ring',mix(ink,card,.5));v('r',t.r+'px');
-  const fam=`${f[2].includes(' ')&&!f[2].includes('"')?'"'+f[2]+'"':f[2]},"Vazirmatn L",system-ui,sans-serif`;v('ui',fam);v('read',fam);v('ts',f[3]);v('tw',f[4])},
- set(o){Object.assign(S,o);L.apply();L.keep();clearTimeout(L.t);L.t=setTimeout(()=>L.faded&&L.faded(),460)}};
-L.apply();mq.addEventListener('change',()=>{L.apply();L.redraw&&L.redraw()});
+  // Colours and font of the whole app. Kept per browser.
+  if (window.top !== window) document.documentElement.hidden = true;
+  const el = document.documentElement,
+    mq = matchMedia('(prefers-color-scheme: dark)');
+  const BASE = [
+    [
+      'clear',
+      'Clear',
+      ['#f0f1f1', '#ffffff', '#1b1d20', '#0f6b5c'],
+      ['#151718', '#1f2224', '#eceeee', '#5cc4ae'],
+      12,
+    ],
+    [
+      'snow',
+      'Snow',
+      ['#ffffff', '#f5f6f8', '#16181d', '#2459d6'],
+      ['#0e1014', '#191c22', '#eef0f4', '#8fb0ff'],
+      14,
+    ],
+    [
+      'sea',
+      'Sea',
+      ['#dfeaf2', '#ffffff', '#10283a', '#0b6796'],
+      ['#0d1d29', '#152b3b', '#e2eef6', '#6cc3ef'],
+      16,
+    ],
+    [
+      'sage',
+      'Sage',
+      ['#dde6d9', '#fafcf8', '#20301f', '#3b6b33'],
+      ['#141c14', '#1f2a1e', '#e7efe4', '#9acb8c'],
+      12,
+    ],
+    [
+      'rose',
+      'Rose',
+      ['#f6dfe4', '#fffafb', '#3b1621', '#ab2f55'],
+      ['#22131a', '#321d26', '#f8e6eb', '#f38fae'],
+      20,
+    ],
+    [
+      'lilac',
+      'Lilac',
+      ['#e6e0f5', '#fdfcff', '#251c3d', '#6540bd'],
+      ['#181327', '#251e39', '#ece7f9', '#b59cf5'],
+      18,
+    ],
+    [
+      'butter',
+      'Butter',
+      ['#fbe58c', '#fffdf2', '#2c2407', '#7a5600'],
+      ['#1e1a0c', '#2d2714', '#f7f0d6', '#f0c84a'],
+      14,
+    ],
+    [
+      'ink',
+      'Ink',
+      ['#ffffff', '#ffffff', '#000000', '#000000'],
+      ['#000000', '#0d0d0d', '#ffffff', '#ffffff'],
+      4,
+    ],
+  ].map(([id, name, l, d, r]) => ({ id, name, l, d, r }));
+  const FONTS = [
+    ['google', 'Google Sans', '"Google Sans L"', 0.86, 600],
+    ['figtree', 'Figtree', 'Figtree L', 0.86, 600],
+    ['nunito', 'Nunito', 'Nunito L', 0.87, 700],
+    ['atkinson', 'Atkinson', 'Atkinson L', 0.88, 600],
+    ['literata', 'Literata', 'Literata L', 0.86, 500],
+    ['courier', 'Courier', 'Courier L', 0.84, 700],
+    ['device', 'Device font', 'system-ui', 0.86, 600],
+  ];
+  const lum = (h) => {
+    const c = [1, 3, 5].map((i) => {
+      const v = parseInt(h.substr(i, 2), 16) / 255;
+      return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  };
+  const con = (a, b) => {
+    const x = lum(a),
+      y = lum(b);
+    return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+  };
+  const mix = (a, b, k) =>
+    '#' +
+    [1, 3, 5]
+      .map((i) =>
+        Math.round(parseInt(a.substr(i, 2), 16) * k + parseInt(b.substr(i, 2), 16) * (1 - k))
+          .toString(16)
+          .padStart(2, '0'),
+      )
+      .join('');
+  const reach = (from, to, bg, min) => {
+    let k = 1,
+      c = from;
+    while (k > 0 && con(c, bg) < min) {
+      k -= 0.05;
+      c = mix(from, to, Math.max(0, k));
+    }
+    return c;
+  };
+  const both = (p, min, k) => {
+    let c = k;
+    for (; c < 1; c += 0.04) {
+      const s = mix(p[2], p[0], c);
+      if (con(s, p[0]) >= min && con(s, p[1]) >= min) return s;
+    }
+    return p[2];
+  };
+  const hsl = (h) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.substr(i, 2), 16) / 255),
+      M = Math.max(r, g, b),
+      m = Math.min(r, g, b),
+      l = (M + m) / 2,
+      d = M - m;
+    if (!d) return [0, 0, l];
+    const H = M === r ? ((g - b) / d + 6) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return [H * 60, d / (1 - Math.abs(2 * l - 1)), l];
+  };
+  const hex = (h, s, l) => {
+    const a = s * Math.min(l, 1 - l),
+      f = (n) => {
+        const k = (n + h / 30) % 12;
+        return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))))
+          .toString(16)
+          .padStart(2, '0');
+      };
+    return '#' + f(0) + f(8) + f(4);
+  };
+  // The other mode of a theme the person makes, worked out from its colours.
+  const flip = (p, toDark) => {
+    const [bh, bs] = hsl(p[0]),
+      [ah, as] = hsl(p[3]),
+      s = Math.min(bs, 0.28);
+    return toDark
+      ? [hex(bh, s, 0.09), hex(bh, s * 0.85, 0.145), hex(bh, s * 0.6, 0.93), hex(ah, Math.min(as, 0.75), 0.7)]
+      : [
+          hex(bh, Math.min(bs, 0.5), 0.92),
+          '#ffffff',
+          hex(bh, Math.min(bs, 0.4), 0.12),
+          hex(ah, Math.min(as, 0.8), 0.32),
+        ];
+  };
+  let S = { mode: 'light', theme: 'snow', font: 'google', mine: [] };
+  try {
+    const v = JSON.parse(localStorage.getItem('leaves-look'));
+    if (v && Array.isArray(v.mine)) S = { ...S, ...v };
+  } catch (e) {}
+  const L = (window.Look = {
+    S,
+    BASE,
+    FONTS,
+    con,
+    flip,
+    all: () => [...BASE, ...S.mine],
+    dark: () => S.mode === 'dark' || (S.mode === 'device' && mq.matches),
+    now: () => L.all().find((t) => t.id === S.theme) || BASE[1],
+    pal: (t) => (L.dark() ? t.d : t.l),
+    keep() {
+      try {
+        localStorage.setItem('leaves-look', JSON.stringify(S));
+      } catch (e) {}
+    },
+    apply() {
+      const t = L.now(),
+        p = L.pal(t),
+        [bg, card, ink, ac] = p,
+        f = FONTS.find((x) => x[0] === S.font) || FONTS[0],
+        v = (k, x) => el.style.setProperty('--' + k, x);
+      el.dataset.theme = L.dark() ? 'dark' : 'light';
+      const go = reach(ac, ink, card, 3.2),
+        say = L.dark()
+          ? reach(mix(ac, bg, 0.42), '#000000', '#ffffff', 5)
+          : reach(ac, '#000000', '#ffffff', 4.6);
+      const tc = document.querySelector('meta[name=theme-color]');
+      if (tc) tc.content = bg;
+      v('bg', bg);
+      v('card', card);
+      v('ink', ink);
+      v('go', go);
+      v('on', con('#ffffff', go) >= con('#101214', go) ? '#ffffff' : '#101214');
+      v('say', say);
+      v('soft', both(p, 4.6, 0.62));
+      v('body', both(p, 7, 0.84));
+      v('line', mix(ink, card, 0.13));
+      v('field', mix(ink, bg, 0.075));
+      v('edge', mix(ink, bg, 0.1));
+      v('ring', mix(ink, card, 0.5));
+      v('r', t.r + 'px');
+      const fam = `${f[2].includes(' ') && !f[2].includes('"') ? '"' + f[2] + '"' : f[2]},"Vazirmatn L",system-ui,sans-serif`;
+      v('ui', fam);
+      v('read', fam);
+      v('ts', f[3]);
+      v('tw', f[4]);
+    },
+    set(o) {
+      Object.assign(S, o);
+      L.apply();
+      L.keep();
+      clearTimeout(L.t);
+      L.t = setTimeout(() => L.faded && L.faded(), 460);
+    },
+  });
+  L.apply();
+  mq.addEventListener('change', () => {
+    L.apply();
+    L.redraw && L.redraw();
+  });
 }

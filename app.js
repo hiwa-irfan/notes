@@ -1,819 +1,9068 @@
-'use strict';{
-const $=i=>document.getElementById(i),E={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'},esc=s=>String(s).replace(/[&<>"']/g,c=>E[c]);
-const I={dots:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>',col:'<path d="M4 5h9M4 10h9M4 15h5M17 11v8M13 15h8"/>',past:'<path d="M4 12a8 8 0 1 0 2.500-5.800M4 4v4.500h4.500M12 8v4.500l3 2"/>',lock8:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',out:'<path d="M12 15V4M7.500 8 12 3.500 16.500 8M5 13v5.500A1.500 1.500 0 0 0 6.500 20h11a1.500 1.500 0 0 0 1.500-1.500V13"/>',notes:'<rect x="3" y="3" width="8" height="11" rx="2"/><rect x="13" y="3" width="8" height="6" rx="2"/><rect x="13" y="12" width="8" height="9" rx="2"/><rect x="3" y="17" width="8" height="4" rx="1.5"/>',index:'<path d="M3 6h18M3 12h18M3 18h18M9 6v12"/>',map:'<circle cx="6" cy="6" r="3"/><circle cx="18" cy="9" r="3"/><circle cx="9" cy="18" r="3"/><path d="m9 7 6 1.4M7 9l1.4 6M16 11.4 11 16"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',list:'<path d="m3 6 1.5 1.5L7 5M3 13l1.5 1.5L7 12M11 6h10M11 13h10M11 19h10M4 19h2"/>',pic:'<rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="12" cy="12.5" r="3.6"/><path d="M8 5l1.5-2h5L16 5"/>',pen:'<path d="M4 20h4L20 8l-4-4L4 16zM14 6l4 4"/>',look:'<path d="M12 3a9 9 0 1 0 0 18c1.6 0 2-1 1.6-2.1-.5-1.50 .4-2.900 2-2.900H18a3 3 0 0 0 3-3C21 7 17 3 12 3z"/><path d="M7.500 11h.01M11 7.500h.01M16 9h.01" stroke-width="2.600"/>',bolt:'<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>',type:'<path d="M7 9V4h10v5M5 17v3h14v-3M7 12h.01M12 12h.01M17 12h.01M9 14.5h6"/><rect x="3" y="9" width="18" height="8" rx="2"/>',play:'<path d="M7 4v16l13-8z"/>',done:'<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.700 2.700L16 9.500"/>',cross:'<path d="M6 6l12 12M18 6 6 18"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',back:'<path d="M19 12H5M11 6l-6 6 6 6"/>',pin:'<path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8"/>',full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5a1.5 1.5 0 0 0-1.5-1.5h-9A1.5 1.5 0 0 0 4 5v9.500A1.500 1.500 0 0 0 5.500 16H8"/>',bin:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'},ico=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
-document.querySelectorAll('[data-i]').forEach(b=>b.innerHTML=ico(b.dataset.i));
-const H=36e5,D=24*H;
-let N=[],view='notes',tag='',q='',cur=null,write=false,loose=false,sim=null;
+// Built by src/build.py. Change the files in src/, not this one.
+'use strict';
+{
+const $ = (i) => document.getElementById(i),
+  E = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' },
+  esc = (s) => String(s).replace(/[&<>"']/g, (c) => E[c]);
+const I = {
+    dots: '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>',
+    col: '<path d="M4 5h9M4 10h9M4 15h5M17 11v8M13 15h8"/>',
+    past: '<path d="M4 12a8 8 0 1 0 2.500-5.800M4 4v4.500h4.500M12 8v4.500l3 2"/>',
+    lock8: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    out: '<path d="M12 15V4M7.500 8 12 3.500 16.500 8M5 13v5.500A1.500 1.500 0 0 0 6.500 20h11a1.500 1.500 0 0 0 1.500-1.500V13"/>',
+    notes:
+      '<rect x="3" y="3" width="8" height="11" rx="2"/><rect x="13" y="3" width="8" height="6" rx="2"/><rect x="13" y="12" width="8" height="9" rx="2"/><rect x="3" y="17" width="8" height="4" rx="1.5"/>',
+    index: '<path d="M3 6h18M3 12h18M3 18h18M9 6v12"/>',
+    map: '<circle cx="6" cy="6" r="3"/><circle cx="18" cy="9" r="3"/><circle cx="9" cy="18" r="3"/><path d="m9 7 6 1.4M7 9l1.4 6M16 11.4 11 16"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+    list: '<path d="m3 6 1.5 1.5L7 5M3 13l1.5 1.5L7 12M11 6h10M11 13h10M11 19h10M4 19h2"/>',
+    pic: '<rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="12" cy="12.5" r="3.6"/><path d="M8 5l1.5-2h5L16 5"/>',
+    pen: '<path d="M4 20h4L20 8l-4-4L4 16zM14 6l4 4"/>',
+    look: '<path d="M12 3a9 9 0 1 0 0 18c1.6 0 2-1 1.6-2.1-.5-1.50 .4-2.900 2-2.900H18a3 3 0 0 0 3-3C21 7 17 3 12 3z"/><path d="M7.500 11h.01M11 7.500h.01M16 9h.01" stroke-width="2.600"/>',
+    bolt: '<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>',
+    type: '<path d="M7 9V4h10v5M5 17v3h14v-3M7 12h.01M12 12h.01M17 12h.01M9 14.5h6"/><rect x="3" y="9" width="18" height="8" rx="2"/>',
+    play: '<path d="M7 4v16l13-8z"/>',
+    done: '<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.700 2.700L16 9.500"/>',
+    cross: '<path d="M6 6l12 12M18 6 6 18"/>',
+    stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
+    back: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+    pin: '<path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8"/>',
+    full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+    copy: '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5a1.5 1.5 0 0 0-1.5-1.5h-9A1.5 1.5 0 0 0 4 5v9.500A1.500 1.500 0 0 0 5.500 16H8"/>',
+    bin: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  },
+  ico = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+document.querySelectorAll('[data-i]').forEach((b) => (b.innerHTML = ico(b.dataset.i)));
+const H = 36e5,
+  D = 24 * H;
+let N = [],
+  view = 'notes',
+  tag = '',
+  q = '',
+  cur = null,
+  write = false,
+  loose = false,
+  sim = null;
 /* Storage on this device. Every note is its own record, photos and recordings live beside them. */
-let dbp=null;const idb=()=>dbp||(dbp=new Promise((r,j)=>{const o=indexedDB.open('leaves',1);o.onupgradeneeded=()=>{const d=o.result;d.createObjectStore('notes',{keyPath:'id'});d.createObjectStore('media');d.createObjectStore('kv')};o.onsuccess=()=>{o.result.onversionchange=()=>{o.result.close();dbp=null};r(o.result)};o.onerror=()=>j(o.error)}));
-const tx=(names,mode,f)=>idb().then(d=>new Promise((ok,no)=>{const t=d.transaction(names,mode),out=f(...[].concat(names).map(n=>t.objectStore(n)));t.oncomplete=()=>ok(out&&out.result!==undefined?out.result:out);t.onerror=t.onabort=()=>no(t.error||Error('storage'))}));
-const kvGet=k=>tx('kv','readonly',s=>s.get(k)).then(v=>v instanceof IDBRequest?undefined:v),kvPut=(k,v)=>tx('kv','readwrite',s=>{v===undefined?s.delete(k):s.put(v,k)}),mGet=k=>tx('media','readonly',s=>s.get(k)).then(v=>v instanceof IDBRequest||!v?undefined:v.b?new Blob([v.b],{type:v.t}):v),pack=async b=>({t:b.type,b:await(b.arrayBuffer?b.arrayBuffer():new Response(b).arrayBuffer())}),mPut=async(k,b)=>{const v=await pack(b);return tx('media','readwrite',s=>{s.put(v,k)})};
-const lite=n=>{const o={};for(const k in n)if(k[0]!=='_'&&k!=='url'&&k!=='aurl'&&n[k]!==undefined&&n[k]!==null&&!(n[k] instanceof Blob))o[k]=n[k];return o};
-const MEMO=new Map,DEL=new Map,QUIET=new Set,DONE=new Map;let st=0,dirty=false,okAt=Date.now(),sv=Promise.resolve();const chan=window.BroadcastChannel?new BroadcastChannel('leaves'):null;
-const jot=()=>{try{localStorage.setItem('leaves-jot',JSON.stringify(N.filter(n=>n.at>=okAt-1500||n===cur).map(lite)))}catch(e){}},unjot=s=>{try{for(const j of JSON.parse(localStorage.getItem('leaves-jot')||'[]')){const o=s.find(n=>n.id===j.id);if(!o)s.push(j);else if(j.t!==o.t||j.b!==o.b||j.g.join()!==o.g.join()){if((o.md5||'')===(j.md5||'')){o.t=j.t;o.b=j.b;o.g=j.g;o.at=Math.max(j.at,o.at+1)}else if(!o.b.includes(j.b.trim()))s.push({id:'n'+Date.now()+Math.random().toString(36).slice(2,6),t:(j.t||'Note')+' (other version)',b:j.b,g:j.g,at:j.at,made:j.made||j.at})}}}catch(e){}return s};
-const EXT={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','image/heic':'heic','audio/webm':'webm','audio/mp4':'m4a','audio/ogg':'ogg','audio/mpeg':'mp3','audio/wav':'wav'};
-async function adopt(n){for(const[k,u]of[['img','url'],['audio','aurl']]){const b=n[k];if(!(b instanceof Blob))continue;const d=new Date(),p=x=>String(x).padStart(2,'0'),nm=`${k==='img'?'Photo':'Voice'} ${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())} ${Math.random().toString(36).slice(2,6)}.${EXT[b.type.split(';')[0]]||(k==='img'?'jpg':'webm')}`;await mPut(nm,b);if(n[k]===b){n[u]=n[u]||URL.createObjectURL(b);n[k]={n:nm}}}}
-async function putAll(t0){let stuck=0;for(const n of N)try{await adopt(n)}catch(e){stuck++}const P=[],G=[],seen=new Set;for(const n of N){seen.add(n.id);const q=[n.t,n.b,n.at,n.made,n.pin,n.g.join(),n.fm,n.img,n.audio,n.im,n.en,n.lk,n.pk,n.sec,...SF.map(k=>n[k])],m=MEMO.get(n.id);if(m!==undefined&&n._m===m&&n._q&&q.every((x,i)=>x===n._q[i]))continue;const j=JSON.stringify(lite(n));if(m!==j)P.push([n.id,j,n,q]);else{n._q=q;n._m=m}}for(const id of MEMO.keys())if(!seen.has(id))G.push(id);
- let dl=false;for(const id of G){const o=JSON.parse(MEMO.get(id));const fid=o.f||o.sf;if(fid&&!QUIET.has(fid)&&!BIN.some(b=>b.id===id)){DEL.set(fid,{t:Date.now(),m:[o.img,o.audio,...(o.im||[])].filter(x=>x&&x.id).map(x=>x.id)});dl=true}}
- for(const[id]of P){const n=N.find(x=>x.id===id);const fid=n&&(n.f||n.sf);if(fid&&!MEMO.has(id)){if(DEL.delete(fid))dl=true;if(DONE.has(fid)){DONE.delete(fid);n.f=n.nf=n.md5=n.sf=null;n.sx='';for(const k of['img','audio'])if(n[k])n[k]={...n[k],id:undefined};if(n.im)n.im=n.im.map(d=>({...d,id:undefined}))}}}
- if(P.length||G.length||dl)await tx(['notes','kv'],'readwrite',(s,k)=>{P.forEach(([,j])=>s.put(JSON.parse(j)));G.forEach(id=>s.delete(id));if(dl)k.put([...DEL],'del')});
- P.forEach(([id,j,n,q])=>{MEMO.set(id,j);n._q=q;n._m=j});G.forEach(id=>MEMO.delete(id));okAt=t0;if(!dirty)try{localStorage.removeItem('leaves-jot')}catch(e){}saved(!stuck);if(P.length||G.length){chan&&chan.postMessage({p:P.map(x=>x[0]),g:G});wantSync()}}
-const saveNow=()=>{clearTimeout(st);dirty=false;const t0=Date.now();return sv=sv.then(()=>putAll(t0)).catch(()=>{dirty=true;dbp=null;saved(false)})},save=()=>{LV++;dirty=true;jot();clearTimeout(st);st=setTimeout(saveNow,250)};
-const load=async()=>{try{const a=await tx('notes','readonly',s=>s.getAll());for(const[k,v]of await kvGet('del')||[])DEL.set(k,v);(a||[]).forEach(n=>MEMO.set(n.id,JSON.stringify(lite(n))));return a||[]}catch(e){return[]}};
+let dbp = null;
+const idb = () =>
+  dbp ||
+  (dbp = new Promise((r, j) => {
+    const o = indexedDB.open('leaves', 1);
+    o.onupgradeneeded = () => {
+      const d = o.result;
+      d.createObjectStore('notes', { keyPath: 'id' });
+      d.createObjectStore('media');
+      d.createObjectStore('kv');
+    };
+    o.onsuccess = () => {
+      o.result.onversionchange = () => {
+        o.result.close();
+        dbp = null;
+      };
+      r(o.result);
+    };
+    o.onerror = () => j(o.error);
+  }));
+const tx = (names, mode, f) =>
+  idb().then(
+    (d) =>
+      new Promise((ok, no) => {
+        const t = d.transaction(names, mode),
+          out = f(...[].concat(names).map((n) => t.objectStore(n)));
+        t.oncomplete = () => ok(out && out.result !== undefined ? out.result : out);
+        t.onerror = t.onabort = () => no(t.error || Error('storage'));
+      }),
+  );
+const kvGet = (k) =>
+    tx('kv', 'readonly', (s) => s.get(k)).then((v) => (v instanceof IDBRequest ? undefined : v)),
+  kvPut = (k, v) =>
+    tx('kv', 'readwrite', (s) => {
+      v === undefined ? s.delete(k) : s.put(v, k);
+    }),
+  mGet = (k) =>
+    tx('media', 'readonly', (s) => s.get(k)).then((v) =>
+      v instanceof IDBRequest || !v ? undefined : v.b ? new Blob([v.b], { type: v.t }) : v,
+    ),
+  pack = async (b) => ({
+    t: b.type,
+    b: await (b.arrayBuffer ? b.arrayBuffer() : new Response(b).arrayBuffer()),
+  }),
+  mPut = async (k, b) => {
+    const v = await pack(b);
+    return tx('media', 'readwrite', (s) => {
+      s.put(v, k);
+    });
+  };
+const lite = (n) => {
+  const o = {};
+  for (const k in n)
+    if (
+      k[0] !== '_' &&
+      k !== 'url' &&
+      k !== 'aurl' &&
+      n[k] !== undefined &&
+      n[k] !== null &&
+      !(n[k] instanceof Blob)
+    )
+      o[k] = n[k];
+  return o;
+};
+const MEMO = new Map(),
+  DEL = new Map(),
+  QUIET = new Set(),
+  DONE = new Map();
+let st = 0,
+  dirty = false,
+  okAt = Date.now(),
+  sv = Promise.resolve();
+const chan = window.BroadcastChannel ? new BroadcastChannel('leaves') : null;
+const jot = () => {
+    try {
+      localStorage.setItem(
+        'leaves-jot',
+        JSON.stringify(N.filter((n) => n.at >= okAt - 1500 || n === cur).map(lite)),
+      );
+    } catch (e) {}
+  },
+  unjot = (s) => {
+    try {
+      for (const j of JSON.parse(localStorage.getItem('leaves-jot') || '[]')) {
+        const o = s.find((n) => n.id === j.id);
+        if (!o) s.push(j);
+        else if (j.t !== o.t || j.b !== o.b || j.g.join() !== o.g.join()) {
+          if ((o.md5 || '') === (j.md5 || '')) {
+            o.t = j.t;
+            o.b = j.b;
+            o.g = j.g;
+            o.at = Math.max(j.at, o.at + 1);
+          } else if (!o.b.includes(j.b.trim()))
+            s.push({
+              id: 'n' + Date.now() + Math.random().toString(36).slice(2, 6),
+              t: (j.t || 'Note') + ' (other version)',
+              b: j.b,
+              g: j.g,
+              at: j.at,
+              made: j.made || j.at,
+            });
+        }
+      }
+    } catch (e) {}
+    return s;
+  };
+const EXT = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+  'image/gif': 'gif',
+  'image/heic': 'heic',
+  'audio/webm': 'webm',
+  'audio/mp4': 'm4a',
+  'audio/ogg': 'ogg',
+  'audio/mpeg': 'mp3',
+  'audio/wav': 'wav',
+};
+async function adopt(n) {
+  for (const [k, u] of [
+    ['img', 'url'],
+    ['audio', 'aurl'],
+  ]) {
+    const b = n[k];
+    if (!(b instanceof Blob)) continue;
+    const d = new Date(),
+      p = (x) => String(x).padStart(2, '0'),
+      nm = `${k === 'img' ? 'Photo' : 'Voice'} ${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())} ${Math.random().toString(36).slice(2, 6)}.${EXT[b.type.split(';')[0]] || (k === 'img' ? 'jpg' : 'webm')}`;
+    await mPut(nm, b);
+    if (n[k] === b) {
+      n[u] = n[u] || URL.createObjectURL(b);
+      n[k] = { n: nm };
+    }
+  }
+}
+async function putAll(t0) {
+  let stuck = 0;
+  for (const n of N)
+    try {
+      await adopt(n);
+    } catch (e) {
+      stuck++;
+    }
+  const P = [],
+    G = [],
+    seen = new Set();
+  for (const n of N) {
+    seen.add(n.id);
+    const q = [
+        n.t,
+        n.b,
+        n.at,
+        n.made,
+        n.pin,
+        n.g.join(),
+        n.fm,
+        n.img,
+        n.audio,
+        n.im,
+        n.en,
+        n.lk,
+        n.pk,
+        n.sec,
+        ...SF.map((k) => n[k]),
+      ],
+      m = MEMO.get(n.id);
+    if (m !== undefined && n._m === m && n._q && q.every((x, i) => x === n._q[i])) continue;
+    const j = JSON.stringify(lite(n));
+    if (m !== j) P.push([n.id, j, n, q]);
+    else {
+      n._q = q;
+      n._m = m;
+    }
+  }
+  for (const id of MEMO.keys()) if (!seen.has(id)) G.push(id);
+  let dl = false;
+  for (const id of G) {
+    const o = JSON.parse(MEMO.get(id));
+    const fid = o.f || o.sf;
+    if (fid && !QUIET.has(fid) && !BIN.some((b) => b.id === id)) {
+      DEL.set(fid, {
+        t: Date.now(),
+        m: [o.img, o.audio, ...(o.im || [])].filter((x) => x && x.id).map((x) => x.id),
+      });
+      dl = true;
+    }
+  }
+  for (const [id] of P) {
+    const n = N.find((x) => x.id === id);
+    const fid = n && (n.f || n.sf);
+    if (fid && !MEMO.has(id)) {
+      if (DEL.delete(fid)) dl = true;
+      if (DONE.has(fid)) {
+        DONE.delete(fid);
+        n.f = n.nf = n.md5 = n.sf = null;
+        n.sx = '';
+        for (const k of ['img', 'audio']) if (n[k]) n[k] = { ...n[k], id: undefined };
+        if (n.im) n.im = n.im.map((d) => ({ ...d, id: undefined }));
+      }
+    }
+  }
+  if (P.length || G.length || dl)
+    await tx(['notes', 'kv'], 'readwrite', (s, k) => {
+      P.forEach(([, j]) => s.put(JSON.parse(j)));
+      G.forEach((id) => s.delete(id));
+      if (dl) k.put([...DEL], 'del');
+    });
+  P.forEach(([id, j, n, q]) => {
+    MEMO.set(id, j);
+    n._q = q;
+    n._m = j;
+  });
+  G.forEach((id) => MEMO.delete(id));
+  okAt = t0;
+  if (!dirty)
+    try {
+      localStorage.removeItem('leaves-jot');
+    } catch (e) {}
+  saved(!stuck);
+  if (P.length || G.length) {
+    chan && chan.postMessage({ p: P.map((x) => x[0]), g: G });
+    wantSync();
+  }
+}
+const saveNow = () => {
+    clearTimeout(st);
+    dirty = false;
+    const t0 = Date.now();
+    return (sv = sv
+      .then(() => putAll(t0))
+      .catch(() => {
+        dirty = true;
+        dbp = null;
+        saved(false);
+      }));
+  },
+  save = () => {
+    LV++;
+    dirty = true;
+    jot();
+    clearTimeout(st);
+    st = setTimeout(saveNow, 250);
+  };
+const load = async () => {
+  try {
+    const a = await tx('notes', 'readonly', (s) => s.getAll());
+    for (const [k, v] of (await kvGet('del')) || []) DEL.set(k, v);
+    (a || []).forEach((n) => MEMO.set(n.id, JSON.stringify(lite(n))));
+    return a || [];
+  } catch (e) {
+    return [];
+  }
+};
 // Another open window of the app changed something. The note being typed in here keeps the newer text.
-const SF=['f','nf','fn','ft','md5','rv','sx','x','od','sf','ck','back','of'];
-function absorb(v){const id=v.id,j=JSON.stringify(lite(v));if(MEMO.get(id)===j)return false;const o=N.find(n=>n.id===id);MEMO.set(id,j);if(!o){N.push(v);return true}if(o===cur&&v.at<=o.at){for(const k of SF)o[k]=v[k];for(const k of['img','audio'])if(o[k]&&v[k]&&o[k].n===v[k].n)o[k]=v[k];return false}for(const k in o)if(k[0]!=='_'&&k!=='url'&&k!=='aurl'&&!(k in v))delete o[k];Object.assign(o,v);if(o===cur)refresh();return true}
-let peers=!chan;async function catchUp(){await sv;if(!peers)return;const a=await tx('notes','readonly',s=>s.getAll());if(!Array.isArray(a))return;let ch=false;const ids=new Set;for(const v of a){ids.add(v.id);if(N.some(n=>n.id===v.id)||!MEMO.has(v.id))ch=absorb(v)||ch}for(const n of N.slice())if(MEMO.has(n.id)&&!ids.has(n.id)&&n!==cur){MEMO.delete(n.id);N=N.filter(x=>x!==n);ch=true}const d=await kvGet('del');if(d)for(const[k,v]of d)if(!DEL.has(k)&&!DONE.has(k))DEL.set(k,v);if(ch)draw()}
-if(chan)chan.onmessage=async e=>{const{p=[],g=[],hi,bin,cols:c8}=e.data||{};peers=true;if(c8){COL=await kvGet('cols')||[];if(!SED)SEC=await kvGet('secs')||[];draw();return}if(bin){await loadBin();draw();return}if(hi){if(hi===1)chan.postMessage({hi:2});return}let ch=false;for(const id of p){const v=await tx('notes','readonly',s=>s.get(id));if(v&&v.id)ch=absorb(v)||ch}for(const id of g){if(cur&&cur.id===id)continue;MEMO.delete(id);N=N.filter(n=>n.id!==id);ch=true}if(ch)draw()};
-if(chan)chan.postMessage({hi:1});
-const inline=b=>[...b.matchAll(/(^|\s)#([\p{L}\p{N}_-]+)/gu)].map(m=>m[2].toLowerCase());
-const tagsOf=n=>{const g=n.g.join();if(n._tb!==n.b||n._tg!==g){n._tb=n.b;n._tg=g;n._tt=[...new Set([...n.g,...(n.b.includes('#')?inline(n.b):[])])]}return[...n._tt]};const links=n=>[...n.b.matchAll(/\[\[([^\]\n]+)\]\]/g)].map(m=>m[1].trim()),name=n=>n.lk?n._lt||'Locked note':n.t||n.b.replace(/[#*>\[\]_-]/g,'').trim().split('\n')[0].slice(0,60)||(n.audio?'Voice note':n.img?'Photo':'Empty note');
-const find=t=>N.find(n=>n.t.toLowerCase()===t.toLowerCase()),words=n=>(n.b.match(/\S+/g)||[]).length;
-let LV=0,LI=null,LIv=-1;const linkIx=()=>{if(LIv===LV&&LI)return LI;const T=new Map,B=new Map;for(const n of N)if(n.t){const k=n.t.toLowerCase();if(!T.has(k))T.set(k,n)}for(const n of N)if(n.b.includes('[['))for(const l of links(n)){const k=l.toLowerCase();if(!B.has(k))B.set(k,new Set);B.get(k).add(n)}LIv=LV;return LI={T,B}};
-const joined=n=>{const{T,B}=linkIx(),s=new Set;if(n.b.includes('[['))for(const l of links(n)){const o=T.get(l.toLowerCase());if(o&&o!==n)s.add(o)}if(n.t)for(const o of B.get(n.t.toLowerCase())||[])if(o!==n)s.add(o);return[...s]};
-const yr=t=>/^(19|20)\d\d$/.test(t),allTags=()=>{const m=new Map;N.forEach(n=>tagsOf(n).forEach(t=>m.set(t,(m.get(t)||0)+1)));return[...m].sort((a,b)=>yr(a[0])-yr(b[0])||(yr(a[0])?b[0]-a[0]:b[1]-a[1]||(a[0]<b[0]?-1:1)))};
-const hue=t=>{let h=7;for(const c of t)h=(h*31+c.codePointAt(0))%9973;return{story:4,home:1,journal:0,letters:3,travel:2,words:5,character:6}[t]??h%7},col=t=>`--c:var(--c${hue(t)})`,ncol=n=>{const t=tagsOf(n)[0];return t?col(t):''};
-const ago=t=>{const s=Date.now()-t,d=new Date(t);return s<6e4?'now':s<H?Math.floor(s/6e4)+' min':s<D?Math.floor(s/H)+' h':s<7*D?Math.floor(s/D)+(s<2*D?' day':' days'):d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
+const SF = ['f', 'nf', 'fn', 'ft', 'md5', 'rv', 'sx', 'x', 'od', 'sf', 'ck', 'back', 'of'];
+function absorb(v) {
+  const id = v.id,
+    j = JSON.stringify(lite(v));
+  if (MEMO.get(id) === j) return false;
+  const o = N.find((n) => n.id === id);
+  MEMO.set(id, j);
+  if (!o) {
+    N.push(v);
+    return true;
+  }
+  if (o === cur && v.at <= o.at) {
+    for (const k of SF) o[k] = v[k];
+    for (const k of ['img', 'audio']) if (o[k] && v[k] && o[k].n === v[k].n) o[k] = v[k];
+    return false;
+  }
+  for (const k in o) if (k[0] !== '_' && k !== 'url' && k !== 'aurl' && !(k in v)) delete o[k];
+  Object.assign(o, v);
+  if (o === cur) refresh();
+  return true;
+}
+let peers = !chan;
+async function catchUp() {
+  await sv;
+  if (!peers) return;
+  const a = await tx('notes', 'readonly', (s) => s.getAll());
+  if (!Array.isArray(a)) return;
+  let ch = false;
+  const ids = new Set();
+  for (const v of a) {
+    ids.add(v.id);
+    if (N.some((n) => n.id === v.id) || !MEMO.has(v.id)) ch = absorb(v) || ch;
+  }
+  for (const n of N.slice())
+    if (MEMO.has(n.id) && !ids.has(n.id) && n !== cur) {
+      MEMO.delete(n.id);
+      N = N.filter((x) => x !== n);
+      ch = true;
+    }
+  const d = await kvGet('del');
+  if (d) for (const [k, v] of d) if (!DEL.has(k) && !DONE.has(k)) DEL.set(k, v);
+  if (ch) draw();
+}
+if (chan)
+  chan.onmessage = async (e) => {
+    const { p = [], g = [], hi, bin, cols: c8 } = e.data || {};
+    peers = true;
+    if (c8) {
+      COL = (await kvGet('cols')) || [];
+      if (!SED) SEC = (await kvGet('secs')) || [];
+      draw();
+      return;
+    }
+    if (bin) {
+      await loadBin();
+      draw();
+      return;
+    }
+    if (hi) {
+      if (hi === 1) chan.postMessage({ hi: 2 });
+      return;
+    }
+    let ch = false;
+    for (const id of p) {
+      const v = await tx('notes', 'readonly', (s) => s.get(id));
+      if (v && v.id) ch = absorb(v) || ch;
+    }
+    for (const id of g) {
+      if (cur && cur.id === id) continue;
+      MEMO.delete(id);
+      N = N.filter((n) => n.id !== id);
+      ch = true;
+    }
+    if (ch) draw();
+  };
+if (chan) chan.postMessage({ hi: 1 });
+const inline = (b) => [...b.matchAll(/(^|\s)#([\p{L}\p{N}_-]+)/gu)].map((m) => m[2].toLowerCase());
+const tagsOf = (n) => {
+  const g = n.g.join();
+  if (n._tb !== n.b || n._tg !== g) {
+    n._tb = n.b;
+    n._tg = g;
+    n._tt = [...new Set([...n.g, ...(n.b.includes('#') ? inline(n.b) : [])])];
+  }
+  return [...n._tt];
+};
+const links = (n) => [...n.b.matchAll(/\[\[([^\]\n]+)\]\]/g)].map((m) => m[1].trim()),
+  name = (n) =>
+    n.lk
+      ? n._lt || 'Locked note'
+      : n.t ||
+        n.b
+          .replace(/[#*>\[\]_-]/g, '')
+          .trim()
+          .split('\n')[0]
+          .slice(0, 60) ||
+        (n.audio ? 'Voice note' : n.img ? 'Photo' : 'Empty note');
+const find = (t) => N.find((n) => n.t.toLowerCase() === t.toLowerCase()),
+  words = (n) => (n.b.match(/\S+/g) || []).length;
+let LV = 0,
+  LI = null,
+  LIv = -1;
+const linkIx = () => {
+  if (LIv === LV && LI) return LI;
+  const T = new Map(),
+    B = new Map();
+  for (const n of N)
+    if (n.t) {
+      const k = n.t.toLowerCase();
+      if (!T.has(k)) T.set(k, n);
+    }
+  for (const n of N)
+    if (n.b.includes('[['))
+      for (const l of links(n)) {
+        const k = l.toLowerCase();
+        if (!B.has(k)) B.set(k, new Set());
+        B.get(k).add(n);
+      }
+  LIv = LV;
+  return (LI = { T, B });
+};
+const joined = (n) => {
+  const { T, B } = linkIx(),
+    s = new Set();
+  if (n.b.includes('[['))
+    for (const l of links(n)) {
+      const o = T.get(l.toLowerCase());
+      if (o && o !== n) s.add(o);
+    }
+  if (n.t) for (const o of B.get(n.t.toLowerCase()) || []) if (o !== n) s.add(o);
+  return [...s];
+};
+const yr = (t) => /^(19|20)\d\d$/.test(t),
+  allTags = () => {
+    const m = new Map();
+    N.forEach((n) => tagsOf(n).forEach((t) => m.set(t, (m.get(t) || 0) + 1)));
+    return [...m].sort(
+      (a, b) => yr(a[0]) - yr(b[0]) || (yr(a[0]) ? b[0] - a[0] : b[1] - a[1] || (a[0] < b[0] ? -1 : 1)),
+    );
+  };
+const hue = (t) => {
+    let h = 7;
+    for (const c of t) h = (h * 31 + c.codePointAt(0)) % 9973;
+    return { story: 4, home: 1, journal: 0, letters: 3, travel: 2, words: 5, character: 6 }[t] ?? h % 7;
+  },
+  col = (t) => `--c:var(--c${hue(t)})`,
+  ncol = (n) => {
+    const t = tagsOf(n)[0];
+    return t ? col(t) : '';
+  };
+const ago = (t) => {
+  const s = Date.now() - t,
+    d = new Date(t);
+  return s < 6e4
+    ? 'now'
+    : s < H
+      ? Math.floor(s / 6e4) + ' min'
+      : s < D
+        ? Math.floor(s / H) + ' h'
+        : s < 7 * D
+          ? Math.floor(s / D) + (s < 2 * D ? ' day' : ' days')
+          : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+};
 // Every note has two times: when it was made and when it was last changed
-const made=n=>n.made||n.at,edited=n=>n.at-made(n)>6e4,clock=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}),dmy=(t,y)=>{const d=new Date(t);return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',...(y||d.getFullYear()!==new Date().getFullYear()?{year:'numeric'}:{})})},full8=t=>new Date(t).toLocaleDateString('en-GB',{weekday:'short'})+' '+dmy(t,1)+', '+clock(t);
-const iso=t=>{const d=new Date(t),o=-d.getTimezoneOffset(),p=x=>String(Math.floor(Math.abs(x))).padStart(2,'0');return new Date(t+o*6e4).toISOString().slice(0,19)+(o<0?'-':'+')+p(o/60)+':'+p(o%60)};
-const when=n=>n.bin?`<span class="wh"><span>${esc(gone(n))}</span></span>`:`<span class="wh"><time datetime="${iso(made(n))}" title="Created ${full8(made(n))}">${dmy(made(n))}, ${clock(made(n))}</time>${SY.folder&&(!navigator.onLine||SY.err)&&n!==cur&&due(n)?'<span class="wt">Waiting</span>':''}${edited(n)?`<time datetime="${iso(n.at)}" title="Edited ${full8(n.at)}">Edited ${ago(n.at)}${/^\d+ (min|h|day)/.test(ago(n.at))?' ago':''}</time>`:''}</span>`;
-const stamps=()=>{if(!cur)return;$('e8').innerHTML=`<span>Created <time datetime="${iso(made(cur))}">${full8(made(cur))}</time></span><span>${edited(cur)?`Edited <time datetime="${iso(cur.at)}">${full8(cur.at)}</time>`:'Not edited since'}</span>`};
-const il=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*\s][^*]*)\*/g,'<em>$1</em>').replace(/\[\[([^\]]+)\]\]/g,'<span class="lk" role="link" tabindex="0" data-l="$1">$1</span>').replace(/(^|\s)#([\p{L}\p{N}_-]+)/gu,'$1<span class="hs">#$2</span>');
-function md(b){const o=[];let L=null,P=[];const fp=()=>{if(P.length)o.push('<p>'+P.join('<br>')+'</p>');P=[]},fl=()=>{if(L)o.push(`<${L[0]}>${L[1].join('')}</${L[0]}>`);L=null};
- b.split('\n').forEach((l,i)=>{let m;if(m=l.match(/^\s*[-*] \[([ xX])\] ?(.*)/)){fp();fl();const on=m[1]!==' ';o.push(`<div class="ck ${on?'on':''}" data-ck="${i}" role="checkbox" tabindex="0" aria-checked="${on}"><b>${on?'✓':''}</b><span>${il(m[2])}</span></div>`)}
- else if(m=l.match(/^\s*[-*] (.*)/)){fp();if(!L||L[0]!=='ul'){fl();L=['ul',[]]}L[1].push('<li>'+il(m[1])+'</li>')}else if(m=l.match(/^\s*\d+[.)] (.*)/)){fp();if(!L||L[0]!=='ol'){fl();L=['ol',[]]}L[1].push('<li>'+il(m[1])+'</li>')}
- else{fl();if(m=l.match(/^(#{1,4}) (.*)/)){fp();o.push(`<h${m[1].length>1?4:3}>${il(m[2])}</h${m[1].length>1?4:3}>`)}else if(/^(---+|\*\*\*+)$/.test(l.trim())){fp();o.push('<hr>')}else if(m=l.match(/^> ?(.*)/)){fp();o.push('<blockquote>'+il(m[1])+'</blockquote>')}else if(!l.trim())fp();else P.push(il(l))}});fp();fl();return o.join('')}
-const BLANK='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 3"><path fill="#8883" d="M0 0h4v3H0z"/></svg>');let mdt=0;
-async function fetchMedia(n,k){const u=k==='img'?'url':'aurl',d=n[k];if(!d||d instanceof Blob||n[u]||n['_l'+k]&&Date.now()-n['_l'+k]<8000)return;n['_l'+k]=Date.now();try{let b=await mGet(d.n);if(!b&&d.id&&navigator.onLine&&SY.folder){b=await(await api('files/'+d.id+'?alt=media')).blob();await mPut(d.n,b)}if(b&&n[k]===d){n[u]=URL.createObjectURL(b);clearTimeout(mdt);mdt=setTimeout(()=>{if(cur&&(cur.img||cur.audio)&&$('ed').open&&!write)ed();if(!cur||docked())draw()},140)}}catch(e){}}
-const pic=n=>!n.img?'':n.img instanceof Blob?n.url||(n.url=URL.createObjectURL(n.img)):n.url||(fetchMedia(n,'img'),BLANK),snd=n=>!n.audio?'':n.audio instanceof Blob?n.aurl||(n.aurl=URL.createObjectURL(n.audio)):n.aurl||(fetchMedia(n,'audio'),'');
-const isLoose=n=>!n.lk&&!tagsOf(n).some(t=>!yr(t));
-const listDone=b=>{const m=b.match(/^\s*[-*] \[[ xX]\]/gm);return m?m.filter(x=>/x/i.test(x)).length+' of '+m.length+' done':''};
-const wave=n=>`<div class="wv" aria-hidden="true">${(n.pk||Array(26).fill(.15)).map(p=>`<i style="height:${Math.round(4+p*32)}px"></i>`).join('')}</div>`,mmss=x=>Math.floor(x/60)+':'+String(x%60).padStart(2,'0');
-function card(n){if(n.lk&&!n.bin)return`<div data-f="${esc(n.id)}" class="card lkd${slc(n)}" role="button" tabindex="0" data-n="${esc(n.id)}"><span class="tk" aria-hidden="true">${tickIco}</span><div class="lkc">${ico('lock8')}<span dir="auto">${esc(name(n))}</span></div><footer>${when(n)}</footer></div>`;const g=tagsOf(n),j=joined(n).length,w=words(n),k=n.img?'photo':n.audio?'voice':q?'':!n.t&&w>7&&w<30&&!/^\s*([-*]|\d+\.) /m.test(n.b)?'idea':w>28&&!/^\s*([-*]|\d+[.)]) /m.test(n.b)?'long':'',o=`<div data-f="${esc(n.id)}" class="card ${k} ${cur===n&&docked()?'sel':''}${slc(n)}" role="button" tabindex="0" ${SEL.size?`aria-pressed="${SEL.has(n.id)}" `:''}data-n="${esc(n.id)}"><span class="tk" aria-hidden="true">${tickIco}</span>`,
- f=`<footer>${g.map(t=>`<span class="tl1" style="${col(t)}">${esc(t)}</span>`).join('')}${j?`<b>${j} ${j>1?'links':'link'}</b>`:''}${when(n)}</footer>`;
- if(k==='photo'){const d=listDone(n.b)||n.b.replace(/[#*>\[\]]/g,'').split('\n')[0].slice(0,60);return o+`<img src="${esc(pic(n))}" alt="">${n.im&&n.im.length?`<span class="mor">+${n.im.length}</span>`:''}<div class="cp">${n.t?`<h3 dir="auto">${esc(n.t)}</h3>`:''}${d?`<p dir="auto">${esc(d)}</p>`:''}${when(n)}</div></div>`}
- if(k==='voice')return o+`<div class="vp"><button data-play="${esc(n.id)}" aria-label="Play ${esc(name(n))}">${ico(playing&&playing.id===n.id?'stop':'play')}</button>${wave(n)}</div>${auto.test(n.t)&&!n.b?`<button class="ask" data-ab="${esc(n.id)}">What is it about?</button>`:`<h3 dir="auto">${esc(auto.test(n.t)?brief(n.b):name(n))}</h3>`}${n.b?`<div class="t md" dir="auto">${q&&!n.bin?hitline(n):md(n.b)}</div>`:''}<footer><span>${mmss(n.sec||0)}</span>${g.map(t=>`<span>${esc(t)}</span>`).join('')}${when(n)}</footer></div>`;
- return o+`${n.t?`<h3 dir="auto">${esc(n.t)}</h3>`:''}<div class="t md" dir="auto">${q&&!n.bin?hitline(n):md(n.b)}</div>${f}</div>`}
-let playing=null;function play(id){const n=N.find(x=>x.id===id),was=playing;if(was){was.a.pause();playing=null}if(!was||was.id!==id){if(!snd(n)){draw();setTimeout(()=>n.aurl?play(id):toast("This recording isn't on this device yet."),1200);return}const a=new Audio(snd(n));playing={id,a};a.onended=()=>{playing=null;draw()};a.play().catch(()=>{playing=null;draw()})}draw()}
-let wt=0;function wall(el,ns){const w=el.clientWidth,k=Math.max(w<300?1:2,Math.floor((w+14)/246));el.innerHTML='<div></div>'.repeat(k);const c=[...el.children];const put=n=>{const m=c.reduce((a,b)=>b.offsetHeight<a.offsetHeight-4?b:a);m.insertAdjacentHTML('beforeend',card(n))},me=wt;let i=0;
- // What you can see comes first, the rest follows in small batches
- const far=Math.max(scrollY,keepY)+innerHeight*1.6;while(i<ns.length&&(i<k*3||i%k||Math.min(...c.map(x=>x.getBoundingClientRect().bottom+scrollY))<far))put(ns[i++]);
- const more=()=>{if(me!==wt)return;const t=performance.now();while(i<ns.length&&performance.now()-t<7)put(ns[i++]);if(i<ns.length)setTimeout(more,12)};if(i<ns.length)setTimeout(more,420)}
-const docked=()=>innerWidth>=1180;let od=0;const later=()=>{clearTimeout(od);od=setTimeout(()=>{if(cur&&docked()&&view!=='map'&&!$('zen').open)draw()},350)};
-const VS=[['notes','Notes'],['index','Index'],['map','Map']];
-function chrome(){const at=allTags();$('navs').innerHTML=VS.map(([v,l])=>`<button data-v="${v}" ${view===v&&!(v==='index'&&loose)?'aria-current="page"':''}>${l}${v==='notes'?`<span>${N.length}</span>`:''}</button>`).join('')+sideNav();
- $('tags').innerHTML=sideTags(at);
- $('mt').innerHTML=`<button data-a="all" aria-pressed="${!tag&&!(view==='index'&&loose)}">Everything</button>`+at.map(([t])=>`<button data-t="${esc(t)}" aria-pressed="${tag===t}">${esc(t)}</button>`).join('');
- $('bot').innerHTML=`<button data-v="notes" aria-label="Notes" ${view==='notes'?'aria-current="page"':''}>${ico('notes')}Notes</button><button data-v="index" aria-label="Index" ${view==='index'?'aria-current="page"':''}>${ico('index')}Index</button><button data-v="map" aria-label="Map" ${view==='map'?'aria-current="page"':''}>${ico('map')}Map</button><button class="talk" data-a="talk" aria-label="Talk to make a note">${ico('mic')}</button><button class="pn" data-a="write" aria-haspopup="menu" aria-label="Write. Hold for a quick note">${ico('pen')}</button>`}
-function draw0(){wt++;LV++;chrome();const v=$('v'),L=hits();if(sim){cancelAnimationFrame(sim.raf);sim=null}
- if(view==='notes'){const p=L.filter(n=>n.pin),r=L.filter(n=>!n.pin);v.innerHTML=oldDay()+(L.length?(p.length?'<h2 class="s">Pinned</h2><div class="wall" id="w1"></div>':'')+(r.length?(p.length?'<h2 class="s">Everything else</h2>':'')+'<div class="wall" id="w2"></div>':''):N.length?'<div class="none">Nothing here. Try another word or tag.</div>':SY.folder?`<div class="none">${SY.run?'Reading your folder':'No notes yet. Press the pen to write your first one.'}</div>`:'<div class="hero"><h2>Notes that live in your own Google Drive</h2><p>Every note is a plain Markdown file in a folder you choose. Write here or there, and both stay the same.</p><button class="nw" data-a="drive">Connect Google Drive</button><button class="b" data-a="quick">Write first</button></div>');if(p.length)wall($('w1'),p);if(r.length)wall($('w2'),r)}
- else if(view==='index')index(L);else if(view==='trash')trash();else if(view==='cols')cols();else map(L);fltDraw(L);if(SEL.size)selPaint()}
-const kind=n=>n.audio?'Voice':n.img?'Photo':/^\s*[-*] \[/m.test(n.b)?'List':words(n)>45?'Long':'Quick';
+const made = (n) => n.made || n.at,
+  edited = (n) => n.at - made(n) > 6e4,
+  clock = (t) => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }),
+  dmy = (t, y) => {
+    const d = new Date(t);
+    return d.toLocaleDateString('en-GB', {
+      day: 'numeric',
+      month: 'short',
+      ...(y || d.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}),
+    });
+  },
+  full8 = (t) =>
+    new Date(t).toLocaleDateString('en-GB', { weekday: 'short' }) + ' ' + dmy(t, 1) + ', ' + clock(t);
+const iso = (t) => {
+  const d = new Date(t),
+    o = -d.getTimezoneOffset(),
+    p = (x) => String(Math.floor(Math.abs(x))).padStart(2, '0');
+  return new Date(t + o * 6e4).toISOString().slice(0, 19) + (o < 0 ? '-' : '+') + p(o / 60) + ':' + p(o % 60);
+};
+const when = (n) =>
+  n.bin
+    ? `<span class="wh"><span>${esc(gone(n))}</span></span>`
+    : `<span class="wh"><time datetime="${iso(made(n))}" title="Created ${full8(made(n))}">${dmy(made(n))}, ${clock(made(n))}</time>${SY.folder && (!navigator.onLine || SY.err) && n !== cur && due(n) ? '<span class="wt">Waiting</span>' : ''}${edited(n) ? `<time datetime="${iso(n.at)}" title="Edited ${full8(n.at)}">Edited ${ago(n.at)}${/^\d+ (min|h|day)/.test(ago(n.at)) ? ' ago' : ''}</time>` : ''}</span>`;
+const stamps = () => {
+  if (!cur) return;
+  $('e8').innerHTML =
+    `<span>Created <time datetime="${iso(made(cur))}">${full8(made(cur))}</time></span><span>${edited(cur) ? `Edited <time datetime="${iso(cur.at)}">${full8(cur.at)}</time>` : 'Not edited since'}</span>`;
+};
+const il = (s) =>
+  esc(s)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*([^*\s][^*]*)\*/g, '<em>$1</em>')
+    .replace(/\[\[([^\]]+)\]\]/g, '<span class="lk" role="link" tabindex="0" data-l="$1">$1</span>')
+    .replace(/(^|\s)#([\p{L}\p{N}_-]+)/gu, '$1<span class="hs">#$2</span>');
+function md(b) {
+  const o = [];
+  let L = null,
+    P = [];
+  const fp = () => {
+      if (P.length) o.push('<p>' + P.join('<br>') + '</p>');
+      P = [];
+    },
+    fl = () => {
+      if (L) o.push(`<${L[0]}>${L[1].join('')}</${L[0]}>`);
+      L = null;
+    };
+  b.split('\n').forEach((l, i) => {
+    let m;
+    if ((m = l.match(/^\s*[-*] \[([ xX])\] ?(.*)/))) {
+      fp();
+      fl();
+      const on = m[1] !== ' ';
+      o.push(
+        `<div class="ck ${on ? 'on' : ''}" data-ck="${i}" role="checkbox" tabindex="0" aria-checked="${on}"><b>${on ? '✓' : ''}</b><span>${il(m[2])}</span></div>`,
+      );
+    } else if ((m = l.match(/^\s*[-*] (.*)/))) {
+      fp();
+      if (!L || L[0] !== 'ul') {
+        fl();
+        L = ['ul', []];
+      }
+      L[1].push('<li>' + il(m[1]) + '</li>');
+    } else if ((m = l.match(/^\s*\d+[.)] (.*)/))) {
+      fp();
+      if (!L || L[0] !== 'ol') {
+        fl();
+        L = ['ol', []];
+      }
+      L[1].push('<li>' + il(m[1]) + '</li>');
+    } else {
+      fl();
+      if ((m = l.match(/^(#{1,4}) (.*)/))) {
+        fp();
+        o.push(`<h${m[1].length > 1 ? 4 : 3}>${il(m[2])}</h${m[1].length > 1 ? 4 : 3}>`);
+      } else if (/^(---+|\*\*\*+)$/.test(l.trim())) {
+        fp();
+        o.push('<hr>');
+      } else if ((m = l.match(/^> ?(.*)/))) {
+        fp();
+        o.push('<blockquote>' + il(m[1]) + '</blockquote>');
+      } else if (!l.trim()) fp();
+      else P.push(il(l));
+    }
+  });
+  fp();
+  fl();
+  return o.join('');
+}
+const BLANK =
+  'data:image/svg+xml,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 3"><path fill="#8883" d="M0 0h4v3H0z"/></svg>',
+  );
+let mdt = 0;
+async function fetchMedia(n, k) {
+  const u = k === 'img' ? 'url' : 'aurl',
+    d = n[k];
+  if (!d || d instanceof Blob || n[u] || (n['_l' + k] && Date.now() - n['_l' + k] < 8000)) return;
+  n['_l' + k] = Date.now();
+  try {
+    let b = await mGet(d.n);
+    if (!b && d.id && navigator.onLine && SY.folder) {
+      b = await (await api('files/' + d.id + '?alt=media')).blob();
+      await mPut(d.n, b);
+    }
+    if (b && n[k] === d) {
+      n[u] = URL.createObjectURL(b);
+      clearTimeout(mdt);
+      mdt = setTimeout(() => {
+        if (cur && (cur.img || cur.audio) && $('ed').open && !write) ed();
+        if (!cur || docked()) draw();
+      }, 140);
+    }
+  } catch (e) {}
+}
+const pic = (n) =>
+    !n.img
+      ? ''
+      : n.img instanceof Blob
+        ? n.url || (n.url = URL.createObjectURL(n.img))
+        : n.url || (fetchMedia(n, 'img'), BLANK),
+  snd = (n) =>
+    !n.audio
+      ? ''
+      : n.audio instanceof Blob
+        ? n.aurl || (n.aurl = URL.createObjectURL(n.audio))
+        : n.aurl || (fetchMedia(n, 'audio'), '');
+const isLoose = (n) => !n.lk && !tagsOf(n).some((t) => !yr(t));
+const listDone = (b) => {
+  const m = b.match(/^\s*[-*] \[[ xX]\]/gm);
+  return m ? m.filter((x) => /x/i.test(x)).length + ' of ' + m.length + ' done' : '';
+};
+const wave = (n) =>
+    `<div class="wv" aria-hidden="true">${(n.pk || Array(26).fill(0.15)).map((p) => `<i style="height:${Math.round(4 + p * 32)}px"></i>`).join('')}</div>`,
+  mmss = (x) => Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0');
+function card(n) {
+  if (n.lk && !n.bin)
+    return `<div data-f="${esc(n.id)}" class="card lkd${slc(n)}" role="button" tabindex="0" data-n="${esc(n.id)}"><span class="tk" aria-hidden="true">${tickIco}</span><div class="lkc">${ico('lock8')}<span dir="auto">${esc(name(n))}</span></div><footer>${when(n)}</footer></div>`;
+  const g = tagsOf(n),
+    j = joined(n).length,
+    w = words(n),
+    k = n.img
+      ? 'photo'
+      : n.audio
+        ? 'voice'
+        : q
+          ? ''
+          : !n.t && w > 7 && w < 30 && !/^\s*([-*]|\d+\.) /m.test(n.b)
+            ? 'idea'
+            : w > 28 && !/^\s*([-*]|\d+[.)]) /m.test(n.b)
+              ? 'long'
+              : '',
+    o = `<div data-f="${esc(n.id)}" class="card ${k} ${cur === n && docked() ? 'sel' : ''}${slc(n)}" role="button" tabindex="0" ${SEL.size ? `aria-pressed="${SEL.has(n.id)}" ` : ''}data-n="${esc(n.id)}"><span class="tk" aria-hidden="true">${tickIco}</span>`,
+    f = `<footer>${g.map((t) => `<span class="tl1" style="${col(t)}">${esc(t)}</span>`).join('')}${j ? `<b>${j} ${j > 1 ? 'links' : 'link'}</b>` : ''}${when(n)}</footer>`;
+  if (k === 'photo') {
+    const d =
+      listDone(n.b) ||
+      n.b
+        .replace(/[#*>\[\]]/g, '')
+        .split('\n')[0]
+        .slice(0, 60);
+    return (
+      o +
+      `<img src="${esc(pic(n))}" alt="">${n.im && n.im.length ? `<span class="mor">+${n.im.length}</span>` : ''}<div class="cp">${n.t ? `<h3 dir="auto">${esc(n.t)}</h3>` : ''}${d ? `<p dir="auto">${esc(d)}</p>` : ''}${when(n)}</div></div>`
+    );
+  }
+  if (k === 'voice')
+    return (
+      o +
+      `<div class="vp"><button data-play="${esc(n.id)}" aria-label="Play ${esc(name(n))}">${ico(playing && playing.id === n.id ? 'stop' : 'play')}</button>${wave(n)}</div>${auto.test(n.t) && !n.b ? `<button class="ask" data-ab="${esc(n.id)}">What is it about?</button>` : `<h3 dir="auto">${esc(auto.test(n.t) ? brief(n.b) : name(n))}</h3>`}${n.b ? `<div class="t md" dir="auto">${q && !n.bin ? hitline(n) : md(n.b)}</div>` : ''}<footer><span>${mmss(n.sec || 0)}</span>${g.map((t) => `<span>${esc(t)}</span>`).join('')}${when(n)}</footer></div>`
+    );
+  return (
+    o +
+    `${n.t ? `<h3 dir="auto">${esc(n.t)}</h3>` : ''}<div class="t md" dir="auto">${q && !n.bin ? hitline(n) : md(n.b)}</div>${f}</div>`
+  );
+}
+let playing = null;
+function play(id) {
+  const n = N.find((x) => x.id === id),
+    was = playing;
+  if (was) {
+    was.a.pause();
+    playing = null;
+  }
+  if (!was || was.id !== id) {
+    if (!snd(n)) {
+      draw();
+      setTimeout(() => (n.aurl ? play(id) : toast("This recording isn't on this device yet.")), 1200);
+      return;
+    }
+    const a = new Audio(snd(n));
+    playing = { id, a };
+    a.onended = () => {
+      playing = null;
+      draw();
+    };
+    a.play().catch(() => {
+      playing = null;
+      draw();
+    });
+  }
+  draw();
+}
+let wt = 0;
+function wall(el, ns) {
+  const w = el.clientWidth,
+    k = Math.max(w < 300 ? 1 : 2, Math.floor((w + 14) / 246));
+  el.innerHTML = '<div></div>'.repeat(k);
+  const c = [...el.children];
+  const put = (n) => {
+      const m = c.reduce((a, b) => (b.offsetHeight < a.offsetHeight - 4 ? b : a));
+      m.insertAdjacentHTML('beforeend', card(n));
+    },
+    me = wt;
+  let i = 0;
+  // What you can see comes first, the rest follows in small batches
+  const far = Math.max(scrollY, keepY) + innerHeight * 1.6;
+  while (
+    i < ns.length &&
+    (i < k * 3 || i % k || Math.min(...c.map((x) => x.getBoundingClientRect().bottom + scrollY)) < far)
+  )
+    put(ns[i++]);
+  const more = () => {
+    if (me !== wt) return;
+    const t = performance.now();
+    while (i < ns.length && performance.now() - t < 7) put(ns[i++]);
+    if (i < ns.length) setTimeout(more, 12);
+  };
+  if (i < ns.length) setTimeout(more, 420);
+}
+const docked = () => innerWidth >= 1180;
+let od = 0;
+const later = () => {
+  clearTimeout(od);
+  od = setTimeout(() => {
+    if (cur && docked() && view !== 'map' && !$('zen').open) draw();
+  }, 350);
+};
+const VS = [
+  ['notes', 'Notes'],
+  ['index', 'Index'],
+  ['map', 'Map'],
+];
+function chrome() {
+  const at = allTags();
+  $('navs').innerHTML =
+    VS.map(
+      ([v, l]) =>
+        `<button data-v="${v}" ${view === v && !(v === 'index' && loose) ? 'aria-current="page"' : ''}>${l}${v === 'notes' ? `<span>${N.length}</span>` : ''}</button>`,
+    ).join('') + sideNav();
+  $('tags').innerHTML = sideTags(at);
+  $('mt').innerHTML =
+    `<button data-a="all" aria-pressed="${!tag && !(view === 'index' && loose)}">Everything</button>` +
+    at.map(([t]) => `<button data-t="${esc(t)}" aria-pressed="${tag === t}">${esc(t)}</button>`).join('');
+  $('bot').innerHTML =
+    `<button data-v="notes" aria-label="Notes" ${view === 'notes' ? 'aria-current="page"' : ''}>${ico('notes')}Notes</button><button data-v="index" aria-label="Index" ${view === 'index' ? 'aria-current="page"' : ''}>${ico('index')}Index</button><button data-v="map" aria-label="Map" ${view === 'map' ? 'aria-current="page"' : ''}>${ico('map')}Map</button><button class="talk" data-a="talk" aria-label="Talk to make a note">${ico('mic')}</button><button class="pn" data-a="write" aria-haspopup="menu" aria-label="Write. Hold for a quick note">${ico('pen')}</button>`;
+}
+function draw0() {
+  wt++;
+  LV++;
+  chrome();
+  const v = $('v'),
+    L = hits();
+  if (sim) {
+    cancelAnimationFrame(sim.raf);
+    sim = null;
+  }
+  if (view === 'notes') {
+    const p = L.filter((n) => n.pin),
+      r = L.filter((n) => !n.pin);
+    v.innerHTML =
+      oldDay() +
+      (L.length
+        ? (p.length ? '<h2 class="s">Pinned</h2><div class="wall" id="w1"></div>' : '') +
+          (r.length
+            ? (p.length ? '<h2 class="s">Everything else</h2>' : '') + '<div class="wall" id="w2"></div>'
+            : '')
+        : N.length
+          ? '<div class="none">Nothing here. Try another word or tag.</div>'
+          : SY.folder
+            ? `<div class="none">${SY.run ? 'Reading your folder' : 'No notes yet. Press the pen to write your first one.'}</div>`
+            : '<div class="hero"><h2>Notes that live in your own Google Drive</h2><p>Every note is a plain Markdown file in a folder you choose. Write here or there, and both stay the same.</p><button class="nw" data-a="drive">Connect Google Drive</button><button class="b" data-a="quick">Write first</button></div>');
+    if (p.length) wall($('w1'), p);
+    if (r.length) wall($('w2'), r);
+  } else if (view === 'index') index(L);
+  else if (view === 'trash') trash();
+  else if (view === 'cols') cols();
+  else map(L);
+  fltDraw(L);
+  if (SEL.size) selPaint();
+}
+const kind = (n) =>
+  n.audio ? 'Voice' : n.img ? 'Photo' : /^\s*[-*] \[/m.test(n.b) ? 'List' : words(n) > 45 ? 'Long' : 'Quick';
 // Index: every topic is a pocket with its newest notes showing.
-let grp='topic',gf=null,so='at';try{const g=localStorage.getItem('leaves-group');if(['topic','date','az'].includes(g))grp=g}catch(e){}
-const STOP=new Set('that this with from have what when they them then than were will would could about into your just like some more been there their where which while after before every still never only also very much'.split(' '));
-const keys=n=>new Set(((n.t+' '+n.b).toLowerCase().match(/\p{L}{4,}/gu)||[]).filter(w=>!STOP.has(w)));
-function guess(n){const k=keys(n),sc=allTags().filter(x=>!yr(x[0])).map(([t,c],i)=>{let s=[...k].some(w=>w===t||w+'s'===t||w===t+'s')?6:0;N.forEach(o=>{if(o!==n&&tagsOf(o).includes(t)){let h=0;keys(o).forEach(w=>{if(k.has(w))h++});s+=h/Math.sqrt(c)}});return[t,s,i]});return sc.sort((a,b)=>b[1]-a[1]||a[2]-b[2]).slice(0,3).map(x=>x[0])}
-const snip=n=>listDone(n.b)||n.b.replace(/\[\[|\]\]|[*`]|^\s*(#{1,4}|>|[-*]|\d+[.)])\s/gm,'').split('\n').map(s=>s.trim()).filter(s=>s&&s!==name(n)).join(' ').slice(0,150);
-const KN=[['List','Lists','list'],['Voice','Voice notes','mic'],['Photo','Photos','pic'],['Long','Long writing','type']];
-const on=n=>(cur===n&&docked()?'sel':'')+slc(n);
+let grp = 'topic',
+  gf = null,
+  so = 'at';
+try {
+  const g = localStorage.getItem('leaves-group');
+  if (['topic', 'date', 'az'].includes(g)) grp = g;
+} catch (e) {}
+const STOP = new Set(
+  'that this with from have what when they them then than were will would could about into your just like some more been there their where which while after before every still never only also very much'.split(
+    ' ',
+  ),
+);
+const keys = (n) =>
+  new Set(((n.t + ' ' + n.b).toLowerCase().match(/\p{L}{4,}/gu) || []).filter((w) => !STOP.has(w)));
+function guess(n) {
+  const k = keys(n),
+    sc = allTags()
+      .filter((x) => !yr(x[0]))
+      .map(([t, c], i) => {
+        let s = [...k].some((w) => w === t || w + 's' === t || w === t + 's') ? 6 : 0;
+        N.forEach((o) => {
+          if (o !== n && tagsOf(o).includes(t)) {
+            let h = 0;
+            keys(o).forEach((w) => {
+              if (k.has(w)) h++;
+            });
+            s += h / Math.sqrt(c);
+          }
+        });
+        return [t, s, i];
+      });
+  return sc
+    .sort((a, b) => b[1] - a[1] || a[2] - b[2])
+    .slice(0, 3)
+    .map((x) => x[0]);
+}
+const snip = (n) =>
+  listDone(n.b) ||
+  n.b
+    .replace(/\[\[|\]\]|[*`]|^\s*(#{1,4}|>|[-*]|\d+[.)])\s/gm, '')
+    .split('\n')
+    .map((s) => s.trim())
+    .filter((s) => s && s !== name(n))
+    .join(' ')
+    .slice(0, 150);
+const KN = [
+  ['List', 'Lists', 'list'],
+  ['Voice', 'Voice notes', 'mic'],
+  ['Photo', 'Photos', 'pic'],
+  ['Long', 'Long writing', 'type'],
+];
+const on = (n) => (cur === n && docked() ? 'sel' : '') + slc(n);
 // A small view of a note, used inside the pockets
-const mini=n=>{const ls=n.b.match(/^\s*[-*] \[[ xX]\] .*/gm);if(n.img)return `<img src="${esc(pic(n))}" alt=""><b class="mt" dir="auto">${esc(name(n))}</b>`;if(n.audio)return `<b dir="auto">${esc(name(n))}</b>${wave(n)}${n.b?`<span dir="auto">${esc(snip(n))}</span>`:''}`;
- if(ls)return `${n.t?`<b dir="auto">${esc(n.t)}</b>`:''}${ls.slice(0,4).map(l=>`<span class="mk ${/\[[xX]\]/.test(l)?'on':''}" dir="auto"><i></i>${esc(l.replace(/^\s*[-*] \[.\] /,''))}</span>`).join('')}`;
- return n.t?`<b dir="auto">${esc(n.t)}</b><span dir="auto">${esc(snip(n))}</span>`:`<span class="mq" dir="auto">${esc(n.b.slice(0,130))}</span>`};
-const pocket=(t,ns,big)=>{const f=big?ns.slice(0,3):ns.slice(0,1);return `<button class="pk ${big?'big':''}" data-t="${esc(t)}" data-f="t:${esc(t)}" style="${col(t)}"><span class="pkh"><b dir="auto">${esc(t)}</b><small>${ns.length}</small></span><span class="pks">${!big&&ns.length>2?'<span class="sh s3"></span>':''}${!big&&ns.length>1?'<span class="sh s2"></span>':''}${f.map(n=>`<span class="sh s1 ${n.img?'im':''}">${mini(n)}</span>`).join('')}</span></button>`};
-const day=n=>{const d=new Date(made(n));d.setHours(0,0,0,0);return+d};
-const tline=n=>{const p=snip(n),g=tagsOf(n);return `<button class="tl2 ${on(n)}" data-f="${esc(n.id)}" data-n="${esc(n.id)}">${n.img?`<img src="${esc(pic(n))}" alt="">`:''}<span class="tlm"><b dir="auto">${esc(name(n))}</b>${n.audio&&!p?wave(n):p?`<span dir="auto">${esc(p)}</span>`:''}<small class="tlt"><time datetime="${iso(made(n))}">${clock(made(n))}</time>${edited(n)?`<time datetime="${iso(n.at)}" title="${full8(n.at)}">Edited ${day({made:n.at})===day(n)?clock(n.at):dmy(n.at)+', '+clock(n.at)}</time>`:''}</small></span><span class="tld">${g.map(t=>`<i style="${col(t)}" title="${esc(t)}"></i>`).join('')}</span></button>`};
-const ord=ns=>[...ns].sort({at:(a,b)=>b.at-a.at,c:(a,b)=>made(b)-made(a),t:(a,b)=>name(a).localeCompare(name(b)),w:(a,b)=>words(b)-words(a),l:(a,b)=>joined(b).length-joined(a).length}[so]);
-function index(L){const v=$('v'),un=L.filter(isLoose);
- if(tag||gf){const K=gf&&KN.find(k=>k[0]===gf),ns=ord(tag?L:L.filter(n=>kind(n)===gf)),ti=tag||K[1];
-  v.innerHTML=`<div class="ih" style="${tag?col(tag):''}"><button class="ic" data-a="up" aria-label="Back to the whole index">${ico('back')}</button><h2 dir="auto">${esc(ti)}</h2><small>${ns.length} ${ns.length===1?'note':'notes'}</small></div><div class="sb" role="group" aria-label="Order">${[['at','Last edited'],['c','Created'],['t','A to Z'],['w','Longest'],['l','Most linked']].map(([k,l])=>`<button data-s="${k}" aria-pressed="${so===k}">${l}</button>`).join('')}</div>`+(ns.length?'<div class="wall" id="w3"></div>':'<div class="none">No notes match.</div>');if(ns.length)wall($('w3'),ns);return}
- const head=`<div class="ixh"><div class="sb" role="group" aria-label="Arrange by">${[['topic','Topics'],['date','Timeline'],['az','A to Z']].map(([k,l])=>`<button data-gb="${k}" aria-pressed="${grp===k}">${l}</button>`).join('')}</div><span class="ixb"><button class="tb8" data-a="cols">${XI.col}Collections</button><button class="tb8" data-a="trash">${ico('bin')}Trash</button></span></div>`,none='<div class="none">No notes match.</div>';
- if(!L.length){v.innerHTML=head+none;return}
- if(grp==='date'){const days=new Map;[...L].sort((a,b)=>made(b)-made(a)).forEach(n=>{const d=day(n);days.has(d)||days.set(d,[]);days.get(d).push(n)});let mo='',t0=new Date().setHours(0,0,0,0);v.innerHTML=head+`<div class="tm">${[...days].map(([d,ns])=>{const D0=new Date(d),m=D0.toLocaleDateString('en-GB',{month:'long',year:'numeric'}),nm=m!==mo;mo=m;return `${nm?`<h3 class="tmo">${m}</h3>`:''}<section class="td ${d===t0?'now':''}"><div class="dd"><b>${D0.getDate()}</b><small>${d===t0?'Today':D0.toLocaleDateString('en-GB',{weekday:'short'})}</small></div><div class="dn">${ns.map(tline).join('')}</div></section>`}).join('')}</div>`;return}
- if(grp==='az'){const m=new Map;[...L].sort((a,b)=>name(a).localeCompare(name(b))).forEach(n=>{let c=(name(n).match(/[\p{L}\p{N}]/u)||['#'])[0].toUpperCase();if(/\p{N}/u.test(c))c='#';m.has(c)||m.set(c,[]);m.get(c).push(n)});
-  v.innerHTML=head+`<div class="az">${[...m].map(([c,ns])=>`<section><h3 dir="auto">${esc(c)}</h3>${ns.map(n=>`<button class="ln ${on(n)}" data-f="${esc(n.id)}" data-n="${esc(n.id)}"><i style="${ncol(n)}"></i><span dir="auto">${esc(name(n))}</span></button>`).join('')}</section>`).join('')}</div>`;return}
- const G=allTags().filter(x=>!yr(x[0])).map(([t])=>[t,L.filter(n=>tagsOf(n).includes(t))]).filter(g=>g[1].length);
- v.innerHTML=head+(un.length?`<button class="srt" data-a="tidy"><span class="stk"><span class="sh s2"></span><span class="sh s1" dir="auto">${esc(name(un[0]))}</span></span><span class="stt"><b>${un.length} ${un.length===1?'note':'notes'} to sort</b><small>Give each one a topic, one at a time.</small></span><span class="nw">Sort</span></button>`:'')+pockets(G)+(KN.some(k=>L.some(n=>kind(n)===k[0]))?`<h3 class="kh">By kind</h3><div class="kds">${KN.map(([k,l,i])=>{const c=L.filter(n=>kind(n)===k).length;return c?`<button data-gf="${k}">${ico(i)}${l}<small>${c}</small></button>`:''}).join('')}</div>`:'')}
+const mini = (n) => {
+  const ls = n.b.match(/^\s*[-*] \[[ xX]\] .*/gm);
+  if (n.img) return `<img src="${esc(pic(n))}" alt=""><b class="mt" dir="auto">${esc(name(n))}</b>`;
+  if (n.audio)
+    return `<b dir="auto">${esc(name(n))}</b>${wave(n)}${n.b ? `<span dir="auto">${esc(snip(n))}</span>` : ''}`;
+  if (ls)
+    return `${n.t ? `<b dir="auto">${esc(n.t)}</b>` : ''}${ls
+      .slice(0, 4)
+      .map(
+        (l) =>
+          `<span class="mk ${/\[[xX]\]/.test(l) ? 'on' : ''}" dir="auto"><i></i>${esc(l.replace(/^\s*[-*] \[.\] /, ''))}</span>`,
+      )
+      .join('')}`;
+  return n.t
+    ? `<b dir="auto">${esc(n.t)}</b><span dir="auto">${esc(snip(n))}</span>`
+    : `<span class="mq" dir="auto">${esc(n.b.slice(0, 130))}</span>`;
+};
+const pocket = (t, ns, big) => {
+  const f = big ? ns.slice(0, 3) : ns.slice(0, 1);
+  return `<button class="pk ${big ? 'big' : ''}" data-t="${esc(t)}" data-f="t:${esc(t)}" style="${col(t)}"><span class="pkh"><b dir="auto">${esc(t)}</b><small>${ns.length}</small></span><span class="pks">${!big && ns.length > 2 ? '<span class="sh s3"></span>' : ''}${!big && ns.length > 1 ? '<span class="sh s2"></span>' : ''}${f.map((n) => `<span class="sh s1 ${n.img ? 'im' : ''}">${mini(n)}</span>`).join('')}</span></button>`;
+};
+const day = (n) => {
+  const d = new Date(made(n));
+  d.setHours(0, 0, 0, 0);
+  return +d;
+};
+const tline = (n) => {
+  const p = snip(n),
+    g = tagsOf(n);
+  return `<button class="tl2 ${on(n)}" data-f="${esc(n.id)}" data-n="${esc(n.id)}">${n.img ? `<img src="${esc(pic(n))}" alt="">` : ''}<span class="tlm"><b dir="auto">${esc(name(n))}</b>${n.audio && !p ? wave(n) : p ? `<span dir="auto">${esc(p)}</span>` : ''}<small class="tlt"><time datetime="${iso(made(n))}">${clock(made(n))}</time>${edited(n) ? `<time datetime="${iso(n.at)}" title="${full8(n.at)}">Edited ${day({ made: n.at }) === day(n) ? clock(n.at) : dmy(n.at) + ', ' + clock(n.at)}</time>` : ''}</small></span><span class="tld">${g.map((t) => `<i style="${col(t)}" title="${esc(t)}"></i>`).join('')}</span></button>`;
+};
+const ord = (ns) =>
+  [...ns].sort(
+    {
+      at: (a, b) => b.at - a.at,
+      c: (a, b) => made(b) - made(a),
+      t: (a, b) => name(a).localeCompare(name(b)),
+      w: (a, b) => words(b) - words(a),
+      l: (a, b) => joined(b).length - joined(a).length,
+    }[so],
+  );
+function index(L) {
+  const v = $('v'),
+    un = L.filter(isLoose);
+  if (tag || gf) {
+    const K = gf && KN.find((k) => k[0] === gf),
+      ns = ord(tag ? L : L.filter((n) => kind(n) === gf)),
+      ti = tag || K[1];
+    v.innerHTML =
+      `<div class="ih" style="${tag ? col(tag) : ''}"><button class="ic" data-a="up" aria-label="Back to the whole index">${ico('back')}</button><h2 dir="auto">${esc(ti)}</h2><small>${ns.length} ${ns.length === 1 ? 'note' : 'notes'}</small></div><div class="sb" role="group" aria-label="Order">${[
+        ['at', 'Last edited'],
+        ['c', 'Created'],
+        ['t', 'A to Z'],
+        ['w', 'Longest'],
+        ['l', 'Most linked'],
+      ]
+        .map(([k, l]) => `<button data-s="${k}" aria-pressed="${so === k}">${l}</button>`)
+        .join('')}</div>` +
+      (ns.length ? '<div class="wall" id="w3"></div>' : '<div class="none">No notes match.</div>');
+    if (ns.length) wall($('w3'), ns);
+    return;
+  }
+  const head = `<div class="ixh"><div class="sb" role="group" aria-label="Arrange by">${[
+      ['topic', 'Topics'],
+      ['date', 'Timeline'],
+      ['az', 'A to Z'],
+    ]
+      .map(([k, l]) => `<button data-gb="${k}" aria-pressed="${grp === k}">${l}</button>`)
+      .join(
+        '',
+      )}</div><span class="ixb"><button class="tb8" data-a="cols">${XI.col}Collections</button><button class="tb8" data-a="trash">${ico('bin')}Trash</button></span></div>`,
+    none = '<div class="none">No notes match.</div>';
+  if (!L.length) {
+    v.innerHTML = head + none;
+    return;
+  }
+  if (grp === 'date') {
+    const days = new Map();
+    [...L]
+      .sort((a, b) => made(b) - made(a))
+      .forEach((n) => {
+        const d = day(n);
+        days.has(d) || days.set(d, []);
+        days.get(d).push(n);
+      });
+    let mo = '',
+      t0 = new Date().setHours(0, 0, 0, 0);
+    v.innerHTML =
+      head +
+      `<div class="tm">${[...days]
+        .map(([d, ns]) => {
+          const D0 = new Date(d),
+            m = D0.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }),
+            nm = m !== mo;
+          mo = m;
+          return `${nm ? `<h3 class="tmo">${m}</h3>` : ''}<section class="td ${d === t0 ? 'now' : ''}"><div class="dd"><b>${D0.getDate()}</b><small>${d === t0 ? 'Today' : D0.toLocaleDateString('en-GB', { weekday: 'short' })}</small></div><div class="dn">${ns.map(tline).join('')}</div></section>`;
+        })
+        .join('')}</div>`;
+    return;
+  }
+  if (grp === 'az') {
+    const m = new Map();
+    [...L]
+      .sort((a, b) => name(a).localeCompare(name(b)))
+      .forEach((n) => {
+        let c = (name(n).match(/[\p{L}\p{N}]/u) || ['#'])[0].toUpperCase();
+        if (/\p{N}/u.test(c)) c = '#';
+        m.has(c) || m.set(c, []);
+        m.get(c).push(n);
+      });
+    v.innerHTML =
+      head +
+      `<div class="az">${[...m].map(([c, ns]) => `<section><h3 dir="auto">${esc(c)}</h3>${ns.map((n) => `<button class="ln ${on(n)}" data-f="${esc(n.id)}" data-n="${esc(n.id)}"><i style="${ncol(n)}"></i><span dir="auto">${esc(name(n))}</span></button>`).join('')}</section>`).join('')}</div>`;
+    return;
+  }
+  const G = allTags()
+    .filter((x) => !yr(x[0]))
+    .map(([t]) => [t, L.filter((n) => tagsOf(n).includes(t))])
+    .filter((g) => g[1].length);
+  v.innerHTML =
+    head +
+    (un.length
+      ? `<button class="srt" data-a="tidy"><span class="stk"><span class="sh s2"></span><span class="sh s1" dir="auto">${esc(name(un[0]))}</span></span><span class="stt"><b>${un.length} ${un.length === 1 ? 'note' : 'notes'} to sort</b><small>Give each one a topic, one at a time.</small></span><span class="nw">Sort</span></button>`
+      : '') +
+    pockets(G) +
+    (KN.some((k) => L.some((n) => kind(n) === k[0]))
+      ? `<h3 class="kh">By kind</h3><div class="kds">${KN.map(([k, l, i]) => {
+          const c = L.filter((n) => kind(n) === k).length;
+          return c ? `<button data-gf="${k}">${ico(i)}${l}<small>${c}</small></button>` : '';
+        }).join('')}</div>`
+      : '');
+}
 // Sorting: one note at a time
-let sq=[],sn=0;function sorter(){sq=N.filter(isLoose).sort((a,b)=>b.at-a.at).map(n=>n.id);sn=0;$('so').showModal();soDraw()}
-function soDraw(dir){const n=N.find(x=>x.id===sq[sn]),left=sq.length-sn;if(!n&&sn<sq.length){sn++;return soDraw(dir)}
- if(!n){$('sb0').innerHTML=`<div class="sod">${ico('done')}<h2>All sorted</h2><p>New notes without a topic will wait here.</p><button class="nw" data-o="x">Done</button></div>`;$('sb0').querySelector('button').focus();return}
- const g=guess(n),rest=allTags().map(t=>t[0]).filter(t=>!g.includes(t));
- $('sb0').innerHTML=`<div class="soh"><small>${sn+1} of ${sq.length}</small><button class="ic" data-o="x" aria-label="Close">${ico('cross')}</button></div><div class="sow">${left>2?'<div class="sh s3"></div>':''}${left>1?'<div class="sh s2"></div>':''}<div class="sh s1" id="soc">${n.img?`<img src="${esc(pic(n))}" alt="">`:''}${n.t?`<h3 dir="auto">${esc(n.t)}</h3>`:''}${n.audio?wave(n):''}<div class="md" dir="auto">${md(n.b)}</div></div></div><div class="sot">${g.map(t=>`<button class="chip gu" style="${col(t)}" data-o="t" data-q1="${esc(t)}">${esc(t)}</button>`).join('')}${rest.map(t=>`<button class="chip" style="${col(t)}" data-o="t" data-q1="${esc(t)}">${esc(t)}</button>`).join('')}</div><div class="sof"><input id="son" placeholder="New topic" aria-label="New topic" autocomplete="off"><button class="b" data-o="open">Open</button><button class="b" data-o="skip">Skip</button></div>`;
- if(dir)an($('soc'),[{transform:'translateY(9px) scale(.955)',opacity:.5},{transform:'none',opacity:1}],{duration:280})}
-function soGo(t){const n=N.find(x=>x.id===sq[sn]),c=$('soc'),next=()=>{sn++;soDraw(1)};if(t){n.g.push(t);save();draw();toast('Filed under '+t,()=>{n.g=n.g.filter(x=>x!==t);sn=Math.max(0,sq.indexOf(n.id));save();draw();if($('so').open)soDraw(1)})}
- const a=an(c,[{transform:'none',opacity:1},{transform:t?'translateY(-70px) scale(.9)':'translateX(110%) rotate(4deg)',opacity:0}],{duration:190,easing:'ease-in'});if(a){$('sb0').inert=true;a.onfinish=()=>{$('sb0').inert=false;next()}}else next()}
-$('so').addEventListener('click',e=>{e.stopPropagation();if(e.target===$('so')){$('so').close();return}const b=e.target.closest('[data-o]');if(!b)return;const o=b.dataset.o;if(o==='x')$('so').close();else if(o==='t')soGo(b.dataset.q1);else if(o==='skip')soGo('');else{const n=N.find(x=>x.id===sq[sn]);$('so').close();open(n,false)}});
-$('so').addEventListener('keydown',e=>{if(e.target.id==='son'&&e.key==='Enter'){e.preventDefault();const v=e.target.value.trim().replace(/^#/,'').toLowerCase().replace(/\s+/g,'-').replace(/[^\p{L}\p{N}_-]/gu,'');if(v)soGo(v)}});
+let sq = [],
+  sn = 0;
+function sorter() {
+  sq = N.filter(isLoose)
+    .sort((a, b) => b.at - a.at)
+    .map((n) => n.id);
+  sn = 0;
+  $('so').showModal();
+  soDraw();
+}
+function soDraw(dir) {
+  const n = N.find((x) => x.id === sq[sn]),
+    left = sq.length - sn;
+  if (!n && sn < sq.length) {
+    sn++;
+    return soDraw(dir);
+  }
+  if (!n) {
+    $('sb0').innerHTML =
+      `<div class="sod">${ico('done')}<h2>All sorted</h2><p>New notes without a topic will wait here.</p><button class="nw" data-o="x">Done</button></div>`;
+    $('sb0').querySelector('button').focus();
+    return;
+  }
+  const g = guess(n),
+    rest = allTags()
+      .map((t) => t[0])
+      .filter((t) => !g.includes(t));
+  $('sb0').innerHTML =
+    `<div class="soh"><small>${sn + 1} of ${sq.length}</small><button class="ic" data-o="x" aria-label="Close">${ico('cross')}</button></div><div class="sow">${left > 2 ? '<div class="sh s3"></div>' : ''}${left > 1 ? '<div class="sh s2"></div>' : ''}<div class="sh s1" id="soc">${n.img ? `<img src="${esc(pic(n))}" alt="">` : ''}${n.t ? `<h3 dir="auto">${esc(n.t)}</h3>` : ''}${n.audio ? wave(n) : ''}<div class="md" dir="auto">${md(n.b)}</div></div></div><div class="sot">${g.map((t) => `<button class="chip gu" style="${col(t)}" data-o="t" data-q1="${esc(t)}">${esc(t)}</button>`).join('')}${rest.map((t) => `<button class="chip" style="${col(t)}" data-o="t" data-q1="${esc(t)}">${esc(t)}</button>`).join('')}</div><div class="sof"><input id="son" placeholder="New topic" aria-label="New topic" autocomplete="off"><button class="b" data-o="open">Open</button><button class="b" data-o="skip">Skip</button></div>`;
+  if (dir)
+    an(
+      $('soc'),
+      [
+        { transform: 'translateY(9px) scale(.955)', opacity: 0.5 },
+        { transform: 'none', opacity: 1 },
+      ],
+      { duration: 280 },
+    );
+}
+function soGo(t) {
+  const n = N.find((x) => x.id === sq[sn]),
+    c = $('soc'),
+    next = () => {
+      sn++;
+      soDraw(1);
+    };
+  if (t) {
+    n.g.push(t);
+    save();
+    draw();
+    toast('Filed under ' + t, () => {
+      n.g = n.g.filter((x) => x !== t);
+      sn = Math.max(0, sq.indexOf(n.id));
+      save();
+      draw();
+      if ($('so').open) soDraw(1);
+    });
+  }
+  const a = an(
+    c,
+    [
+      { transform: 'none', opacity: 1 },
+      { transform: t ? 'translateY(-70px) scale(.9)' : 'translateX(110%) rotate(4deg)', opacity: 0 },
+    ],
+    { duration: 190, easing: 'ease-in' },
+  );
+  if (a) {
+    $('sb0').inert = true;
+    a.onfinish = () => {
+      $('sb0').inert = false;
+      next();
+    };
+  } else next();
+}
+$('so').addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (e.target === $('so')) {
+    $('so').close();
+    return;
+  }
+  const b = e.target.closest('[data-o]');
+  if (!b) return;
+  const o = b.dataset.o;
+  if (o === 'x') $('so').close();
+  else if (o === 't') soGo(b.dataset.q1);
+  else if (o === 'skip') soGo('');
+  else {
+    const n = N.find((x) => x.id === sq[sn]);
+    $('so').close();
+    open(n, false);
+  }
+});
+$('so').addEventListener('keydown', (e) => {
+  if (e.target.id === 'son' && e.key === 'Enter') {
+    e.preventDefault();
+    const v = e.target.value
+      .trim()
+      .replace(/^#/, '')
+      .toLowerCase()
+      .replace(/\s+/g, '-')
+      .replace(/[^\p{L}\p{N}_-]/gu, '');
+    if (v) soGo(v);
+  }
+});
 // Map: what the notes are about, and what they circle around without saying
-const DULL=new Set(('that this with from have what when they them then than were will would could should about into onto your yours mine just like some more been there their theirs where which while after before every still never only also very much many most other others another each such same here over under again once back even ever well good best better great nice little long short away down want wants need needs make makes made take takes took come comes came going goes gone went know knows knew think thinks thought keep keeps kept find finds found look looks looked feel feels felt said says tell told give gave gives work works time times thing things something anything nothing everything someone anyone everyone year years month months week weeks today tomorrow yesterday morning evening night people first second last next through between without within because though although until since really maybe perhaps always often sometimes already almost enough quite rather being does doing done having might must shall cannot dont didnt wasnt cant wont youre were thats itself himself herself myself yourself ourselves themselves both either neither these those whose whom part place places kind sort start starts started stop stops leave leaves left right able around along across against during toward towards upon else instead anyway okay yeah sure idea ideas note notes write writes writing wrote written read reads reading page line lines word words list title chapter main small thick slow early badly finish finished finish began begin open close call calls called bring brings check ready person speak speaks answer answers answered sample number text fairly doesn isn aren wasn weren hadn hasn haven couldn wouldn shouldn didn '+
- 'على إلى هذا هذه ذلك التي الذي كان كانت لكن عندما حتى بعد قبل مع عند كل لأن أيضا').split(/\s+/));
-const stem=w=>/^[a-z]+$/.test(w)?w.replace(/ies$/,'y').replace(/([^s])s$/,'$1'):w.replace(/^ال(?=.{3})/,'');
-let MI=[];try{MI=JSON.parse(localStorage.getItem('leaves-mapoff')||'[]')}catch(e){}
-const plain=n=>(n.t+'. '+n.b).replace(/\[\[|\]\]|[*`#>]/g,' ');
-function terms(L){const M=new Map,own=new Set([...allTags().map(t=>stem(t[0])),...N.filter(n=>n.t&&!/^Voice note, /.test(n.t)).flatMap(n=>(n.t.toLowerCase().match(/\p{L}{4,}/gu)||[]).map(stem))]);
- L.forEach(n=>{const seen=new Set;for(const m of plain({t:/^Voice note, /.test(n.t)?'':n.t,b:n.b.replace(/\[\[[^\]]*\]\]/g,' ')}).matchAll(/\p{L}[\p{L}'’]{3,}/gu)){const raw=m[0].replace(/['’].*$/,''),w=raw.toLowerCase(),s=stem(w);if(s.length<4||DULL.has(w)||DULL.has(s))continue;let o=M.get(s);if(!o)M.set(s,o={s,f:new Map,ns:[],hits:0});o.hits++;o.f.set(w,(o.f.get(w)||0)+1);if(!seen.has(s)){seen.add(s);o.ns.push(n)}}});
- return[...M.values()].map(o=>({...o,w:[...o.f].sort((a,b)=>b[1]-a[1])[0][0],own:own.has(o.s)}))}
-const Cap=w=>w[0].toUpperCase()+w.slice(1),plu=(n,a)=>n+' '+a+(n===1?'':'s'),quoteOf=(n,s)=>{const x=plain(n).split(/(?<=[.!?؟])\s+|\n+/).map(y=>y.trim()).find(y=>(y.toLowerCase().match(/\p{L}+/gu)||[]).some(w=>stem(w)===s))||'';return esc(x.slice(0,150)).replace(/\p{L}+/gu,w=>stem(w.toLowerCase())===s?`<mark>${w}</mark>`:w)};
-let mp=null,msel=null,mtrail=[],mkf='',myf=0,MLAY={};
+const DULL = new Set(
+  (
+    'that this with from have what when they them then than were will would could should about into onto your yours mine just like some more been there their theirs where which while after before every still never only also very much many most other others another each such same here over under again once back even ever well good best better great nice little long short away down want wants need needs make makes made take takes took come comes came going goes gone went know knows knew think thinks thought keep keeps kept find finds found look looks looked feel feels felt said says tell told give gave gives work works time times thing things something anything nothing everything someone anyone everyone year years month months week weeks today tomorrow yesterday morning evening night people first second last next through between without within because though although until since really maybe perhaps always often sometimes already almost enough quite rather being does doing done having might must shall cannot dont didnt wasnt cant wont youre were thats itself himself herself myself yourself ourselves themselves both either neither these those whose whom part place places kind sort start starts started stop stops leave leaves left right able around along across against during toward towards upon else instead anyway okay yeah sure idea ideas note notes write writes writing wrote written read reads reading page line lines word words list title chapter main small thick slow early badly finish finished finish began begin open close call calls called bring brings check ready person speak speaks answer answers answered sample number text fairly doesn isn aren wasn weren hadn hasn haven couldn wouldn shouldn didn ' +
+    'على إلى هذا هذه ذلك التي الذي كان كانت لكن عندما حتى بعد قبل مع عند كل لأن أيضا'
+  ).split(/\s+/),
+);
+const stem = (w) =>
+  /^[a-z]+$/.test(w) ? w.replace(/ies$/, 'y').replace(/([^s])s$/, '$1') : w.replace(/^ال(?=.{3})/, '');
+let MI = [];
+try {
+  MI = JSON.parse(localStorage.getItem('leaves-mapoff') || '[]');
+} catch (e) {}
+const plain = (n) => (n.t + '. ' + n.b).replace(/\[\[|\]\]|[*`#>]/g, ' ');
+function terms(L) {
+  const M = new Map(),
+    own = new Set([
+      ...allTags().map((t) => stem(t[0])),
+      ...N.filter((n) => n.t && !/^Voice note, /.test(n.t)).flatMap((n) =>
+        (n.t.toLowerCase().match(/\p{L}{4,}/gu) || []).map(stem),
+      ),
+    ]);
+  L.forEach((n) => {
+    const seen = new Set();
+    for (const m of plain({
+      t: /^Voice note, /.test(n.t) ? '' : n.t,
+      b: n.b.replace(/\[\[[^\]]*\]\]/g, ' '),
+    }).matchAll(/\p{L}[\p{L}'’]{3,}/gu)) {
+      const raw = m[0].replace(/['’].*$/, ''),
+        w = raw.toLowerCase(),
+        s = stem(w);
+      if (s.length < 4 || DULL.has(w) || DULL.has(s)) continue;
+      let o = M.get(s);
+      if (!o) M.set(s, (o = { s, f: new Map(), ns: [], hits: 0 }));
+      o.hits++;
+      o.f.set(w, (o.f.get(w) || 0) + 1);
+      if (!seen.has(s)) {
+        seen.add(s);
+        o.ns.push(n);
+      }
+    }
+  });
+  return [...M.values()].map((o) => ({
+    ...o,
+    w: [...o.f].sort((a, b) => b[1] - a[1])[0][0],
+    own: own.has(o.s),
+  }));
+}
+const Cap = (w) => w[0].toUpperCase() + w.slice(1),
+  plu = (n, a) => n + ' ' + a + (n === 1 ? '' : 's'),
+  quoteOf = (n, s) => {
+    const x =
+      plain(n)
+        .split(/(?<=[.!?؟])\s+|\n+/)
+        .map((y) => y.trim())
+        .find((y) => (y.toLowerCase().match(/\p{L}+/gu) || []).some((w) => stem(w) === s)) || '';
+    return esc(x.slice(0, 150)).replace(/\p{L}+/gu, (w) =>
+      stem(w.toLowerCase()) === s ? `<mark>${w}</mark>` : w,
+    );
+  };
+let mp = null,
+  msel = null,
+  mtrail = [],
+  mkf = '',
+  myf = 0,
+  MLAY = {};
 // What kind of writing a note is works as a filter. What it is about is the map.
-const KND=new Set('thought story-idea poem story journal letter dream-log essay speech quote lyrics reference list photo voice codes scrap'.split(' ')),KF=['poem','story','story-idea','thought','journal','letter','dream-log','quote'],yrOf=n=>new Date(made(n)).getFullYear();
-function themes(L){const m=new Map;L.forEach(n=>tagsOf(n).forEach(t=>{if(/^(19|20)\d\d$/.test(t))return;m.has(t)?m.get(t).push(n):m.set(t,[n])}));const all=[...m].map(([t,ns])=>({t,ns})).sort((a,b)=>b.ns.length-a.ns.length||(a.t<b.t?-1:1)),k=all.filter(x=>!KND.has(x.t));return k.length>=4?k:all}
-const together=(a,b)=>{const s=new Set(a.ns);let c=0;b.ns.forEach(n=>{if(s.has(n))c++});return c};
-function insight(L){const T=terms(L),small=L.length<40,mn=small?2:Math.max(3,Math.ceil(L.length/90)),off=new Set(MI),tags=themes(L);
- const said=T.filter(o=>!o.own&&!off.has('w:'+o.s)&&o.ns.length>=mn&&o.ns.length<Math.max(5,L.length*.6)).sort((a,b)=>b.ns.length-a.ns.length||b.hits-a.hits);
- const df=new Map(T.map(o=>[o.s,o.ns.length])),tw=new Map(L.map(n=>[n,new Set]));T.forEach(o=>o.ns.forEach(n=>tw.get(n).add(o.s)));
- const pairs=[],tt=L.filter(n=>n.t).slice(0,240);for(let i=0;i<tt.length;i++)for(let j=i+1;j<tt.length;j++){const a=tt[i],b=tt[j];if(off.has('p:'+a.id+b.id))continue;const sh=[];tw.get(a).forEach(s=>{if(tw.get(b).has(s)&&df.get(s)<=Math.max(4,L.length*.05))sh.push(s)});if(sh.length>=2)pairs.push({a,b,sh,k:sh.reduce((x,s)=>x+1/df.get(s),0)})}
- const good=pairs.sort((x,y)=>y.k-x.k).filter(p=>!joined(p.a).includes(p.b)).slice(0,3);
- const qs=[];L.forEach(n=>{if(/[?؟]/.test(n.t+n.b))for(const m of plain(n).matchAll(/[^.!?؟\n]{8,140}[?؟]/g))qs.push({n,q:m[0].trim()})});
- const wk=L.filter(n=>Date.now()-n.at<30*D),tot=wk.reduce((s,n)=>s+words(n),0)||1,share=tags.map(x=>({...x,w:x.ns.filter(n=>wk.includes(n)).reduce((s,n)=>s+words(n),0)})).sort((a,b)=>b.w-a.w)[0];
- const quiet=tags.filter(x=>x.ns.length>1).map(x=>({...x,last:Math.max(...x.ns.map(n=>n.at))})).filter(x=>Date.now()-x.last>21*D).sort((a,b)=>b.ns.length-a.ns.length).slice(0,2);
- const lost=[...new Set(L.flatMap(n=>links(n)).filter(l=>!find(l)))].slice(0,3);
- return{T,tags,said,good,qs,share:share&&share.w?{...share,p:Math.round(share.w/tot*100)}:null,quiet,lost}}
-const bothH=x=>{const p=mtrail.length>1&&mp.I.tags.find(t=>'t:'+t.t===mtrail[mtrail.length-2]);if(!p)return'';const s=new Set(p.ns),b=x.ns.filter(n=>s.has(n)).sort((a,c)=>c.at-a.at);return b.length?`<h3>Also about ${esc(p.t)}, ${b.length} of them</h3>${b.slice(0,3).map(n=>`<button class="mr" data-n="${esc(n.id)}"><b dir="auto">${esc(name(n))}</b><small>${ago(n.at)}</small></button>`).join('')}`:''};
-function mside(){const s=$('ms');if(!s||!mp)return;const I=mp.I,b=msel,back=`<button class="ic" data-k="${esc(mtrail.length>1&&b&&b[0]!=='p'?mtrail[mtrail.length-2]:'home')}" aria-label="Back">${ico('back')}</button>`,row=n=>`<button class="mr" data-n="${esc(n.id)}"><b dir="auto">${esc(name(n))}</b><small>${ago(n.at)}</small></button>`;let h='';
- if(b&&b[0]==='t'){const x=I.tags.find(t=>t.t===b.slice(2));if(!x){msel=null;return mside()}const ns=[...x.ns].sort((a,c)=>c.at-a.at),wks=Array(12).fill(0);ns.forEach(n=>{const w=Math.floor((Date.now()-n.made)/(7*D));if(w<12)wks[11-w]++});const mx=Math.max(1,...wks),w2=mp.near(x),us=I.T.filter(o=>stem(x.t)!==o.s&&o.ns.filter(n=>x.ns.includes(n)).length>1&&!o.own).sort((a,c)=>c.ns.length-a.ns.length).slice(0,5);
-  h=`<div class="mh">${back}<h2 class="dt" style="${col(x.t)}" dir="auto">${esc(x.t)}</h2></div><p>${plu(ns.length,'note')}. The latest was ${ago(ns[0].at)==='now'?'just now':ago(ns[0].at)+(/\d (min|h|day)/.test(ago(ns[0].at))?' ago':'')}.</p><div class="mw" role="img" aria-label="Notes started each week for 12 weeks">${wks.map(v=>`<i style="height:${v?14+v/mx*34:4}px;${v?col(x.t):''}"></i>`).join('')}</div><small class="mc"><span>12 weeks ago</span><span>This week</span></small>${bothH(x)}${w2.length?`<h3>Often comes with</h3>${w2.slice(0,8).sort((a,b)=>b.c-a.c).map(o=>`<button class="mn3" data-k="t:${esc(o.t)}" style="${col(o.t)};--w:${Math.max(4,Math.round(o.c/ns.length*100))}%"><b dir="auto">${esc(o.t)}</b><i></i><small>${o.c}</small></button>`).join('')}`:'<h3>Stands alone</h3><p>None of these notes share a topic with your others.</p>'}${us.length?`<h3>Words that keep coming up here</h3><div class="chips">${us.map(o=>`<button class="chip nt2" data-k="w:${esc(o.s)}">${esc(o.w)}</button>`).join('')}</div>`:''}<h3>Notes</h3>${ns.slice(0,5).map(row).join('')}<div class="mb"><button class="nw" data-k="write:${esc(x.t)}">Write about this</button><button class="b" data-k="open:${esc(x.t)}">See all</button></div>`}
- else if(b&&b[0]==='w'){const o=I.T.find(t=>t.s===b.slice(2));if(!o){msel=null;return mside()}
-  h=`<div class="mh">${back}<h2 dir="auto">${esc(o.w)}</h2></div><p>You mention this in ${plu(o.ns.length,'note')}, but it has no note or topic of its own.</p>${o.ns.slice(0,6).map(n=>`<button class="mr mq2" data-n="${esc(n.id)}"><span dir="auto">${quoteOf(n,o.s)||esc(name(n))}</span><small dir="auto">${esc(name(n))}</small></button>`).join('')}<div class="mb"><button class="nw" data-k="about:${esc(o.s)}">Write about it</button><button class="b" data-k="topic:${esc(o.s)}">Make it a topic</button><button class="b qt" data-k="off:w:${esc(o.s)}">Not interesting</button></div>`}
- else if(b&&b[0]==='p'){const p=I.good[+b.slice(2)];if(!p){msel=null;return mside()}const ws=p.sh.map(s=>I.T.find(o=>o.s===s).w);
-  h=`<div class="mh">${back}<h2>Two notes that may belong together</h2></div><p>Both mention ${ws.slice(0,4).map(w=>`<mark>${esc(w)}</mark>`).join(', ')}, but they aren't linked.</p>${row(p.a)}${row(p.b)}<div class="mb"><button class="nw" data-k="link:${b.slice(2)}">Link them</button><button class="b qt" data-k="off:p:${esc(p.a.id+p.b.id)}">Not related</button></div>`}
- else{const F=[];I.said.slice(0,3).forEach(o=>F.push([`w:${o.s}`,`You keep mentioning <q dir="auto">${esc(o.w)}</q>`,`In ${plu(o.ns.length,'note')}, but never in one of its own.`]));I.good.slice(0,2).forEach((p,i)=>F.push([`p:${i}`,`<bdi>${esc(name(p.a))}</bdi> and <bdi>${esc(name(p.b))}</bdi>`,`They share ${plu(p.sh.length,'unusual word')} but aren't linked.`]));if(I.share)F.push([`t:${I.share.t}`,`${I.share.p}% of your words went to <q dir="auto">${esc(I.share.t)}</q>`,'Counting the last 30 days.']);I.quiet.forEach(x=>F.push([`t:${x.t}`,`<q dir="auto">${esc(x.t)}</q> has gone quiet`,`${plu(x.ns.length,'note')}, the latest on ${ago(x.last)}.`]));I.lost.forEach(l=>F.push([`new:${l}`,`<q dir="auto">${esc(l)}</q> is linked but not written`,'Start that note.']));
-  h=`<div class="mh"><h2>What stands out</h2></div>${F.length?F.map(([k,t,d])=>`<button class="mf" data-k="${esc(k)}"><i class="${k[0]==='t'?'':'o'}" style="${k[0]==='t'?col(k.slice(2)):''}"></i><span><b>${t}</b><small>${d}</small></span></button>`).join(''):'<p>Nothing yet. Once you have written a few more notes, patterns will show up here.</p>'}${I.qs.length?`<h3>Questions you asked</h3>${I.qs.slice(0,4).map(x=>`<button class="mr mq2" data-n="${esc(x.n.id)}"><span dir="auto">${esc(x.q)}</span><small dir="auto">${esc(name(x.n))}</small></button>`).join('')}`:''}${I.tags.length>4?`<h3>All topics</h3><div class="chips">${I.tags.map(x=>chipOf('t:'+x.t)).join('')}</div>`:''}`}
- s.innerHTML=h;s.scrollTop=0;an(s,[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:220})}
-const chipOf=k=>{const t=k.slice(2);if(k[0]==='t')return `<button class="chip" style="${col(t)}" data-k="${esc(k)}">${esc(t)}</button>`;const o=mp.I.T.find(x=>x.s===t);return `<button class="chip nt2" data-k="${esc(k)}">${esc(o?o.w:t)}</button>`};
-function map(L0){const v=$('v');v.innerHTML=`<div class="mg"><section class="mapw"><div class="mtr" id="mtr" role="group" aria-label="Where you are on the map"></div><div class="mks" id="mks" role="group" aria-label="Show only one kind"></div><div id="mapbox"><svg id="ml" aria-hidden="true"></svg><div id="mn"></div></div><div class="mys" id="mys" role="group" aria-label="Show only one year"></div></section><aside id="ms" aria-live="polite"></aside></div>`;
- const sm=$('mapbox').clientWidth<620;if(mkf&&!L0.some(n=>tagsOf(n).includes(mkf)))mkf='';if(myf&&!L0.some(n=>yrOf(n)===myf))myf=0;
- const bars=()=>{const ky=L0.filter(n=>!myf||yrOf(n)===myf),yk=L0.filter(n=>!mkf||tagsOf(n).includes(mkf)),kc=KF.map(k=>[k,ky.filter(n=>tagsOf(n).includes(k)).length]).filter(x=>x[1]||x[0]===mkf),K=$('mks');K.hidden=kc.length<2;K.innerHTML=`<button data-mk="" aria-pressed="${!mkf}">Everything</button>`+kc.map(([k,c])=>`<button data-mk="${k}" aria-pressed="${mkf===k}">${({'story-idea':'Story ideas','story':'Stories','dream-log':'Dreams','journal':'Journal'})[k]||Cap(k)+'s'}<small>${c}</small></button>`).join('');
-  const ys=L0.map(yrOf),y0=Math.min(...ys),y1=Math.max(...ys),Y=$('mys');Y.hidden=!L0.length||y0===y1;if(!Y.hidden){const C=[];for(let y=Math.max(y0,y1-14);y<=y1;y++)C.push([y,yk.filter(n=>yrOf(n)===y).length]);const m=Math.max(1,...C.map(c=>c[1]));Y.innerHTML=C.map(([y,c])=>`<button data-my="${y}" aria-pressed="${myf===y}" ${c||myf===y?'':'disabled'} aria-label="${y}, ${plu(c,'note')}"><i style="height:${c?Math.round(5+c/m*31):2}px"></i><span>${sm?"'"+String(y).slice(2):y}</span></button>`).join('');Y.classList.toggle('one',!!myf)}};bars();
- const box=$('mapbox'),W=box.clientWidth,H=box.clientHeight,ALL=themes(L0),cx=document.createElement('canvas').getContext('2d'),fam=getComputedStyle(document.body).fontFamily;let mx=1;
-
- // How big a topic is drawn: the name does the talking, the dot only hints
- const size=c=>{const k=Math.sqrt(c/mx);return{d:Math.round((sm?9:11)+k*(sm?12:19)),f:Math.round((sm?13.5:14.5)+k*(sm?4.5:8.5))}},near=(x,tags)=>tags.filter(y=>y.t!==x.t).map(y=>({t:y.t,ns:y.ns,c:together(x,y)})).filter(y=>y.c).map(y=>({...y,k:y.c/Math.sqrt(x.ns.length*y.ns.length)})).sort((a,b)=>b.c*b.k-a.c*a.k);
- // Each topic hangs on its closest relative, so there are no loops to get lost in
- const ties=T=>{const E=[],g=new Map(T.map(x=>[x.t,x.t])),f=t=>{while(g.get(t)!==t)t=g.get(t);return t};T.forEach((x,i)=>T.slice(i+1).forEach(y=>{const c=together(x,y);if(c>(Lf.length>60?1:0))E.push({a:x.t,b:y.t,c,k:c/Math.sqrt(x.ns.length*y.ns.length)})}));return E.sort((p,q)=>q.k-p.k||q.c-p.c).filter(e=>{const a=f(e.a),b=f(e.b);if(a===b)return false;g.set(a,b);return true})};
- // Places: worked out once for this screen, so topics stay where you remember them
- const lay=top=>{const key=[W>>4,H>>4,top.map(x=>x.t+x.ns.length)].join();if(!MLAY[key]){const E=ties(top),R=top.map(x=>{const z=size(x.ns.length);cx.font=`600 ${z.f}px ${fam}`;return{t:x.t,w:Math.max(z.d,cx.measureText(x.t).width)/2+(sm?5:13),h:(z.d+z.f*1.3+20)/2+(sm?2:5),z}}),at=new Map(R.map((p,i)=>[p.t,i])),EE=E.map(e=>[at.get(e.a),at.get(e.b)]);let best=null,bc=1e9;
-  const apart=(P,s2)=>{for(let m=0;m<P.length;m++)for(let n=m+1;n<P.length;n++){const a=P[m],b=P[n],dx=b.x-a.x||.1,dy=b.y-a.y||.1,ox=a.w+b.w-Math.abs(dx),oy=a.h+b.h-Math.abs(dy);if(ox>0&&oy>0){if(ox/W<oy/H){const q=Math.sign(dx)*ox*s2;a.x-=q;b.x+=q}else{const q=Math.sign(dy)*oy*s2;a.y-=q;b.y+=q}}}for(const p of P){p.x=Math.max(p.w,Math.min(W-p.w,p.x));p.y=Math.max(p.h,Math.min(H-p.h,p.y))}},side=(a,b,c)=>Math.sign((b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x)),dot=p=>({x:p.x,y:p.y-p.oy});
-  for(let seed=0;seed<(sm?26:18);seed++){let rs=seed*7919+13;const rnd=()=>(rs=(rs*16807)%2147483647)/2147483647,P=R.map(p=>({...p,x:W*(.1+.8*rnd()),y:H*(.1+.8*rnd()),oy:(p.z.f*1.3+20)/2}));
-   // spread like magnets in a unit square stretched to the screen
-   const kx=W/Math.sqrt(P.length)*.95,ky=H/Math.sqrt(P.length)*.95;for(let i=0;i<260;i++){const T=.12*(1-i/260)+.004,D=P.map(()=>[0,0]);for(let m=0;m<P.length;m++)for(let n=m+1;n<P.length;n++){const dx=(P[n].x-P[m].x)/kx,dy=(P[n].y-P[m].y)/ky,d2=dx*dx+dy*dy+.01;D[m][0]-=dx/d2;D[m][1]-=dy/d2;D[n][0]+=dx/d2;D[n][1]+=dy/d2}for(const[a,b]of EE){const dx=(P[b].x-P[a].x)/kx,dy=(P[b].y-P[a].y)/ky,d=Math.hypot(dx,dy);D[a][0]+=dx*d;D[a][1]+=dy*d;D[b][0]-=dx*d;D[b][1]-=dy*d}P.forEach((p,m)=>{D[m][0]-=(p.x-W/2)/kx*.55;D[m][1]-=(p.y-H/2)/ky*.55;const l=Math.hypot(...D[m])||1,q=Math.min(l,T*6);p.x+=D[m][0]/l*q*kx;p.y+=D[m][1]/l*q*ky})}
-   const x0=Math.min(...P.map(p=>p.x-p.w)),x1=Math.max(...P.map(p=>p.x+p.w)),y0=Math.min(...P.map(p=>p.y-p.h)),y1=Math.max(...P.map(p=>p.y+p.h));if(P.length>5)P.forEach(p=>{p.x=(p.x-x0)/(x1-x0)*W;p.y=(p.y-y0)/(y1-y0)*H});for(let i=0;i<90;i++)apart(P,.5);
-   let c=0;EE.forEach(([a,b],i)=>{const A=dot(P[a]),B=dot(P[b]);c+=Math.hypot((A.x-B.x)/W,(A.y-B.y)/H)*1.5;EE.slice(i+1).forEach(([u,v])=>{if(a!==u&&a!==v&&b!==u&&b!==v){const C=dot(P[u]),D=dot(P[v]);if(side(A,B,C)!==side(A,B,D)&&side(C,D,A)!==side(C,D,B))c+=6}});P.forEach((p,m)=>{if(m===a||m===b)return;for(let t=.06;t<.96;t+=.06){const x=A.x+(B.x-A.x)*t,y=A.y+(B.y-A.y)*t;if(Math.abs(x-p.x)<p.w-4&&Math.abs(y-p.y)<p.h-3){c+=4;break}}})});
-   P.forEach((p,m)=>P.slice(m+1).forEach(o=>{const ox=p.w+o.w-Math.abs(p.x-o.x),oy=p.h+o.h-Math.abs(p.y-o.y);if(ox>1&&oy>1)c+=20}));let hole=0;for(let gx=1;gx<8;gx++)for(let gy=1;gy<8;gy++){let d=9;for(const p of P)d=Math.min(d,Math.hypot((p.x-gx*W/8)/W,(p.y-gy*H/8)/H));hole=Math.max(hole,d)}c+=hole*(sm?28:22);if(c<bc){bc=c;best=P}}
-  if(Object.keys(MLAY).length>40)MLAY={};MLAY[key]=Object.fromEntries((best||[]).map(p=>[p.t,[p.x,p.y]]))}
- return MLAY[key]};
- $('mn').innerHTML=ALL.map(x=>`<button class="mt" data-k="t:${esc(x.t)}" style="${col(x.t)}" hidden><i></i><b dir="auto">${esc(x.t)}</b><small></small></button>`).join('')+'<div class="mt mw2" id="mword" hidden><i></i><b dir="auto"></b><small></small></div>';
- const EL=new Map([...$('mn').querySelectorAll('button')].map((b,i)=>[ALL[i].t,b])),word=$('mword');let I,Lf,first=true,lt=0;
- const put=(e,x,y,c,o,sub,cls='')=>{const z=o.d?o:size(c);e.className='mt '+cls;e.style.setProperty('--x',x+'px');e.style.setProperty('--y',y+'px');e.style.setProperty('--d',z.d+'px');e.style.setProperty('--f',z.f+'px');e.lastElementChild.textContent=sub;if(e.hidden){e.hidden=false;if(!first){e.classList.add('off');void e.offsetWidth;e.classList.remove('off')}}},gone=e=>{if(!e.hidden)e.classList.add('off')};
- const up=f=>(f*1.3+20)/2,line=(x1,y1,x2,y2,w,o,c,id,cv=0)=>{const mx2=(x1+x2)/2-(y2-y1)*cv,my=(y1+y2)/2+(x2-x1)*cv;return`<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}Q${mx2.toFixed(1)} ${my.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" style="stroke-width:${w};opacity:${o};${c||''}" data-e="${esc(id)}"/>`};
- const crumbs=()=>{const l=k=>k[0]==='t'?k.slice(2):(I.T.find(o=>o.s===k.slice(2))||{w:k.slice(2)}).w;$('mtr').innerHTML=`<button data-k="home" ${mtrail.length?'':'aria-current="true"'}>All topics</button>`+mtrail.slice(-3).map((k,i,a)=>`<span aria-hidden="true">›</span><button data-k="${esc(k)}" dir="auto" ${i===a.length-1?'aria-current="true"':''}>${esc(l(k))}</button>`).join('')};
- const place=()=>{if(!$('ml')||!mp||mp.box!==box)return;$('ml').classList.remove('hi');if(msel&&msel[0]==='p')mtrail=[];const T=I.tags,by=new Map(T.map(x=>[x.t,x])),svg=$('ml');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);let lines='',cen=msel&&msel[0]!=='p'?msel:null,ring=[],c0=null;
-  if(cen&&cen[0]==='t'){c0=by.get(cen.slice(2));if(c0)ring=near(c0,T)}else if(cen){const o=I.T.find(t=>t.s===cen.slice(2));if(o){c0={t:null,w:o.w,ns:o.ns};ring=near(c0,T)}}
-  if(c0){ring=ring.slice(0,sm?6:9);const n=ring.length,rx=Math.min(W/2-(sm?54:95),390),ry=Math.min(H/2-(sm?40:56),270),X=W/2,Y=H/2,big={d:sm?40:58,f:sm?20:26},mxc=Math.max(1,...ring.map(r=>r.c)),on=new Set(ring.map(r=>r.t));
-   if(c0.t){put(EL.get(c0.t),X,Y,0,big,plu(c0.ns.length,'note'),'mid');gone(word)}else{word.children[1].textContent=c0.w;put(word,X,Y,0,big,`in ${plu(c0.ns.length,'note')}`,'mid mw2')}
-   // alternate strong and weak so the ring stays balanced
-   const order=[];ring.forEach((r,i)=>i%2?order.unshift(r):order.push(r));order.forEach((r,i)=>{const a=-Math.PI/2+(i+(n%2?0:.5))*2*Math.PI/n,x=X+Math.cos(a)*rx,y=Y+Math.sin(a)*ry,k=Math.sqrt(r.c/mxc);put(EL.get(r.t),x,y,0,{d:Math.round((sm?10:12)+k*(sm?12:18)),f:Math.round((sm?13.5:15)+k*(sm?2.5:4))},`${r.c} together`);lines+=line(X,Y-up(big.f),x,y-up((sm?13.5:15)+k*(sm?2.5:4)),(1.5+k*4).toFixed(1),(.35+k*.35).toFixed(2),`stroke:var(--c${hue(r.t)})`,r.t,.05)});
-   EL.forEach((e,t)=>{if(t!==c0.t&&!on.has(t))gone(e)})}
-  else{gone(word);mx=Math.max(1,...T.map(x=>x.ns.length));const T2=T.filter(x=>x.ns.length>1),S=(T2.length>5?T2:T).slice(0,sm?12:22),AT=lay(S),on=new Set(S.map(x=>x.t));S.forEach(x=>{const[a,b]=AT[x.t];put(EL.get(x.t),a,b,x.ns.length,{},x.ns.length)});EL.forEach((e,t)=>{if(!on.has(t))gone(e)});const E=ties(S),km=Math.max(.01,...E.map(e=>e.k));E.forEach(e=>{const a=AT[e.a],b=AT[e.b];const h=t=>up(size(by.get(t).ns.length).f);lines+=line(a[0],a[1]-h(e.a),b[0],b[1]-h(e.b),(1.2+e.k/km*2.6).toFixed(1),(.28+e.k/km*.27).toFixed(2),'',e.a+'\u0001'+e.b)})}
-  $('mn').classList.toggle('in',!!c0);clearTimeout(lt);if(first||calm.matches){svg.innerHTML=lines;svg.classList.remove('sw')}else{svg.classList.add('sw');lt=setTimeout(()=>{svg.innerHTML=lines;svg.classList.remove('sw')},300)}first=false;crumbs();
-  $('mnone')&&$('mnone').remove();if(!T.length)$('mn').insertAdjacentHTML('beforeend','<p id="mnone">No topics here yet. Add tags to your notes and they show up on this map.</p>')};
- const filt=()=>{Lf=L0.filter(n=>(!mkf||tagsOf(n).includes(mkf))&&(!myf||yrOf(n)===myf));I=insight(Lf);if(msel&&msel[0]==='t'&&!I.tags.some(x=>x.t===msel.slice(2))||msel&&msel[0]==='w'&&!I.T.some(o=>o.s===msel.slice(2))){msel=null;mtrail=[]}
+const KND = new Set(
+    'thought story-idea poem story journal letter dream-log essay speech quote lyrics reference list photo voice codes scrap'.split(
+      ' ',
+    ),
+  ),
+  KF = ['poem', 'story', 'story-idea', 'thought', 'journal', 'letter', 'dream-log', 'quote'],
+  yrOf = (n) => new Date(made(n)).getFullYear();
+function themes(L) {
+  const m = new Map();
+  L.forEach((n) =>
+    tagsOf(n).forEach((t) => {
+      if (/^(19|20)\d\d$/.test(t)) return;
+      m.has(t) ? m.get(t).push(n) : m.set(t, [n]);
+    }),
+  );
+  const all = [...m]
+      .map(([t, ns]) => ({ t, ns }))
+      .sort((a, b) => b.ns.length - a.ns.length || (a.t < b.t ? -1 : 1)),
+    k = all.filter((x) => !KND.has(x.t));
+  return k.length >= 4 ? k : all;
+}
+const together = (a, b) => {
+  const s = new Set(a.ns);
+  let c = 0;
+  b.ns.forEach((n) => {
+    if (s.has(n)) c++;
+  });
+  return c;
+};
+function insight(L) {
+  const T = terms(L),
+    small = L.length < 40,
+    mn = small ? 2 : Math.max(3, Math.ceil(L.length / 90)),
+    off = new Set(MI),
+    tags = themes(L);
+  const said = T.filter(
+    (o) => !o.own && !off.has('w:' + o.s) && o.ns.length >= mn && o.ns.length < Math.max(5, L.length * 0.6),
+  ).sort((a, b) => b.ns.length - a.ns.length || b.hits - a.hits);
+  const df = new Map(T.map((o) => [o.s, o.ns.length])),
+    tw = new Map(L.map((n) => [n, new Set()]));
+  T.forEach((o) => o.ns.forEach((n) => tw.get(n).add(o.s)));
+  const pairs = [],
+    tt = L.filter((n) => n.t).slice(0, 240);
+  for (let i = 0; i < tt.length; i++)
+    for (let j = i + 1; j < tt.length; j++) {
+      const a = tt[i],
+        b = tt[j];
+      if (off.has('p:' + a.id + b.id)) continue;
+      const sh = [];
+      tw.get(a).forEach((s) => {
+        if (tw.get(b).has(s) && df.get(s) <= Math.max(4, L.length * 0.05)) sh.push(s);
+      });
+      if (sh.length >= 2) pairs.push({ a, b, sh, k: sh.reduce((x, s) => x + 1 / df.get(s), 0) });
+    }
+  const good = pairs
+    .sort((x, y) => y.k - x.k)
+    .filter((p) => !joined(p.a).includes(p.b))
+    .slice(0, 3);
+  const qs = [];
+  L.forEach((n) => {
+    if (/[?؟]/.test(n.t + n.b))
+      for (const m of plain(n).matchAll(/[^.!?؟\n]{8,140}[?؟]/g)) qs.push({ n, q: m[0].trim() });
+  });
+  const wk = L.filter((n) => Date.now() - n.at < 30 * D),
+    tot = wk.reduce((s, n) => s + words(n), 0) || 1,
+    share = tags
+      .map((x) => ({ ...x, w: x.ns.filter((n) => wk.includes(n)).reduce((s, n) => s + words(n), 0) }))
+      .sort((a, b) => b.w - a.w)[0];
+  const quiet = tags
+    .filter((x) => x.ns.length > 1)
+    .map((x) => ({ ...x, last: Math.max(...x.ns.map((n) => n.at)) }))
+    .filter((x) => Date.now() - x.last > 21 * D)
+    .sort((a, b) => b.ns.length - a.ns.length)
+    .slice(0, 2);
+  const lost = [...new Set(L.flatMap((n) => links(n)).filter((l) => !find(l)))].slice(0, 3);
+  return {
+    T,
+    tags,
+    said,
+    good,
+    qs,
+    share: share && share.w ? { ...share, p: Math.round((share.w / tot) * 100) } : null,
+    quiet,
+    lost,
+  };
+}
+const bothH = (x) => {
+  const p = mtrail.length > 1 && mp.I.tags.find((t) => 't:' + t.t === mtrail[mtrail.length - 2]);
+  if (!p) return '';
+  const s = new Set(p.ns),
+    b = x.ns.filter((n) => s.has(n)).sort((a, c) => c.at - a.at);
+  return b.length
+    ? `<h3>Also about ${esc(p.t)}, ${b.length} of them</h3>${b
+        .slice(0, 3)
+        .map(
+          (n) =>
+            `<button class="mr" data-n="${esc(n.id)}"><b dir="auto">${esc(name(n))}</b><small>${ago(n.at)}</small></button>`,
+        )
+        .join('')}`
+    : '';
+};
+function mside() {
+  const s = $('ms');
+  if (!s || !mp) return;
+  const I = mp.I,
+    b = msel,
+    back = `<button class="ic" data-k="${esc(mtrail.length > 1 && b && b[0] !== 'p' ? mtrail[mtrail.length - 2] : 'home')}" aria-label="Back">${ico('back')}</button>`,
+    row = (n) =>
+      `<button class="mr" data-n="${esc(n.id)}"><b dir="auto">${esc(name(n))}</b><small>${ago(n.at)}</small></button>`;
+  let h = '';
+  if (b && b[0] === 't') {
+    const x = I.tags.find((t) => t.t === b.slice(2));
+    if (!x) {
+      msel = null;
+      return mside();
+    }
+    const ns = [...x.ns].sort((a, c) => c.at - a.at),
+      wks = Array(12).fill(0);
+    ns.forEach((n) => {
+      const w = Math.floor((Date.now() - n.made) / (7 * D));
+      if (w < 12) wks[11 - w]++;
+    });
+    const mx = Math.max(1, ...wks),
+      w2 = mp.near(x),
+      us = I.T.filter((o) => stem(x.t) !== o.s && o.ns.filter((n) => x.ns.includes(n)).length > 1 && !o.own)
+        .sort((a, c) => c.ns.length - a.ns.length)
+        .slice(0, 5);
+    h = `<div class="mh">${back}<h2 class="dt" style="${col(x.t)}" dir="auto">${esc(x.t)}</h2></div><p>${plu(ns.length, 'note')}. The latest was ${ago(ns[0].at) === 'now' ? 'just now' : ago(ns[0].at) + (/\d (min|h|day)/.test(ago(ns[0].at)) ? ' ago' : '')}.</p><div class="mw" role="img" aria-label="Notes started each week for 12 weeks">${wks.map((v) => `<i style="height:${v ? 14 + (v / mx) * 34 : 4}px;${v ? col(x.t) : ''}"></i>`).join('')}</div><small class="mc"><span>12 weeks ago</span><span>This week</span></small>${bothH(x)}${
+      w2.length
+        ? `<h3>Often comes with</h3>${w2
+            .slice(0, 8)
+            .sort((a, b) => b.c - a.c)
+            .map(
+              (o) =>
+                `<button class="mn3" data-k="t:${esc(o.t)}" style="${col(o.t)};--w:${Math.max(4, Math.round((o.c / ns.length) * 100))}%"><b dir="auto">${esc(o.t)}</b><i></i><small>${o.c}</small></button>`,
+            )
+            .join('')}`
+        : '<h3>Stands alone</h3><p>None of these notes share a topic with your others.</p>'
+    }${us.length ? `<h3>Words that keep coming up here</h3><div class="chips">${us.map((o) => `<button class="chip nt2" data-k="w:${esc(o.s)}">${esc(o.w)}</button>`).join('')}</div>` : ''}<h3>Notes</h3>${ns.slice(0, 5).map(row).join('')}<div class="mb"><button class="nw" data-k="write:${esc(x.t)}">Write about this</button><button class="b" data-k="open:${esc(x.t)}">See all</button></div>`;
+  } else if (b && b[0] === 'w') {
+    const o = I.T.find((t) => t.s === b.slice(2));
+    if (!o) {
+      msel = null;
+      return mside();
+    }
+    h = `<div class="mh">${back}<h2 dir="auto">${esc(o.w)}</h2></div><p>You mention this in ${plu(o.ns.length, 'note')}, but it has no note or topic of its own.</p>${o.ns
+      .slice(0, 6)
+      .map(
+        (n) =>
+          `<button class="mr mq2" data-n="${esc(n.id)}"><span dir="auto">${quoteOf(n, o.s) || esc(name(n))}</span><small dir="auto">${esc(name(n))}</small></button>`,
+      )
+      .join(
+        '',
+      )}<div class="mb"><button class="nw" data-k="about:${esc(o.s)}">Write about it</button><button class="b" data-k="topic:${esc(o.s)}">Make it a topic</button><button class="b qt" data-k="off:w:${esc(o.s)}">Not interesting</button></div>`;
+  } else if (b && b[0] === 'p') {
+    const p = I.good[+b.slice(2)];
+    if (!p) {
+      msel = null;
+      return mside();
+    }
+    const ws = p.sh.map((s) => I.T.find((o) => o.s === s).w);
+    h = `<div class="mh">${back}<h2>Two notes that may belong together</h2></div><p>Both mention ${ws
+      .slice(0, 4)
+      .map((w) => `<mark>${esc(w)}</mark>`)
+      .join(
+        ', ',
+      )}, but they aren't linked.</p>${row(p.a)}${row(p.b)}<div class="mb"><button class="nw" data-k="link:${b.slice(2)}">Link them</button><button class="b qt" data-k="off:p:${esc(p.a.id + p.b.id)}">Not related</button></div>`;
+  } else {
+    const F = [];
+    I.said
+      .slice(0, 3)
+      .forEach((o) =>
+        F.push([
+          `w:${o.s}`,
+          `You keep mentioning <q dir="auto">${esc(o.w)}</q>`,
+          `In ${plu(o.ns.length, 'note')}, but never in one of its own.`,
+        ]),
+      );
+    I.good
+      .slice(0, 2)
+      .forEach((p, i) =>
+        F.push([
+          `p:${i}`,
+          `<bdi>${esc(name(p.a))}</bdi> and <bdi>${esc(name(p.b))}</bdi>`,
+          `They share ${plu(p.sh.length, 'unusual word')} but aren't linked.`,
+        ]),
+      );
+    if (I.share)
+      F.push([
+        `t:${I.share.t}`,
+        `${I.share.p}% of your words went to <q dir="auto">${esc(I.share.t)}</q>`,
+        'Counting the last 30 days.',
+      ]);
+    I.quiet.forEach((x) =>
+      F.push([
+        `t:${x.t}`,
+        `<q dir="auto">${esc(x.t)}</q> has gone quiet`,
+        `${plu(x.ns.length, 'note')}, the latest on ${ago(x.last)}.`,
+      ]),
+    );
+    I.lost.forEach((l) =>
+      F.push([`new:${l}`, `<q dir="auto">${esc(l)}</q> is linked but not written`, 'Start that note.']),
+    );
+    h = `<div class="mh"><h2>What stands out</h2></div>${F.length ? F.map(([k, t, d]) => `<button class="mf" data-k="${esc(k)}"><i class="${k[0] === 't' ? '' : 'o'}" style="${k[0] === 't' ? col(k.slice(2)) : ''}"></i><span><b>${t}</b><small>${d}</small></span></button>`).join('') : '<p>Nothing yet. Once you have written a few more notes, patterns will show up here.</p>'}${
+      I.qs.length
+        ? `<h3>Questions you asked</h3>${I.qs
+            .slice(0, 4)
+            .map(
+              (x) =>
+                `<button class="mr mq2" data-n="${esc(x.n.id)}"><span dir="auto">${esc(x.q)}</span><small dir="auto">${esc(name(x.n))}</small></button>`,
+            )
+            .join('')}`
+        : ''
+    }${I.tags.length > 4 ? `<h3>All topics</h3><div class="chips">${I.tags.map((x) => chipOf('t:' + x.t)).join('')}</div>` : ''}`;
+  }
+  s.innerHTML = h;
+  s.scrollTop = 0;
+  an(
+    s,
+    [
+      { opacity: 0, transform: 'translateY(6px)' },
+      { opacity: 1, transform: 'none' },
+    ],
+    { duration: 220 },
+  );
+}
+const chipOf = (k) => {
+  const t = k.slice(2);
+  if (k[0] === 't') return `<button class="chip" style="${col(t)}" data-k="${esc(k)}">${esc(t)}</button>`;
+  const o = mp.I.T.find((x) => x.s === t);
+  return `<button class="chip nt2" data-k="${esc(k)}">${esc(o ? o.w : t)}</button>`;
+};
+function map(L0) {
+  const v = $('v');
+  v.innerHTML = `<div class="mg"><section class="mapw"><div class="mtr" id="mtr" role="group" aria-label="Where you are on the map"></div><div class="mks" id="mks" role="group" aria-label="Show only one kind"></div><div id="mapbox"><svg id="ml" aria-hidden="true"></svg><div id="mn"></div></div><div class="mys" id="mys" role="group" aria-label="Show only one year"></div></section><aside id="ms" aria-live="polite"></aside></div>`;
+  const sm = $('mapbox').clientWidth < 620;
+  if (mkf && !L0.some((n) => tagsOf(n).includes(mkf))) mkf = '';
+  if (myf && !L0.some((n) => yrOf(n) === myf)) myf = 0;
+  const bars = () => {
+    const ky = L0.filter((n) => !myf || yrOf(n) === myf),
+      yk = L0.filter((n) => !mkf || tagsOf(n).includes(mkf)),
+      kc = KF.map((k) => [k, ky.filter((n) => tagsOf(n).includes(k)).length]).filter(
+        (x) => x[1] || x[0] === mkf,
+      ),
+      K = $('mks');
+    K.hidden = kc.length < 2;
+    K.innerHTML =
+      `<button data-mk="" aria-pressed="${!mkf}">Everything</button>` +
+      kc
+        .map(
+          ([k, c]) =>
+            `<button data-mk="${k}" aria-pressed="${mkf === k}">${{ 'story-idea': 'Story ideas', story: 'Stories', 'dream-log': 'Dreams', journal: 'Journal' }[k] || Cap(k) + 's'}<small>${c}</small></button>`,
+        )
+        .join('');
+    const ys = L0.map(yrOf),
+      y0 = Math.min(...ys),
+      y1 = Math.max(...ys),
+      Y = $('mys');
+    Y.hidden = !L0.length || y0 === y1;
+    if (!Y.hidden) {
+      const C = [];
+      for (let y = Math.max(y0, y1 - 14); y <= y1; y++) C.push([y, yk.filter((n) => yrOf(n) === y).length]);
+      const m = Math.max(1, ...C.map((c) => c[1]));
+      Y.innerHTML = C.map(
+        ([y, c]) =>
+          `<button data-my="${y}" aria-pressed="${myf === y}" ${c || myf === y ? '' : 'disabled'} aria-label="${y}, ${plu(c, 'note')}"><i style="height:${c ? Math.round(5 + (c / m) * 31) : 2}px"></i><span>${sm ? "'" + String(y).slice(2) : y}</span></button>`,
+      ).join('');
+      Y.classList.toggle('one', !!myf);
+    }
+  };
   bars();
-  mp={I,near:x=>near(x,I.tags),wake:place,box};place();mside()};
- $('mks').onclick=e=>{const b=e.target.closest('[data-mk]');if(b){mkf=b.dataset.mk;const x=$('mks').scrollLeft;filt();$('mks').scrollLeft=x}};$('mys').onclick=e=>{const b=e.target.closest('[data-my]');if(b){myf=myf===+b.dataset.my?0:+b.dataset.my;filt()}};
- // Pointing at a topic lights up its own ties
- const hi=e=>{const b=e.target.closest('.mt[data-k]'),t=b&&!$('mn').classList.contains('in')&&b.dataset.k.slice(2);$('ml').classList.toggle('hi',!!t);$('ml').querySelectorAll('path').forEach(p=>p.classList.toggle('on',!!t&&p.dataset.e.split('\u0001').includes(t)))};$('mn').onpointerover=e=>{if(e.pointerType==='mouse')hi(e)};$('mn').onpointerleave=()=>hi({target:box});$('mn').onfocusin=hi;$('mn').onfocusout=()=>hi({target:box});
- if(msel&&msel[0]==='p')msel=null;filt()}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||!mp)return;e.stopPropagation();const k=b.dataset.k,I=mp.I,i=k.indexOf(':'),a=i<0?k:k.slice(0,i),z=k.slice(i+1),off=x=>{MI.push(x);try{localStorage.setItem('leaves-mapoff',JSON.stringify(MI))}catch(e){}msel=null;draw();toast('Hidden from the map',()=>{MI=MI.filter(y=>y!==x);try{localStorage.setItem('leaves-mapoff',JSON.stringify(MI))}catch(e){}draw()})};
- if(a==='home'){msel=null;mtrail=[]}else if(['t','w','p'].includes(a)){msel=k;if(a!=='p'){const j=mtrail.indexOf(k);j<0?mtrail.push(k):mtrail.length=j+1}}else if(a==='write'){open(add({g:[z]}),true);return}else if(a==='open'){tag=z;gf=null;go('index');return}else if(a==='new'){open(add({t:z}),true);return}
- else if(a==='about'){const o=I.T.find(t=>t.s===z),ls=o.ns.filter(n=>n.t).slice(0,5).map(n=>`[[${n.t}]]`);open(add({t:Cap(o.w),b:ls.length?'\n\nMentioned in '+ls.join(', '):''}),true);$('ex').setSelectionRange(0,0);msel=null;return}
- else if(a==='topic'){const o=I.T.find(t=>t.s===z),t=o.w.toLowerCase();o.ns.forEach(n=>n.g.push(t));save();msel='t:'+t;draw();toast(`${plu(o.ns.length,'note')} filed under ${t}`,()=>{o.ns.forEach(n=>n.g=n.g.filter(x=>x!==t));msel=null;save();draw()});return}
- else if(a==='off'){off(z);return}else if(a==='link'){const p=I.good[+z],was=p.a.b;p.a.b=was.trimEnd()+`\n\nSee also [[${p.b.t}]]`;p.a.at=Date.now();save();msel=null;draw();toast('Linked',()=>{p.a.b=was;save();draw()});return}
- mside();mp.wake();if(innerWidth<=820&&b.closest('#ms')&&a!=='p')scrollTo({top:0,behavior:calm.matches?'auto':'smooth'})},true);
-/* one note */
-const TL=[['# ','Heading'],['**','Bold'],['*','Italic'],['- ','Bullets'],['- [ ] ','Tick list'],['> ','Quote'],['[[','Link note']];$('tl').innerHTML=TL.map(([m,l])=>`<button data-m="${esc(m)}">${l}</button>`).join('')+'<button data-a="pic2">Photo</button><button data-a="now">Date and time</button>';
-function open(n,w){if(n.lk){lockOpen(n);return}const p=cur;if(p&&p!==n&&!p.t&&!p.b.trim()&&!p.img&&!p.audio)N=N.filter(x=>x!==p);cur=n;write=w??!n.b;const D2=docked(),first=!$('ed').open;if(first){origin();document.body.classList.toggle('dock',D2);D2?$('ed').show():$('ed').showModal()}if(D2&&(first||view!=='map'))draw();$('ed').querySelector('.eb').scrollTop=0;$('et').value=n.t;$('ex').value=n.b;ed();if(write)$('ex').focus()}
-function ed(){const n=cur,g=tagsOf(n);stamps();$('eh').style=ncol(n);$('es').textContent=wst8(n);$('ei').style.color=n.pin?'var(--go)':'';$('ei').setAttribute('aria-pressed',!!n.pin);
- $('ep').hidden=write;$('ex').hidden=!write;if(!write)$('ep').innerHTML=md(n.b)||'<p class="smp">Tap to write</p>';
- $('em').innerHTML=shotsHtml(n)+(n.audio?`<div class="au"><audio controls src="${esc(snd(n))}"></audio>${GK?TQ.some(x=>x.id===n.id)?'<p class="smp tw8">'+(navigator.onLine?'Writing it down':'Waits for internet')+'</p>':plainOld(n.b)?'<button class="b tw8" data-a="totext">Turn into text</button>':'':''}</div>`:'');
- $('tg').innerHTML=g.map(t=>`<button class="chip" style="${col(t)}" data-g="${esc(t)}" aria-label="Remove tag ${esc(t)}">${esc(t)} ×</button>`).join('')+'<input id="gi" list="gl" placeholder="Add a tag" aria-label="Add a tag" autocomplete="off"><datalist id="gl">'+allTags().map(([t])=>`<option value="${esc(t)}">`).join('')+'</datalist>';
- const j=joined(n);$('el').innerHTML=j.length?'<h4>Linked notes</h4><div class="chips">'+j.map(o=>`<button class="chip" style="${ncol(o)};min-height:40px" data-n="${esc(o.id)}">${esc(name(o))}</button>`).join('')+'</div>':'';$('el').innerHTML+=inCols(n)+'<div id="el8"></div>';similar(n);lamp8()}
-const touch=()=>{cur.at=Date.now();save();stamps();later()};
-const undock=()=>{document.body.classList.remove('dock');$('ed').classList.remove('full')};
-function shut(){undock();if(!cur)return;const n=cur;cur=null;if(!n.t&&!n.b.trim()&&!n.img&&!n.audio)N=N.filter(x=>x!==n);save();draw()}
-$('ed').addEventListener('close',shut);
-$('et').oninput=()=>{const old=cur.t,t=$('et').value;if(old&&t&&N.filter(n=>n.t===old).length===1)N.forEach(n=>{if(n!==cur)n.b=n.b.split('[['+old+']]').join('[['+t+']]')});cur.t=t;touch()};
-$('et').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();write=true;ed();$('ex').focus()}};
-$('ex').oninput=()=>{cur.b=$('ex').value;touch();$('es').textContent=wst8(cur);sug()};
-$('ex').onblur=()=>setTimeout(()=>{if(cur&&document.hasFocus()&&!$('ed').querySelector('.ft').contains(document.activeElement)&&document.activeElement!==$('ex')&&cur.b.trim()){write=false;$('sug').hidden=true;ed()}},150);
-$('ex').onkeydown=e=>carry(e);function carry(e){if(e.key!=='Enter'||e.shiftKey)return;const x=e.target,p=x.selectionStart,l=x.value.slice(0,p).split('\n').pop(),m=l.match(/^(\s*[-*] \[[ xX]\] |\s*[-*] |\s*(\d+)\. )(.*)/);if(!m)return;e.preventDefault();if(!m[3]){x.setRangeText('',p-l.length,p,'end')}else x.setRangeText('\n'+(m[2]?(+m[2]+1)+'. ':m[1].replace(/[xX]/,' ')),p,x.selectionEnd,'end');x.oninput()};
-function sug(){const x=$('ex'),m=x.value.slice(0,x.selectionStart).match(/\[\[([^\]\n]*)$/);const L=m?N.filter(n=>n!==cur&&n.t&&n.t.toLowerCase().includes(m[1].toLowerCase())).slice(0,6):[];$('sug').hidden=!L.length;$('sug').innerHTML=L.map(n=>`<button data-p="${esc(n.t)}">${esc(n.t)}</button>`).join('')}
-function mark(m){write=true;ed();const x=$('ex');x.focus();let a=x.selectionStart,b=x.selectionEnd,s=x.value.slice(a,b);if(m==='[['){x.setRangeText('[[',a,b,'end')}else if(m[0]==='*'){x.setRangeText(m+(s||'text')+m,a,b,'end');if(!s)x.setSelectionRange(a+m.length,a+m.length+4)}else{a=x.value.lastIndexOf('\n',a-1)+1;x.setRangeText(x.value.slice(a,b).split('\n').map(l=>m+l).join('\n'),a,b,'end')}x.oninput()}
-const add=o=>{const n={id:'n'+Date.now()+Math.random().toString(36).slice(2,6),t:'',b:'',g:tag?[tag]:[],at:Date.now(),made:Date.now(),...o};N.push(n);save();if(n.audio||n.img)saveNow();if(navigator.storage&&navigator.storage.persist&&!asked){asked=true;navigator.storage.persist().catch(()=>{})}return n},localStorageOk=()=>{try{return !!localStorage}catch(e){return false}};let asked=false;
-let tt=0;function toast(s,u){$('toast').textContent=s;if(u){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{$('toast').hidden=true;u()};$('toast').append(b)}else $('toast').style.paddingRight='18px';const h=[...document.querySelectorAll('dialog:modal')].pop()||($('zen').open?$('zen'):$('so').open?$('so'):$('vs').open?$('vs'):$('sy').open?$('sy'):$('xp').open?$('xp'):$('look').open?$('look'):$('ed').open?$('ed'):document.body);h.append($('toast'));$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(bye,5000)}
-let forNote=null;$('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;let blob=f;try{const b=await createImageBitmap(f),k=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85))||f}catch{}if(forNote){forNote.img=blob;forNote.url=null;touch();ed()}else {const n=add({img:blob});await saveNow();open(n,false)}};
-/* voice */
-let R=null;$('lv').innerHTML='<i></i>'.repeat(24);
-async function talk(){let s;try{s=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){toast("The microphone isn't available. Allow it for this app in your browser or device settings.");return}
- const mr=new MediaRecorder(s),ch=[],t=Date.now();R={mr,s,ok:false};let rc=0;const me0={off:false};mr.ondataavailable=e=>{if(!e.data.size)return;ch.push(e.data);const i=rc++;pack(e.data).then(v=>tx(['media','kv'],'readwrite',(m,k)=>{if(me0.off)return;m.put(v,'rec:'+t+':'+i);k.put({t,c:i+1,type:mr.mimeType,last:Date.now()},'rec')})).catch(()=>{})};s.getTracks().forEach(x=>x.onended=()=>{if(R&&R.mr===mr&&mr.state!=='inactive')mr.stop()});let ac,an,da;try{ac=new AudioContext();an=ac.createAnalyser();an.fftSize=64;ac.createMediaStreamSource(s).connect(an);da=new Uint8Array(32)}catch{}
- const pk=[];let lp=0;const bars=[...$('lv').children],me=R,tick=()=>{if(R!==me)return;const k=Math.floor((Date.now()-t)/1000);$('rt').textContent=Math.floor(k/60)+':'+String(k%60).padStart(2,'0');if(an){an.getByteFrequencyData(da);if(Date.now()-lp>90){lp=Date.now();pk.push(Math.max(...da)/255)}bars.forEach((b,i)=>b.style.height=6+da[Math.abs(i-12)]/255*74+'px')}requestAnimationFrame(tick)};
- mr.onstop=async()=>{const len=Math.max(1,Math.round((Date.now()-t)/1000));s.getTracks().forEach(x=>x.stop());ac&&ac.close();const ok=!me.no;R=null;if($('rec').open)$('rec').close();const wipe=()=>{me0.off=true;return tx(['kv','media'],'readwrite',(k,m)=>{k.delete('rec');for(let i=0;i<=rc;i++)m.delete('rec:'+t+':'+i)}).catch(()=>{})};if(!ok||!ch.length){heard();wipe();return}
-  const d=new Date(),n=add({t:'Voice note, '+d.toLocaleDateString('en-GB',{weekday:'short'})+' '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}),audio:new Blob(ch,{type:mr.mimeType}),pk:pk.length?Array.from({length:26},(_,i)=>+Math.max(...pk.slice(Math.floor(i*pk.length/26),Math.floor(i*pk.length/26)+Math.max(1,Math.ceil(pk.length/26)))).toFixed(2)):null,sec:len});saveNow().then(()=>{if(!dirty)wipe()});
-  const said=await heard();if(said){n.b=said;n.at=Date.now();save()}draw();about(n);wantText(n,{draft:said})};
-mr.start(1000);HR=null;hearUI();$('rec').showModal();tick();listen()}
-$('rs').onclick=()=>{if(R){R.ok=true;R.mr.stop()}};$('rx').onclick=()=>{if(R){R.no=true;R.mr.stop()}};$('rec').addEventListener('cancel',e=>{e.preventDefault();R&&R.mr.stop()});
-const go=v=>{if(location.hash!=='#'+v)location.hash=v;else{view=v;draw()}scrollTo(0,0)};addEventListener('hashchange',()=>{const v=location.hash.slice(1);view=v==='trash'||v==='cols'||VS.some(x=>x[0]===v)?v:'notes';draw()});
-const A={now:()=>{write=true;ed();const x=$('ex');x.focus();x.setRangeText((/\S$/.test(x.value.slice(0,x.selectionStart))?' ':'')+full8(Date.now())+' ',x.selectionStart,x.selectionEnd,'end');x.oninput()},look:()=>lookOpen(),new:()=>open(add({}),true),list:()=>{open(add({b:'- [ ] '}),true);const x=$('ex');x.setSelectionRange(6,6)},pic:()=>{forNote=null;$('file').click()},pic2:()=>{forNote=cur;$('file').click()},talk,close:()=>$('ed').close(),pin:()=>{cur.pin=!cur.pin;save();ed();later()},full:()=>$('ed').classList.toggle('full'),noimg:()=>{const n=cur,o=n.img;n.img=null;n.url=null;touch();ed();toast('Photo removed',()=>{n.img=o;save();cur?ed():draw()})},
-copy:()=>{const n=cur,g=tagsOf(n);navigator.clipboard.writeText('---\ntitle: '+JSON.stringify(name(n))+'\ntags: ['+g.join(', ')+']\ncreated: '+iso(made(n))+'\nedited: '+iso(n.at)+'\n---\n\n'+n.b).then(()=>toast('Copied as Markdown'),()=>toast("Couldn't copy here"))},up:()=>{loose=false;gf=null;tag='';draw()},all:()=>{fk='';fy=0;tag='';loose=false;gf=null;draw()},tidy:()=>{sorter();return;loose=true;tag='';gf=null;if(view==='index')draw();else go('index')}};
-function press(e){const c=e.target.closest('[data-ck]');if(c&&cur&&c.closest('#ep')){const L=cur.b.split('\n'),i=+c.dataset.ck;L[i]=L[i].replace(/\[([ xX])\]/,(_,k)=>k===' '?'[x]':'[ ]');cur.b=L.join('\n');$('ex').value=cur.b;touch();ed();pop(i);return true}
- const pb=e.target.closest('[data-play]');if(pb){play(pb.dataset.play);return true}
- const l=e.target.closest('[data-l]');if(l&&l.closest('#ep')){const t=l.dataset.l;open(find(t)||add({t}));return true}
- const b=e.target.closest('[data-a],[data-v],[data-t],[data-n],[data-s],[data-gb],[data-gf],[data-q],[data-nt],[data-m],[data-p],[data-g]');if(!b){if(e.type==='click'&&e.target.closest('#ep')){write=true;ed();$('ex').focus()}return false}const d=b.dataset;
- if(d.a)A[d.a]();else if(d.v){if(d.v==='index'){loose=false;gf=null;tag=''}view===d.v?draw():go(d.v)}else if(d.t){tag=tag===d.t?'':d.t;if(view==='index'){loose=false;gf=null;scrollTo(0,0)}draw()}else if(d.n){const n=N.find(x=>x.id===d.n);if(n)open(n,false)}else if(d.s){so=d.s;draw()}else if(d.gb){grp=d.gb;try{localStorage.setItem('leaves-group',grp)}catch(e){}draw()}else if(d.gf){gf=d.gf;draw();scrollTo(0,0)}else if(d.nt){const n=N.find(x=>x.id===d.nt);if(n){open(n,false);$('gi').focus()}}else if(d.q){const n=N.find(x=>x.id===d.id);if(n){n.g.push(d.q);save();draw();if(cur===n)ed();toast('Filed under '+d.q,()=>{n.g=n.g.filter(t=>t!==d.q);save();draw();if(cur===n)ed()})}}else if(d.m)mark(d.m);
- else if(d.p){const x=$('ex'),p=x.selectionStart,s=x.value.lastIndexOf('[[',p);x.setRangeText('[['+d.p+']]',s,p,'end');x.oninput();x.focus()}
- else if(d.g){cur.g=cur.g.filter(t=>t!==d.g);cur.b=cur.b.replace(/(^|\s)#([\p{L}\p{N}_-]+)/gu,(m,a,t)=>t.toLowerCase()===d.g?a+t:m);$('ex').value=cur.b;touch();ed()}return true}
-document.addEventListener('click',press);
-document.addEventListener('mousedown',e=>{if(e.target.closest('.tl,#sug'))e.preventDefault()});
-document.addEventListener('keydown',e=>{const t=e.target;if($('so').open||$('vs').open||$('sy').open||$('look').open||$('zen').open||$('qk').open||document.querySelector('.sh8[open],#rd[open],#pv[open]'))return;if(e.key==='Escape'&&$('ed').open&&docked()&&!$('rec').open){if($('ed').classList.contains('full'))$('ed').classList.remove('full');else $('ed').close();return}if(t.id==='gi'&&(e.key==='Enter'||e.key===',')){e.preventDefault();const v=t.value.trim().replace(/^#/,'').toLowerCase().replace(/\s+/g,'-').replace(/[^\p{L}\p{N}_-]/gu,'');if(v&&!cur.g.includes(v)){cur.g.push(v);touch()}ed();$('gi').focus();return}
- if((e.key==='Enter'||e.key===' ')&&t.matches&&t.matches('.card,.ck,.lk')){e.preventDefault();press(e)}
- if(!$('ed').open&&!/INPUT|TEXTAREA/.test(t.tagName)&&!e.ctrlKey&&!e.metaKey){if(e.key==='n'){e.preventDefault();A.new()}if(e.key==='/'){e.preventDefault();$('q').focus()}}});
-// Appearance panel
-let edt=null;const lookBtn=(k,v,l,x='')=>`<button data-${k}="${v}" aria-pressed="${Look.S[k==='lm'?'mode':k==='lf'?'font':'theme']===v}" ${x}>${l}</button>`;
-const swat=t=>{const p=Look.pal(t);return `<button class="sw" data-lt="${esc(t.id)}" aria-pressed="${Look.now().id===t.id}"><span class="pv" style="background:${p[0]}"><span style="background:${p[1]};border-radius:${Math.min(t.r,14)/1.6}px;box-shadow:0 0 0 1px ${p[2]}1f"><i style="background:${p[2]}"></i><i style="background:${p[2]};opacity:.45;width:62%"></i><b style="background:${p[3]}"></b></span></span><em dir="auto">${esc(t.name)}</em></button>`};
-function lookDraw0(){const all=Look.all(),t=Look.now(),mine=Look.S.mine.includes(t),i=all.indexOf(t),D=Look.dark();
- if(edt&&edt===t.id){const p=Look.pal(t),bad=Look.con(p[2],p[1])<4.5||Look.con(p[2],p[0])<4.5;
-  $('lb').innerHTML=`<label class="fl1">Name<input id="ln" maxlength="24" value="${esc(t.name)}"></label><h4>${D?'Dark':'Light'} colours</h4><div class="cols">${['Background','Cards','Text','Accent'].map((l,k)=>`<label><input type="color" data-col="${k}" value="${p[k]}"><span>${l}</span></label>`).join('')}</div><p class="smp" id="lw" ${bad?'':'hidden'}>The text is hard to read on these colours. Try a ${D?'lighter':'darker'} text.</p><h4>Corners</h4><input type="range" id="lc" min="0" max="26" value="${t.r}" aria-label="Corner roundness"><p class="smp">${t.own?'':`The ${D?'light':'dark'} version is made for you. `}Switch to ${D?'light':'dark'} to change it yourself.</p><div class="seg">${lookBtn('lm','light','Light')}${lookBtn('lm','dark','Dark')}</div><div class="lbs"><button class="b" data-la="done" aria-pressed="true">Done</button><button class="b" data-la="del">Delete theme</button></div>`;return}
- $('lb').innerHTML=`<div class="seg">${lookBtn('lm','light','Light')}${lookBtn('lm','dark','Dark')}${lookBtn('lm','device','Same as device')}</div>
- <h4>Theme</h4><div class="stp"><button class="ic" data-la="prev" aria-label="Previous theme">${ico('back')}</button><strong aria-live="polite" dir="auto">${esc(t.name)}</strong><button class="ic nx" data-la="next" aria-label="Next theme">${ico('back')}</button></div>
- <div class="sws">${all.map(swat).join('')}<button class="sw" data-la="new"><span class="pv add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><em>New theme</em></button></div>${mine?'<div class="lbs"><button class="b" data-la="edit">Edit this theme</button></div>':''}
- <h4>Front page</h4><label class="xc"><input type="checkbox" id="ldy" ${ls('leaves-day')==='off'?'':'checked'}><span>Show an old note from this day</span></label>
- <h4>Font</h4><div class="fts">${Look.FONTS.map(f=>lookBtn('lf',f[0],`<span style='font-family:${f[2].includes('"')?f[2]:f[2].includes(' ')?`"${f[2]}"`:f[2]}'>${f[1]}</span>`)).join('')}</div>`}
-const lookOpen=()=>{edt=null;lookDraw();$('look').showModal()};
-Look.redraw=()=>{draw();if($('look').open)lookDraw()};
-$('look').addEventListener('click',e=>{if(e.target===$('look')){$('look').close();return}const b=e.target.closest('button');if(!b)return;e.stopPropagation();const d=b.dataset,all=Look.all(),i=all.indexOf(Look.now());let foc=null;
- if(d.lm){Look.set({mode:d.lm});foc=`[data-lm=${d.lm}]`}else if(d.lf){Look.set({font:d.lf});foc=`[data-lf=${d.lf}]`}else if(d.lt){Look.set({theme:d.lt});foc=`[data-lt="${d.lt}"]`}
- else if(d.la==='next'||d.la==='prev'){Look.set({theme:all[(i+(d.la==='next'?1:-1)+all.length)%all.length].id});foc=`[data-la=${d.la}]`}
- else if(d.la==='new'){const t=Look.now(),id='my'+Date.now(),n=Look.S.mine.length+1;Look.S.mine.push({id,name:'My theme'+(n>1?' '+n:''),l:[...t.l],d:[...t.d],r:t.r,own:false});edt=id;Look.set({theme:id});foc='#ln'}
- else if(d.la==='edit'){edt=Look.S.theme;foc='#ln'}else if(d.la==='done')edt=null;
- else if(d.la==='del'){const t=Look.now(),k=Look.S.mine.indexOf(t);Look.S.mine.splice(k,1);edt=null;Look.set({theme:'clear'});toast('Theme deleted',()=>{Look.S.mine.splice(k,0,t);Look.set({theme:t.id});Look.redraw()})}
- else if(d.la==='x'){$('look').close();return}
- const y=$('lb').scrollTop;lookDraw();$('lb').scrollTop=y;draw();if(foc){const f=$('look').querySelector(foc);if(f){f.focus({preventScroll:true});if(d.la==='new')f.select()}}});
-$('look').addEventListener('input',e=>{const t=Look.now(),x=e.target;if(x.id==='ln')t.name=x.value.trim()||'My theme';else if(x.id==='lc')t.r=+x.value;else if(x.dataset.col){const D=Look.dark(),p=D?t.d:t.l;p[x.dataset.col]=x.value;if(t.side===undefined)t.side=D;if(t.side!==D)t.own=true;if(!t.own){const o=Look.flip(p,!D);if(D)t.l=o;else t.d=o}$('lw').hidden=!(Look.con(p[2],p[1])<4.5||Look.con(p[2],p[0])<4.5)}Look.apply();Look.keep()});
-$('look').addEventListener('close',()=>draw());
-// Quick note, focus page and typewriter
-const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}};
-const grow=x=>{x.style.height='auto';x.style.height=x.scrollHeight+'px'};
-function quick(){if($('zen').open||$('qk').open)return;$('qt').value=ls('leaves-quick')||'';$('qk').showModal();above();grow($('qt'));$('qt').focus()}
-const takeQuick=()=>{const b=$('qt').value.trim();$('qt').value='';ls('leaves-quick',null);return b};
-function quickSave(){const b=takeQuick();if(b){const n=add({b});draw();toast('Saved',()=>{N=N.filter(x=>x!==n);save();draw()})}}
-$('qt').oninput=()=>{grow($('qt'));ls('leaves-quick',$('qt').value)};$('qt').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('qk').close()}else if(!e.isComposing)carry(e)};
-$('qk').addEventListener('close',quickSave);$('qk').addEventListener('click',e=>{if(e.target===$('qk')){const r=$('qk').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('qk').close()}});
-const Z={mode:ls('leaves-write')==='type'?'type':'focus',snd:ls('leaves-keys')!=='off',own:false,w0:0,x:0,y:0,s:1,tx:0,ty:0,ts:1,raf:0,idle:0,look:false,cx:null},zen=$('zen'),zt=$('zt'),zs=$('zs'),mk=document.createElement('span'),calm=matchMedia('(prefers-reduced-motion:reduce)');
-function zenOpen(mode,text){if(mode)Z.mode=mode;Z.own=false;if(text!==undefined||!cur){const n=add({b:text||''});if($('ed').open)open(n,true);else{cur=n;Z.own=true}}
- zt.value=cur.b;$('zn').value=cur.t;Z.w0=words(cur);zenMode();if(!zen.open)zen.showModal();zenMode();size();zt.focus();zt.setSelectionRange(zt.value.length,zt.value.length);warm()}
-const warm=()=>{if(Z.mode==='type'&&!calm.matches)Z.s=.1;an($('zs'),[{opacity:0},{opacity:1}],{duration:420,easing:'ease'});place(true)};
-function zenMode(){zen.classList.toggle('tw',Z.mode==='type');ls('leaves-write',Z.mode);zen.querySelectorAll('.zq button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.z===Z.mode));$('zx').textContent=Z.mode==='type'?'Colours':'Appearance';pan(false);count();pill(zen.querySelector('.zq'),zen.querySelector('.zq [aria-pressed=true]'),'zq')}
-const count=()=>{const w=words(cur||{b:''}),d=w-Z.w0;$('zc').textContent=w+(w===1?' word':' words')+(d>0&&Z.w0?`, ${d} new`:'')};
-function size(){const v=window.visualViewport,h=v?v.height:innerHeight;zen.style.setProperty('--zh',h+'px');zen.style.setProperty('--zt',(v?v.offsetTop:0)+'px');const w=innerWidth;zen.style.setProperty('--lw',Math.min(620,Math.max(330,w*.62))*lp.r/100+'px');zen.style.setProperty('--lt',Math.min(430,Math.max(300,h*.62))*lp.r/100+'px');if(zen.open)place(true)}
-window.visualViewport&&visualViewport.addEventListener('resize',()=>zen.open&&size());addEventListener('resize',()=>zen.open&&size());
-function spot(){const T=document.activeElement===$('zn');if(T){const r=$('zn').getBoundingClientRect(),z=zs.getBoundingClientRect();return[r.left+Math.min(r.width/2,60+$('zn').value.length*8),r.bottom-z.top-10+zs.scrollTop,10]}
- const p=zt.selectionEnd,v=zt.value;zm.replaceChildren(document.createTextNode(v.slice(0,p)),mk,document.createTextNode(v.slice(p)+'\u200b'));const m=mk.getBoundingClientRect(),z=zs.getBoundingClientRect();return[m.left,m.bottom-z.top+zs.scrollTop,0]}
-const zm=$('zm');
-function place(now){if(!zen.open)return;grow(zt);const[x,y]=spot(),h=zs.clientHeight;Z.look=false;Z.ts=1;zen.classList.remove('up');Z.px=x;Z.py=y;Z.sc=Math.max(0,y-h*(!$('zk').hidden&&innerWidth<=820?.26:Z.mode==='type'?.6:.48));if(now||calm.matches){zs.scrollTop=Z.sc;Z.sc=zs.scrollTop;Z.x=x;Z.y=y-zs.scrollTop;if(calm.matches)Z.s=1;light();if(!calm.matches)run();return}run()}
-const light=()=>{const s=zen.style;s.setProperty('--lx',Z.x.toFixed(1)+'px');s.setProperty('--ly',(Z.y-9).toFixed(1)+'px');s.setProperty('--ls',Z.s.toFixed(3))};
-function run(){if(!Z.raf)Z.raf=requestAnimationFrame(tick)}
-function tick(){Z.raf=0;if(!zen.open)return;let more=false;if(!Z.look){const d=Z.sc-zs.scrollTop,b=zs.scrollTop;if(Math.abs(d)>1){zs.scrollTop=b+(Math.abs(d)<6?Math.sign(d)*Math.min(1,Math.abs(d)):d*.18);if(zs.scrollTop!==b)more=true}}
- const gx=Z.look?innerWidth/2:Z.px,gy=Z.look?zs.clientHeight*.62:Z.py-zs.scrollTop;Z.x+=(gx-Z.x)*.26;Z.y+=(gy-Z.y)*.26;Z.s+=(Z.ts-Z.s)*.12;if(Math.abs(gx-Z.x)+Math.abs(gy-Z.y)>.4||Math.abs(Z.ts-Z.s)>.004)more=true;light();if(more)run()}
-// Scrolling back lifts the lamp, so older lines can be read
-const lift=()=>{if(Z.mode!=='type')return;Z.look=true;Z.ts=2.3;zen.classList.add('up');run()};zs.addEventListener('wheel',lift,{passive:true});zs.addEventListener('touchmove',lift,{passive:true});
-const wake=()=>{zen.classList.remove('busy');clearTimeout(Z.idle)};zen.addEventListener('mousemove',e=>{if(e.movementX||e.movementY)wake()});zen.addEventListener('pointerdown',wake);
-function strike(kind){zen.classList.add('busy');clearTimeout(Z.idle);Z.idle=setTimeout(wake,3500);if(Z.mode!=='type')return;if(!calm.matches)$('zg').animate([{filter:'brightness(1.35)'},{filter:'none'}],{duration:kind==='line'?420:170,easing:'ease-out'});if(Z.snd)clack(kind)}
-function clack(k){try{const c=Z.cx||(Z.cx=new(window.AudioContext||webkitAudioContext)());if(c.state==='suspended')c.resume();const t=c.currentTime,hit=(at,f,len,v)=>{const n=Math.floor(c.sampleRate*len),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**5;const s=c.createBufferSource(),q=c.createBiquadFilter(),g=c.createGain();s.buffer=b;q.type='bandpass';q.frequency.value=f*(.92+Math.random()*.16);q.Q.value=1.1;g.gain.value=v;s.connect(q).connect(g).connect(c.destination);s.start(at)};
- if(k==='line'){for(let i=0;i<7;i++)hit(t+i*.022,1500,.02,.12);const o=c.createOscillator(),g=c.createGain();o.frequency.value=2093;g.gain.setValueAtTime(.09,t+.16);g.gain.exponentialRampToValueAtTime(.0001,t+1.1);o.connect(g).connect(c.destination);o.start(t+.16);o.stop(t+1.15)}
- else if(k==='space')hit(t,420,.06,.5);else{hit(t,2600,.035,.42);hit(t+.004,300,.05,.55);if(k==='back')hit(t+.03,900,.03,.2)}}catch(e){}}
-zt.oninput=e=>{cur.b=zt.value;touch();count();place();const d=e&&e.data,k=e&&e.inputType||'';strike(!e||/Line|Paragraph/.test(k)||d==='\n'?'line':/^delete/.test(k)?'back':d===' '?'space':'key')};
-zt.onkeydown=e=>{if(!e.isComposing)carry(e)};$('zn').oninput=()=>{$('et').value=$('zn').value;$('et').oninput();strike('key');place()};$('zn').onkeydown=e=>{if(e.key==='Enter'||e.key==='ArrowDown'){e.preventDefault();zt.focus();if(e.key==='Enter')strike('line');place()}};$('zn').onfocus=()=>place();
-document.addEventListener('selectionchange',()=>{if(zen.open&&document.activeElement===zt&&!Z.look)place()});zt.addEventListener('pointerup',()=>setTimeout(()=>place(),0));
-zen.addEventListener('close',()=>{wake();if(!cur)return;const n=cur;if(Z.own){cur=null;Z.own=false;if(!n.t&&!n.b.trim())N=N.filter(x=>x!==n);else toast('Saved');save();draw()}else{$('et').value=n.t;$('ex').value=n.b;write=!n.b.trim();ed();draw()}});
-for(const D0 of[zen,$('qk')])D0.addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(!b)return;e.stopPropagation();const z=b.dataset.z;
- if(z==='qsave')$('qk').close();else if(z==='qfocus'||z==='qtype'){const t=takeQuick();$('qk').close();zenOpen(z==='qtype'?'type':'focus',t)}
- else if(z==='done')zen.close();else if(z==='pan'){if(Z.mode==='type')pan($('zk').hidden);else lookOpen()}else if(z!==Z.mode){Z.mode=z;zenMode();zt.focus();warm()}else zt.focus()});
-Object.assign(A,{quick,write:()=>menu(),zen:()=>zenOpen(),newfocus:()=>zenOpen('focus',''),newtype:()=>zenOpen('type','')});
-document.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='q'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&!document.querySelector('dialog:modal')){e.preventDefault();quick()}});
-// The lamp: colours of the typewriter
-const LP=[['candle','Candle','#f0a848','#ffffff','#000000'],['moon','Moonlight','#7fb0ff','#ffffff','#02050d'],['green','Terminal','#46f58a','#eafff1','#010803'],['ember','Ember','#ff5b38','#ffffff','#090201'],['violet','Violet','#b78bff','#ffffff','#06030d'],['paper','Paper','#ffc978','#23150a','#f3e6cb']];
-let lp={p:'candle',lamp:'#f0a848',word:'#ffffff',room:'#000000',b:45,r:100};try{lp={...lp,...JSON.parse(ls('leaves-lamp')||'{}')}}catch(e){}
-const mx2=(a,b,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*k+parseInt(b.substr(i,2),16)*(1-k)).toString(16).padStart(2,'0')).join('');
-function lamp(){const s=(k,v)=>zen.style.setProperty('--'+k,v),L=lp.lamp,b=lp.b/100,K='#000000',W='#ffffff',up=Math.min(1,.72+b*.62);s('la',L);s('wd',lp.word);s('rm',lp.room);s('l1',mx2(L,W,.2));s('l2',mx2(L,W,.52));s('l3',mx2(L,K,Math.min(1,up)));s('l4',mx2(L,K,.42+b*.55));s('l5',mx2(L,K,.22+b*.5));s('l6',mx2(L,K,.1+b*.42));
- const light=Look.con(lp.room,'#000000')>6;s('gl',(light?.22:1)*(.45+b*1.22));s('b1',mx2(L,W,.45));s('b2',mx2(L,'#0a0a0a',.24));s('b3',light?'#120d08':mx2(lp.room,K,.9));s('b4',mx2(L,'#121212',.09))}
-function pan(o){const k=$('zk'),was=!k.hidden;k.hidden=!o;$('zx').setAttribute('aria-expanded',!!o);if(o){if(innerWidth<=820)document.activeElement.blur();panDraw()}if(was!==!!o&&zen.open)place()}
-function panDraw(){$('zk').innerHTML=`<div class="lps">${LP.map(([id,l,a,w,r])=>`<button data-p2="${id}" aria-pressed="${lp.p===id}"><span style="background:radial-gradient(ellipse 60% 70% at 50% 100%,${a}${id==='paper'?'55':'66'},transparent),${r};color:${id==='paper'?w:mx2(a,'#ffffff',.55)}">Aa</span>${l}</button>`).join('')}</div><div class="lpc">${[['lamp','Lamp'],['word','Words'],['room','Room']].map(([k,l])=>`<label><input type="color" data-lc="${k}" value="${lp[k]}">${l}</label>`).join('')}</div><label class="lpr">Brightness<input type="range" data-lr="b" min="10" max="90" value="${lp.b}"></label><label class="lpr">Spread<input type="range" data-lr="r" min="60" max="200" value="${lp.r}"></label><div class="lpb"><button data-p3="snd" aria-pressed="${Z.snd}">${Z.snd?'Sound on':'Sound off'}</button><button data-p3="reset">Reset</button></div>`}
-$('zk').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const p=LP.find(x=>x[0]===b.dataset.p2);if(p)lp={...lp,p:p[0],lamp:p[2],word:p[3],room:p[4]};else if(b.dataset.p3==='snd'){Z.snd=!Z.snd;ls('leaves-keys',Z.snd?'on':'off');if(Z.snd)clack('key')}else lp={p:'candle',lamp:LP[0][2],word:LP[0][3],room:LP[0][4],b:45,r:100};const f=b.dataset.p2?`[data-p2=${b.dataset.p2}]`:`[data-p3=${b.dataset.p3}]`;ls('leaves-lamp',JSON.stringify(lp));lamp();size();panDraw();$('zk').querySelector(f).focus()});
-$('zk').addEventListener('input',e=>{const d=e.target.dataset;if(d.lc){lp[d.lc]=e.target.value;lp.p='own';$('zk').querySelectorAll('[data-p2]').forEach(b=>b.setAttribute('aria-pressed','false'))}else if(d.lr)lp[d.lr]=+e.target.value;ls('leaves-lamp',JSON.stringify(lp));lamp();size()});
-zen.addEventListener('cancel',e=>{if(!$('zk').hidden){e.preventDefault();pan(false);zt.focus()}});zt.addEventListener('focus',()=>{if(innerWidth<=820&&!$('zk').hidden)pan(false)});lamp();
-// One Write button: tap to choose, hold for a quick note straight away
-const WR=[['quick','bolt','Quick note'],['new','pen','Full note'],['newfocus','full','Focus page'],['newtype','type','Typewriter'],['list','list','List'],['pic','pic','Photo']];
-function menu(){const w=$('wm'),b=[...document.querySelectorAll('[data-a=write]')].find(x=>x.offsetParent||x.getClientRects().length),r=b.getBoundingClientRect(),low=innerWidth<=820;w.innerHTML=WR.map(([a,i,l])=>`<button data-w="${a}">${ico(i)}${l}</button>`).join('');Object.assign(w.style,low?{inset:`auto ${Math.max(12,innerWidth-r.right)}px ${innerHeight-r.top+12}px auto`}:{inset:`${r.bottom+8}px ${innerWidth-r.right}px auto auto`});w.showModal()}
-$('wm').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-w]');if(b||e.target===$('wm'))$('wm').close();if(b)A[b.dataset.w]()});
-let hold=0,held=false;document.addEventListener('pointerdown',e=>{held=false;if(!e.target.closest('[data-a=write]'))return;clearTimeout(hold);hold=setTimeout(()=>{held=true;quick()},420)});['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,()=>clearTimeout(hold)));document.addEventListener('click',e=>{if(held){held=false;e.stopPropagation();e.preventDefault()}},true);document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-a=write]'))e.preventDefault()});
-const above=()=>{const v=window.visualViewport;$('qk').style.setProperty('--qb',(v?Math.max(0,innerHeight-v.height-v.offsetTop):0)+'px')};if(window.visualViewport){visualViewport.addEventListener('resize',above);visualViewport.addEventListener('scroll',above)}
+  const box = $('mapbox'),
+    W = box.clientWidth,
+    H = box.clientHeight,
+    ALL = themes(L0),
+    cx = document.createElement('canvas').getContext('2d'),
+    fam = getComputedStyle(document.body).fontFamily;
+  let mx = 1;
 
-let keepY=0;
+  // How big a topic is drawn: the name does the talking, the dot only hints
+  const size = (c) => {
+      const k = Math.sqrt(c / mx);
+      return {
+        d: Math.round((sm ? 9 : 11) + k * (sm ? 12 : 19)),
+        f: Math.round((sm ? 13.5 : 14.5) + k * (sm ? 4.5 : 8.5)),
+      };
+    },
+    near = (x, tags) =>
+      tags
+        .filter((y) => y.t !== x.t)
+        .map((y) => ({ t: y.t, ns: y.ns, c: together(x, y) }))
+        .filter((y) => y.c)
+        .map((y) => ({ ...y, k: y.c / Math.sqrt(x.ns.length * y.ns.length) }))
+        .sort((a, b) => b.c * b.k - a.c * a.k);
+  // Each topic hangs on its closest relative, so there are no loops to get lost in
+  const ties = (T) => {
+    const E = [],
+      g = new Map(T.map((x) => [x.t, x.t])),
+      f = (t) => {
+        while (g.get(t) !== t) t = g.get(t);
+        return t;
+      };
+    T.forEach((x, i) =>
+      T.slice(i + 1).forEach((y) => {
+        const c = together(x, y);
+        if (c > (Lf.length > 60 ? 1 : 0))
+          E.push({ a: x.t, b: y.t, c, k: c / Math.sqrt(x.ns.length * y.ns.length) });
+      }),
+    );
+    return E.sort((p, q) => q.k - p.k || q.c - p.c).filter((e) => {
+      const a = f(e.a),
+        b = f(e.b);
+      if (a === b) return false;
+      g.set(a, b);
+      return true;
+    });
+  };
+  // Places: worked out once for this screen, so topics stay where you remember them
+  const lay = (top) => {
+    const key = [W >> 4, H >> 4, top.map((x) => x.t + x.ns.length)].join();
+    if (!MLAY[key]) {
+      const E = ties(top),
+        R = top.map((x) => {
+          const z = size(x.ns.length);
+          cx.font = `600 ${z.f}px ${fam}`;
+          return {
+            t: x.t,
+            w: Math.max(z.d, cx.measureText(x.t).width) / 2 + (sm ? 5 : 13),
+            h: (z.d + z.f * 1.3 + 20) / 2 + (sm ? 2 : 5),
+            z,
+          };
+        }),
+        at = new Map(R.map((p, i) => [p.t, i])),
+        EE = E.map((e) => [at.get(e.a), at.get(e.b)]);
+      let best = null,
+        bc = 1e9;
+      const apart = (P, s2) => {
+          for (let m = 0; m < P.length; m++)
+            for (let n = m + 1; n < P.length; n++) {
+              const a = P[m],
+                b = P[n],
+                dx = b.x - a.x || 0.1,
+                dy = b.y - a.y || 0.1,
+                ox = a.w + b.w - Math.abs(dx),
+                oy = a.h + b.h - Math.abs(dy);
+              if (ox > 0 && oy > 0) {
+                if (ox / W < oy / H) {
+                  const q = Math.sign(dx) * ox * s2;
+                  a.x -= q;
+                  b.x += q;
+                } else {
+                  const q = Math.sign(dy) * oy * s2;
+                  a.y -= q;
+                  b.y += q;
+                }
+              }
+            }
+          for (const p of P) {
+            p.x = Math.max(p.w, Math.min(W - p.w, p.x));
+            p.y = Math.max(p.h, Math.min(H - p.h, p.y));
+          }
+        },
+        side = (a, b, c) => Math.sign((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)),
+        dot = (p) => ({ x: p.x, y: p.y - p.oy });
+      for (let seed = 0; seed < (sm ? 26 : 18); seed++) {
+        let rs = seed * 7919 + 13;
+        const rnd = () => (rs = (rs * 16807) % 2147483647) / 2147483647,
+          P = R.map((p) => ({
+            ...p,
+            x: W * (0.1 + 0.8 * rnd()),
+            y: H * (0.1 + 0.8 * rnd()),
+            oy: (p.z.f * 1.3 + 20) / 2,
+          }));
+        // spread like magnets in a unit square stretched to the screen
+        const kx = (W / Math.sqrt(P.length)) * 0.95,
+          ky = (H / Math.sqrt(P.length)) * 0.95;
+        for (let i = 0; i < 260; i++) {
+          const T = 0.12 * (1 - i / 260) + 0.004,
+            D = P.map(() => [0, 0]);
+          for (let m = 0; m < P.length; m++)
+            for (let n = m + 1; n < P.length; n++) {
+              const dx = (P[n].x - P[m].x) / kx,
+                dy = (P[n].y - P[m].y) / ky,
+                d2 = dx * dx + dy * dy + 0.01;
+              D[m][0] -= dx / d2;
+              D[m][1] -= dy / d2;
+              D[n][0] += dx / d2;
+              D[n][1] += dy / d2;
+            }
+          for (const [a, b] of EE) {
+            const dx = (P[b].x - P[a].x) / kx,
+              dy = (P[b].y - P[a].y) / ky,
+              d = Math.hypot(dx, dy);
+            D[a][0] += dx * d;
+            D[a][1] += dy * d;
+            D[b][0] -= dx * d;
+            D[b][1] -= dy * d;
+          }
+          P.forEach((p, m) => {
+            D[m][0] -= ((p.x - W / 2) / kx) * 0.55;
+            D[m][1] -= ((p.y - H / 2) / ky) * 0.55;
+            const l = Math.hypot(...D[m]) || 1,
+              q = Math.min(l, T * 6);
+            p.x += (D[m][0] / l) * q * kx;
+            p.y += (D[m][1] / l) * q * ky;
+          });
+        }
+        const x0 = Math.min(...P.map((p) => p.x - p.w)),
+          x1 = Math.max(...P.map((p) => p.x + p.w)),
+          y0 = Math.min(...P.map((p) => p.y - p.h)),
+          y1 = Math.max(...P.map((p) => p.y + p.h));
+        if (P.length > 5)
+          P.forEach((p) => {
+            p.x = ((p.x - x0) / (x1 - x0)) * W;
+            p.y = ((p.y - y0) / (y1 - y0)) * H;
+          });
+        for (let i = 0; i < 90; i++) apart(P, 0.5);
+        let c = 0;
+        EE.forEach(([a, b], i) => {
+          const A = dot(P[a]),
+            B = dot(P[b]);
+          c += Math.hypot((A.x - B.x) / W, (A.y - B.y) / H) * 1.5;
+          EE.slice(i + 1).forEach(([u, v]) => {
+            if (a !== u && a !== v && b !== u && b !== v) {
+              const C = dot(P[u]),
+                D = dot(P[v]);
+              if (side(A, B, C) !== side(A, B, D) && side(C, D, A) !== side(C, D, B)) c += 6;
+            }
+          });
+          P.forEach((p, m) => {
+            if (m === a || m === b) return;
+            for (let t = 0.06; t < 0.96; t += 0.06) {
+              const x = A.x + (B.x - A.x) * t,
+                y = A.y + (B.y - A.y) * t;
+              if (Math.abs(x - p.x) < p.w - 4 && Math.abs(y - p.y) < p.h - 3) {
+                c += 4;
+                break;
+              }
+            }
+          });
+        });
+        P.forEach((p, m) =>
+          P.slice(m + 1).forEach((o) => {
+            const ox = p.w + o.w - Math.abs(p.x - o.x),
+              oy = p.h + o.h - Math.abs(p.y - o.y);
+            if (ox > 1 && oy > 1) c += 20;
+          }),
+        );
+        let hole = 0;
+        for (let gx = 1; gx < 8; gx++)
+          for (let gy = 1; gy < 8; gy++) {
+            let d = 9;
+            for (const p of P)
+              d = Math.min(d, Math.hypot((p.x - (gx * W) / 8) / W, (p.y - (gy * H) / 8) / H));
+            hole = Math.max(hole, d);
+          }
+        c += hole * (sm ? 28 : 22);
+        if (c < bc) {
+          bc = c;
+          best = P;
+        }
+      }
+      if (Object.keys(MLAY).length > 40) MLAY = {};
+      MLAY[key] = Object.fromEntries((best || []).map((p) => [p.t, [p.x, p.y]]));
+    }
+    return MLAY[key];
+  };
+  $('mn').innerHTML =
+    ALL.map(
+      (x) =>
+        `<button class="mt" data-k="t:${esc(x.t)}" style="${col(x.t)}" hidden><i></i><b dir="auto">${esc(x.t)}</b><small></small></button>`,
+    ).join('') + '<div class="mt mw2" id="mword" hidden><i></i><b dir="auto"></b><small></small></div>';
+  const EL = new Map([...$('mn').querySelectorAll('button')].map((b, i) => [ALL[i].t, b])),
+    word = $('mword');
+  let I,
+    Lf,
+    first = true,
+    lt = 0;
+  const put = (e, x, y, c, o, sub, cls = '') => {
+      const z = o.d ? o : size(c);
+      e.className = 'mt ' + cls;
+      e.style.setProperty('--x', x + 'px');
+      e.style.setProperty('--y', y + 'px');
+      e.style.setProperty('--d', z.d + 'px');
+      e.style.setProperty('--f', z.f + 'px');
+      e.lastElementChild.textContent = sub;
+      if (e.hidden) {
+        e.hidden = false;
+        if (!first) {
+          e.classList.add('off');
+          void e.offsetWidth;
+          e.classList.remove('off');
+        }
+      }
+    },
+    gone = (e) => {
+      if (!e.hidden) e.classList.add('off');
+    };
+  const up = (f) => (f * 1.3 + 20) / 2,
+    line = (x1, y1, x2, y2, w, o, c, id, cv = 0) => {
+      const mx2 = (x1 + x2) / 2 - (y2 - y1) * cv,
+        my = (y1 + y2) / 2 + (x2 - x1) * cv;
+      return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}Q${mx2.toFixed(1)} ${my.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" style="stroke-width:${w};opacity:${o};${c || ''}" data-e="${esc(id)}"/>`;
+    };
+  const crumbs = () => {
+    const l = (k) =>
+      k[0] === 't' ? k.slice(2) : (I.T.find((o) => o.s === k.slice(2)) || { w: k.slice(2) }).w;
+    $('mtr').innerHTML =
+      `<button data-k="home" ${mtrail.length ? '' : 'aria-current="true"'}>All topics</button>` +
+      mtrail
+        .slice(-3)
+        .map(
+          (k, i, a) =>
+            `<span aria-hidden="true">›</span><button data-k="${esc(k)}" dir="auto" ${i === a.length - 1 ? 'aria-current="true"' : ''}>${esc(l(k))}</button>`,
+        )
+        .join('');
+  };
+  const place = () => {
+    if (!$('ml') || !mp || mp.box !== box) return;
+    $('ml').classList.remove('hi');
+    if (msel && msel[0] === 'p') mtrail = [];
+    const T = I.tags,
+      by = new Map(T.map((x) => [x.t, x])),
+      svg = $('ml');
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    let lines = '',
+      cen = msel && msel[0] !== 'p' ? msel : null,
+      ring = [],
+      c0 = null;
+    if (cen && cen[0] === 't') {
+      c0 = by.get(cen.slice(2));
+      if (c0) ring = near(c0, T);
+    } else if (cen) {
+      const o = I.T.find((t) => t.s === cen.slice(2));
+      if (o) {
+        c0 = { t: null, w: o.w, ns: o.ns };
+        ring = near(c0, T);
+      }
+    }
+    if (c0) {
+      ring = ring.slice(0, sm ? 6 : 9);
+      const n = ring.length,
+        rx = Math.min(W / 2 - (sm ? 54 : 95), 390),
+        ry = Math.min(H / 2 - (sm ? 40 : 56), 270),
+        X = W / 2,
+        Y = H / 2,
+        big = { d: sm ? 40 : 58, f: sm ? 20 : 26 },
+        mxc = Math.max(1, ...ring.map((r) => r.c)),
+        on = new Set(ring.map((r) => r.t));
+      if (c0.t) {
+        put(EL.get(c0.t), X, Y, 0, big, plu(c0.ns.length, 'note'), 'mid');
+        gone(word);
+      } else {
+        word.children[1].textContent = c0.w;
+        put(word, X, Y, 0, big, `in ${plu(c0.ns.length, 'note')}`, 'mid mw2');
+      }
+      // alternate strong and weak so the ring stays balanced
+      const order = [];
+      ring.forEach((r, i) => (i % 2 ? order.unshift(r) : order.push(r)));
+      order.forEach((r, i) => {
+        const a = -Math.PI / 2 + ((i + (n % 2 ? 0 : 0.5)) * 2 * Math.PI) / n,
+          x = X + Math.cos(a) * rx,
+          y = Y + Math.sin(a) * ry,
+          k = Math.sqrt(r.c / mxc);
+        put(
+          EL.get(r.t),
+          x,
+          y,
+          0,
+          {
+            d: Math.round((sm ? 10 : 12) + k * (sm ? 12 : 18)),
+            f: Math.round((sm ? 13.5 : 15) + k * (sm ? 2.5 : 4)),
+          },
+          `${r.c} together`,
+        );
+        lines += line(
+          X,
+          Y - up(big.f),
+          x,
+          y - up((sm ? 13.5 : 15) + k * (sm ? 2.5 : 4)),
+          (1.5 + k * 4).toFixed(1),
+          (0.35 + k * 0.35).toFixed(2),
+          `stroke:var(--c${hue(r.t)})`,
+          r.t,
+          0.05,
+        );
+      });
+      EL.forEach((e, t) => {
+        if (t !== c0.t && !on.has(t)) gone(e);
+      });
+    } else {
+      gone(word);
+      mx = Math.max(1, ...T.map((x) => x.ns.length));
+      const T2 = T.filter((x) => x.ns.length > 1),
+        S = (T2.length > 5 ? T2 : T).slice(0, sm ? 12 : 22),
+        AT = lay(S),
+        on = new Set(S.map((x) => x.t));
+      S.forEach((x) => {
+        const [a, b] = AT[x.t];
+        put(EL.get(x.t), a, b, x.ns.length, {}, x.ns.length);
+      });
+      EL.forEach((e, t) => {
+        if (!on.has(t)) gone(e);
+      });
+      const E = ties(S),
+        km = Math.max(0.01, ...E.map((e) => e.k));
+      E.forEach((e) => {
+        const a = AT[e.a],
+          b = AT[e.b];
+        const h = (t) => up(size(by.get(t).ns.length).f);
+        lines += line(
+          a[0],
+          a[1] - h(e.a),
+          b[0],
+          b[1] - h(e.b),
+          (1.2 + (e.k / km) * 2.6).toFixed(1),
+          (0.28 + (e.k / km) * 0.27).toFixed(2),
+          '',
+          e.a + '\u0001' + e.b,
+        );
+      });
+    }
+    $('mn').classList.toggle('in', !!c0);
+    clearTimeout(lt);
+    if (first || calm.matches) {
+      svg.innerHTML = lines;
+      svg.classList.remove('sw');
+    } else {
+      svg.classList.add('sw');
+      lt = setTimeout(() => {
+        svg.innerHTML = lines;
+        svg.classList.remove('sw');
+      }, 300);
+    }
+    first = false;
+    crumbs();
+    $('mnone') && $('mnone').remove();
+    if (!T.length)
+      $('mn').insertAdjacentHTML(
+        'beforeend',
+        '<p id="mnone">No topics here yet. Add tags to your notes and they show up on this map.</p>',
+      );
+  };
+  const filt = () => {
+    Lf = L0.filter((n) => (!mkf || tagsOf(n).includes(mkf)) && (!myf || yrOf(n) === myf));
+    I = insight(Lf);
+    if (
+      (msel && msel[0] === 't' && !I.tags.some((x) => x.t === msel.slice(2))) ||
+      (msel && msel[0] === 'w' && !I.T.some((o) => o.s === msel.slice(2)))
+    ) {
+      msel = null;
+      mtrail = [];
+    }
+    bars();
+    mp = { I, near: (x) => near(x, I.tags), wake: place, box };
+    place();
+    mside();
+  };
+  $('mks').onclick = (e) => {
+    const b = e.target.closest('[data-mk]');
+    if (b) {
+      mkf = b.dataset.mk;
+      const x = $('mks').scrollLeft;
+      filt();
+      $('mks').scrollLeft = x;
+    }
+  };
+  $('mys').onclick = (e) => {
+    const b = e.target.closest('[data-my]');
+    if (b) {
+      myf = myf === +b.dataset.my ? 0 : +b.dataset.my;
+      filt();
+    }
+  };
+  // Pointing at a topic lights up its own ties
+  const hi = (e) => {
+    const b = e.target.closest('.mt[data-k]'),
+      t = b && !$('mn').classList.contains('in') && b.dataset.k.slice(2);
+    $('ml').classList.toggle('hi', !!t);
+    $('ml')
+      .querySelectorAll('path')
+      .forEach((p) => p.classList.toggle('on', !!t && p.dataset.e.split('\u0001').includes(t)));
+  };
+  $('mn').onpointerover = (e) => {
+    if (e.pointerType === 'mouse') hi(e);
+  };
+  $('mn').onpointerleave = () => hi({ target: box });
+  $('mn').onfocusin = hi;
+  $('mn').onfocusout = () => hi({ target: box });
+  if (msel && msel[0] === 'p') msel = null;
+  filt();
+}
+document.addEventListener(
+  'click',
+  (e) => {
+    const b = e.target.closest('[data-k]');
+    if (!b || !mp) return;
+    e.stopPropagation();
+    const k = b.dataset.k,
+      I = mp.I,
+      i = k.indexOf(':'),
+      a = i < 0 ? k : k.slice(0, i),
+      z = k.slice(i + 1),
+      off = (x) => {
+        MI.push(x);
+        try {
+          localStorage.setItem('leaves-mapoff', JSON.stringify(MI));
+        } catch (e) {}
+        msel = null;
+        draw();
+        toast('Hidden from the map', () => {
+          MI = MI.filter((y) => y !== x);
+          try {
+            localStorage.setItem('leaves-mapoff', JSON.stringify(MI));
+          } catch (e) {}
+          draw();
+        });
+      };
+    if (a === 'home') {
+      msel = null;
+      mtrail = [];
+    } else if (['t', 'w', 'p'].includes(a)) {
+      msel = k;
+      if (a !== 'p') {
+        const j = mtrail.indexOf(k);
+        j < 0 ? mtrail.push(k) : (mtrail.length = j + 1);
+      }
+    } else if (a === 'write') {
+      open(add({ g: [z] }), true);
+      return;
+    } else if (a === 'open') {
+      tag = z;
+      gf = null;
+      go('index');
+      return;
+    } else if (a === 'new') {
+      open(add({ t: z }), true);
+      return;
+    } else if (a === 'about') {
+      const o = I.T.find((t) => t.s === z),
+        ls = o.ns
+          .filter((n) => n.t)
+          .slice(0, 5)
+          .map((n) => `[[${n.t}]]`);
+      open(add({ t: Cap(o.w), b: ls.length ? '\n\nMentioned in ' + ls.join(', ') : '' }), true);
+      $('ex').setSelectionRange(0, 0);
+      msel = null;
+      return;
+    } else if (a === 'topic') {
+      const o = I.T.find((t) => t.s === z),
+        t = o.w.toLowerCase();
+      o.ns.forEach((n) => n.g.push(t));
+      save();
+      msel = 't:' + t;
+      draw();
+      toast(`${plu(o.ns.length, 'note')} filed under ${t}`, () => {
+        o.ns.forEach((n) => (n.g = n.g.filter((x) => x !== t)));
+        msel = null;
+        save();
+        draw();
+      });
+      return;
+    } else if (a === 'off') {
+      off(z);
+      return;
+    } else if (a === 'link') {
+      const p = I.good[+z],
+        was = p.a.b;
+      p.a.b = was.trimEnd() + `\n\nSee also [[${p.b.t}]]`;
+      p.a.at = Date.now();
+      save();
+      msel = null;
+      draw();
+      toast('Linked', () => {
+        p.a.b = was;
+        save();
+        draw();
+      });
+      return;
+    }
+    mside();
+    mp.wake();
+    if (innerWidth <= 820 && b.closest('#ms') && a !== 'p')
+      scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' });
+  },
+  true,
+);
+/* one note */
+const TL = [
+  ['# ', 'Heading'],
+  ['**', 'Bold'],
+  ['*', 'Italic'],
+  ['- ', 'Bullets'],
+  ['- [ ] ', 'Tick list'],
+  ['> ', 'Quote'],
+  ['[[', 'Link note'],
+];
+$('tl').innerHTML =
+  TL.map(([m, l]) => `<button data-m="${esc(m)}">${l}</button>`).join('') +
+  '<button data-a="pic2">Photo</button><button data-a="now">Date and time</button>';
+function open(n, w) {
+  if (n.lk) {
+    lockOpen(n);
+    return;
+  }
+  const p = cur;
+  if (p && p !== n && !p.t && !p.b.trim() && !p.img && !p.audio) N = N.filter((x) => x !== p);
+  cur = n;
+  write = w ?? !n.b;
+  const D2 = docked(),
+    first = !$('ed').open;
+  if (first) {
+    origin();
+    document.body.classList.toggle('dock', D2);
+    D2 ? $('ed').show() : $('ed').showModal();
+  }
+  if (D2 && (first || view !== 'map')) draw();
+  $('ed').querySelector('.eb').scrollTop = 0;
+  $('et').value = n.t;
+  $('ex').value = n.b;
+  ed();
+  if (write) $('ex').focus();
+}
+function ed() {
+  const n = cur,
+    g = tagsOf(n);
+  stamps();
+  $('eh').style = ncol(n);
+  $('es').textContent = wst8(n);
+  $('ei').style.color = n.pin ? 'var(--go)' : '';
+  $('ei').setAttribute('aria-pressed', !!n.pin);
+  $('ep').hidden = write;
+  $('ex').hidden = !write;
+  if (!write) $('ep').innerHTML = md(n.b) || '<p class="smp">Tap to write</p>';
+  $('em').innerHTML =
+    shotsHtml(n) +
+    (n.audio
+      ? `<div class="au"><audio controls src="${esc(snd(n))}"></audio>${GK ? (TQ.some((x) => x.id === n.id) ? '<p class="smp tw8">' + (navigator.onLine ? 'Writing it down' : 'Waits for internet') + '</p>' : plainOld(n.b) ? '<button class="b tw8" data-a="totext">Turn into text</button>' : '') : ''}</div>`
+      : '');
+  $('tg').innerHTML =
+    g
+      .map(
+        (t) =>
+          `<button class="chip" style="${col(t)}" data-g="${esc(t)}" aria-label="Remove tag ${esc(t)}">${esc(t)} ×</button>`,
+      )
+      .join('') +
+    '<input id="gi" list="gl" placeholder="Add a tag" aria-label="Add a tag" autocomplete="off"><datalist id="gl">' +
+    allTags()
+      .map(([t]) => `<option value="${esc(t)}">`)
+      .join('') +
+    '</datalist>';
+  const j = joined(n);
+  $('el').innerHTML = j.length
+    ? '<h4>Linked notes</h4><div class="chips">' +
+      j
+        .map(
+          (o) =>
+            `<button class="chip" style="${ncol(o)};min-height:40px" data-n="${esc(o.id)}">${esc(name(o))}</button>`,
+        )
+        .join('') +
+      '</div>'
+    : '';
+  $('el').innerHTML += inCols(n) + '<div id="el8"></div>';
+  similar(n);
+  lamp8();
+}
+const touch = () => {
+  cur.at = Date.now();
+  save();
+  stamps();
+  later();
+};
+const undock = () => {
+  document.body.classList.remove('dock');
+  $('ed').classList.remove('full');
+};
+function shut() {
+  undock();
+  if (!cur) return;
+  const n = cur;
+  cur = null;
+  if (!n.t && !n.b.trim() && !n.img && !n.audio) N = N.filter((x) => x !== n);
+  save();
+  draw();
+}
+$('ed').addEventListener('close', shut);
+$('et').oninput = () => {
+  const old = cur.t,
+    t = $('et').value;
+  if (old && t && N.filter((n) => n.t === old).length === 1)
+    N.forEach((n) => {
+      if (n !== cur) n.b = n.b.split('[[' + old + ']]').join('[[' + t + ']]');
+    });
+  cur.t = t;
+  touch();
+};
+$('et').onkeydown = (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    write = true;
+    ed();
+    $('ex').focus();
+  }
+};
+$('ex').oninput = () => {
+  cur.b = $('ex').value;
+  touch();
+  $('es').textContent = wst8(cur);
+  sug();
+};
+$('ex').onblur = () =>
+  setTimeout(() => {
+    if (
+      cur &&
+      document.hasFocus() &&
+      !$('ed').querySelector('.ft').contains(document.activeElement) &&
+      document.activeElement !== $('ex') &&
+      cur.b.trim()
+    ) {
+      write = false;
+      $('sug').hidden = true;
+      ed();
+    }
+  }, 150);
+$('ex').onkeydown = (e) => carry(e);
+function carry(e) {
+  if (e.key !== 'Enter' || e.shiftKey) return;
+  const x = e.target,
+    p = x.selectionStart,
+    l = x.value.slice(0, p).split('\n').pop(),
+    m = l.match(/^(\s*[-*] \[[ xX]\] |\s*[-*] |\s*(\d+)\. )(.*)/);
+  if (!m) return;
+  e.preventDefault();
+  if (!m[3]) {
+    x.setRangeText('', p - l.length, p, 'end');
+  } else
+    x.setRangeText('\n' + (m[2] ? +m[2] + 1 + '. ' : m[1].replace(/[xX]/, ' ')), p, x.selectionEnd, 'end');
+  x.oninput();
+}
+function sug() {
+  const x = $('ex'),
+    m = x.value.slice(0, x.selectionStart).match(/\[\[([^\]\n]*)$/);
+  const L = m
+    ? N.filter((n) => n !== cur && n.t && n.t.toLowerCase().includes(m[1].toLowerCase())).slice(0, 6)
+    : [];
+  $('sug').hidden = !L.length;
+  $('sug').innerHTML = L.map((n) => `<button data-p="${esc(n.t)}">${esc(n.t)}</button>`).join('');
+}
+function mark(m) {
+  write = true;
+  ed();
+  const x = $('ex');
+  x.focus();
+  let a = x.selectionStart,
+    b = x.selectionEnd,
+    s = x.value.slice(a, b);
+  if (m === '[[') {
+    x.setRangeText('[[', a, b, 'end');
+  } else if (m[0] === '*') {
+    x.setRangeText(m + (s || 'text') + m, a, b, 'end');
+    if (!s) x.setSelectionRange(a + m.length, a + m.length + 4);
+  } else {
+    a = x.value.lastIndexOf('\n', a - 1) + 1;
+    x.setRangeText(
+      x.value
+        .slice(a, b)
+        .split('\n')
+        .map((l) => m + l)
+        .join('\n'),
+      a,
+      b,
+      'end',
+    );
+  }
+  x.oninput();
+}
+const add = (o) => {
+    const n = {
+      id: 'n' + Date.now() + Math.random().toString(36).slice(2, 6),
+      t: '',
+      b: '',
+      g: tag ? [tag] : [],
+      at: Date.now(),
+      made: Date.now(),
+      ...o,
+    };
+    N.push(n);
+    save();
+    if (n.audio || n.img) saveNow();
+    if (navigator.storage && navigator.storage.persist && !asked) {
+      asked = true;
+      navigator.storage.persist().catch(() => {});
+    }
+    return n;
+  },
+  localStorageOk = () => {
+    try {
+      return !!localStorage;
+    } catch (e) {
+      return false;
+    }
+  };
+let asked = false;
+let tt = 0;
+function toast(s, u) {
+  $('toast').textContent = s;
+  if (u) {
+    const b = document.createElement('button');
+    b.textContent = 'Undo';
+    b.onclick = () => {
+      $('toast').hidden = true;
+      u();
+    };
+    $('toast').append(b);
+  } else $('toast').style.paddingRight = '18px';
+  const h =
+    [...document.querySelectorAll('dialog:modal')].pop() ||
+    ($('zen').open
+      ? $('zen')
+      : $('so').open
+        ? $('so')
+        : $('vs').open
+          ? $('vs')
+          : $('sy').open
+            ? $('sy')
+            : $('xp').open
+              ? $('xp')
+              : $('look').open
+                ? $('look')
+                : $('ed').open
+                  ? $('ed')
+                  : document.body);
+  h.append($('toast'));
+  $('toast').hidden = false;
+  clearTimeout(tt);
+  tt = setTimeout(bye, 5000);
+}
+let forNote = null;
+$('file').onchange = async () => {
+  const f = $('file').files[0];
+  $('file').value = '';
+  if (!f) return;
+  let blob = f;
+  try {
+    const b = await createImageBitmap(f),
+      k = Math.min(1, 1600 / Math.max(b.width, b.height)),
+      c = document.createElement('canvas');
+    c.width = b.width * k;
+    c.height = b.height * k;
+    c.getContext('2d').drawImage(b, 0, 0, c.width, c.height);
+    blob = (await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.85))) || f;
+  } catch {}
+  if (forNote) {
+    forNote.img = blob;
+    forNote.url = null;
+    touch();
+    ed();
+  } else {
+    const n = add({ img: blob });
+    await saveNow();
+    open(n, false);
+  }
+};
+/* voice */
+let R = null;
+$('lv').innerHTML = '<i></i>'.repeat(24);
+async function talk() {
+  let s;
+  try {
+    s = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (e) {
+    toast("The microphone isn't available. Allow it for this app in your browser or device settings.");
+    return;
+  }
+  const mr = new MediaRecorder(s),
+    ch = [],
+    t = Date.now();
+  R = { mr, s, ok: false };
+  let rc = 0;
+  const me0 = { off: false };
+  mr.ondataavailable = (e) => {
+    if (!e.data.size) return;
+    ch.push(e.data);
+    const i = rc++;
+    pack(e.data)
+      .then((v) =>
+        tx(['media', 'kv'], 'readwrite', (m, k) => {
+          if (me0.off) return;
+          m.put(v, 'rec:' + t + ':' + i);
+          k.put({ t, c: i + 1, type: mr.mimeType, last: Date.now() }, 'rec');
+        }),
+      )
+      .catch(() => {});
+  };
+  s.getTracks().forEach(
+    (x) =>
+      (x.onended = () => {
+        if (R && R.mr === mr && mr.state !== 'inactive') mr.stop();
+      }),
+  );
+  let ac, an, da;
+  try {
+    ac = new AudioContext();
+    an = ac.createAnalyser();
+    an.fftSize = 64;
+    ac.createMediaStreamSource(s).connect(an);
+    da = new Uint8Array(32);
+  } catch {}
+  const pk = [];
+  let lp = 0;
+  const bars = [...$('lv').children],
+    me = R,
+    tick = () => {
+      if (R !== me) return;
+      const k = Math.floor((Date.now() - t) / 1000);
+      $('rt').textContent = Math.floor(k / 60) + ':' + String(k % 60).padStart(2, '0');
+      if (an) {
+        an.getByteFrequencyData(da);
+        if (Date.now() - lp > 90) {
+          lp = Date.now();
+          pk.push(Math.max(...da) / 255);
+        }
+        bars.forEach((b, i) => (b.style.height = 6 + (da[Math.abs(i - 12)] / 255) * 74 + 'px'));
+      }
+      requestAnimationFrame(tick);
+    };
+  mr.onstop = async () => {
+    const len = Math.max(1, Math.round((Date.now() - t) / 1000));
+    s.getTracks().forEach((x) => x.stop());
+    ac && ac.close();
+    const ok = !me.no;
+    R = null;
+    if ($('rec').open) $('rec').close();
+    const wipe = () => {
+      me0.off = true;
+      return tx(['kv', 'media'], 'readwrite', (k, m) => {
+        k.delete('rec');
+        for (let i = 0; i <= rc; i++) m.delete('rec:' + t + ':' + i);
+      }).catch(() => {});
+    };
+    if (!ok || !ch.length) {
+      heard();
+      wipe();
+      return;
+    }
+    const d = new Date(),
+      n = add({
+        t:
+          'Voice note, ' +
+          d.toLocaleDateString('en-GB', { weekday: 'short' }) +
+          ' ' +
+          d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }),
+        audio: new Blob(ch, { type: mr.mimeType }),
+        pk: pk.length
+          ? Array.from(
+              { length: 26 },
+              (_, i) =>
+                +Math.max(
+                  ...pk.slice(
+                    Math.floor((i * pk.length) / 26),
+                    Math.floor((i * pk.length) / 26) + Math.max(1, Math.ceil(pk.length / 26)),
+                  ),
+                ).toFixed(2),
+            )
+          : null,
+        sec: len,
+      });
+    saveNow().then(() => {
+      if (!dirty) wipe();
+    });
+    const said = await heard();
+    if (said) {
+      n.b = said;
+      n.at = Date.now();
+      save();
+    }
+    draw();
+    about(n);
+    wantText(n, { draft: said });
+  };
+  mr.start(1000);
+  HR = null;
+  hearUI();
+  $('rec').showModal();
+  tick();
+  listen();
+}
+$('rs').onclick = () => {
+  if (R) {
+    R.ok = true;
+    R.mr.stop();
+  }
+};
+$('rx').onclick = () => {
+  if (R) {
+    R.no = true;
+    R.mr.stop();
+  }
+};
+$('rec').addEventListener('cancel', (e) => {
+  e.preventDefault();
+  R && R.mr.stop();
+});
+const go = (v) => {
+  if (location.hash !== '#' + v) location.hash = v;
+  else {
+    view = v;
+    draw();
+  }
+  scrollTo(0, 0);
+};
+addEventListener('hashchange', () => {
+  const v = location.hash.slice(1);
+  view = v === 'trash' || v === 'cols' || VS.some((x) => x[0] === v) ? v : 'notes';
+  draw();
+});
+const A = {
+  now: () => {
+    write = true;
+    ed();
+    const x = $('ex');
+    x.focus();
+    x.setRangeText(
+      (/\S$/.test(x.value.slice(0, x.selectionStart)) ? ' ' : '') + full8(Date.now()) + ' ',
+      x.selectionStart,
+      x.selectionEnd,
+      'end',
+    );
+    x.oninput();
+  },
+  look: () => lookOpen(),
+  new: () => open(add({}), true),
+  list: () => {
+    open(add({ b: '- [ ] ' }), true);
+    const x = $('ex');
+    x.setSelectionRange(6, 6);
+  },
+  pic: () => {
+    forNote = null;
+    $('file').click();
+  },
+  pic2: () => {
+    forNote = cur;
+    $('file').click();
+  },
+  talk,
+  close: () => $('ed').close(),
+  pin: () => {
+    cur.pin = !cur.pin;
+    save();
+    ed();
+    later();
+  },
+  full: () => $('ed').classList.toggle('full'),
+  noimg: () => {
+    const n = cur,
+      o = n.img;
+    n.img = null;
+    n.url = null;
+    touch();
+    ed();
+    toast('Photo removed', () => {
+      n.img = o;
+      save();
+      cur ? ed() : draw();
+    });
+  },
+  copy: () => {
+    const n = cur,
+      g = tagsOf(n);
+    navigator.clipboard
+      .writeText(
+        '---\ntitle: ' +
+          JSON.stringify(name(n)) +
+          '\ntags: [' +
+          g.join(', ') +
+          ']\ncreated: ' +
+          iso(made(n)) +
+          '\nedited: ' +
+          iso(n.at) +
+          '\n---\n\n' +
+          n.b,
+      )
+      .then(
+        () => toast('Copied as Markdown'),
+        () => toast("Couldn't copy here"),
+      );
+  },
+  up: () => {
+    loose = false;
+    gf = null;
+    tag = '';
+    draw();
+  },
+  all: () => {
+    fk = '';
+    fy = 0;
+    tag = '';
+    loose = false;
+    gf = null;
+    draw();
+  },
+  tidy: () => {
+    sorter();
+    return;
+    loose = true;
+    tag = '';
+    gf = null;
+    if (view === 'index') draw();
+    else go('index');
+  },
+};
+function press(e) {
+  const c = e.target.closest('[data-ck]');
+  if (c && cur && c.closest('#ep')) {
+    const L = cur.b.split('\n'),
+      i = +c.dataset.ck;
+    L[i] = L[i].replace(/\[([ xX])\]/, (_, k) => (k === ' ' ? '[x]' : '[ ]'));
+    cur.b = L.join('\n');
+    $('ex').value = cur.b;
+    touch();
+    ed();
+    pop(i);
+    return true;
+  }
+  const pb = e.target.closest('[data-play]');
+  if (pb) {
+    play(pb.dataset.play);
+    return true;
+  }
+  const l = e.target.closest('[data-l]');
+  if (l && l.closest('#ep')) {
+    const t = l.dataset.l;
+    open(find(t) || add({ t }));
+    return true;
+  }
+  const b = e.target.closest(
+    '[data-a],[data-v],[data-t],[data-n],[data-s],[data-gb],[data-gf],[data-q],[data-nt],[data-m],[data-p],[data-g]',
+  );
+  if (!b) {
+    if (e.type === 'click' && e.target.closest('#ep')) {
+      write = true;
+      ed();
+      $('ex').focus();
+    }
+    return false;
+  }
+  const d = b.dataset;
+  if (d.a) A[d.a]();
+  else if (d.v) {
+    if (d.v === 'index') {
+      loose = false;
+      gf = null;
+      tag = '';
+    }
+    view === d.v ? draw() : go(d.v);
+  } else if (d.t) {
+    tag = tag === d.t ? '' : d.t;
+    if (view === 'index') {
+      loose = false;
+      gf = null;
+      scrollTo(0, 0);
+    }
+    draw();
+  } else if (d.n) {
+    const n = N.find((x) => x.id === d.n);
+    if (n) open(n, false);
+  } else if (d.s) {
+    so = d.s;
+    draw();
+  } else if (d.gb) {
+    grp = d.gb;
+    try {
+      localStorage.setItem('leaves-group', grp);
+    } catch (e) {}
+    draw();
+  } else if (d.gf) {
+    gf = d.gf;
+    draw();
+    scrollTo(0, 0);
+  } else if (d.nt) {
+    const n = N.find((x) => x.id === d.nt);
+    if (n) {
+      open(n, false);
+      $('gi').focus();
+    }
+  } else if (d.q) {
+    const n = N.find((x) => x.id === d.id);
+    if (n) {
+      n.g.push(d.q);
+      save();
+      draw();
+      if (cur === n) ed();
+      toast('Filed under ' + d.q, () => {
+        n.g = n.g.filter((t) => t !== d.q);
+        save();
+        draw();
+        if (cur === n) ed();
+      });
+    }
+  } else if (d.m) mark(d.m);
+  else if (d.p) {
+    const x = $('ex'),
+      p = x.selectionStart,
+      s = x.value.lastIndexOf('[[', p);
+    x.setRangeText('[[' + d.p + ']]', s, p, 'end');
+    x.oninput();
+    x.focus();
+  } else if (d.g) {
+    cur.g = cur.g.filter((t) => t !== d.g);
+    cur.b = cur.b.replace(/(^|\s)#([\p{L}\p{N}_-]+)/gu, (m, a, t) => (t.toLowerCase() === d.g ? a + t : m));
+    $('ex').value = cur.b;
+    touch();
+    ed();
+  }
+  return true;
+}
+document.addEventListener('click', press);
+document.addEventListener('mousedown', (e) => {
+  if (e.target.closest('.tl,#sug')) e.preventDefault();
+});
+document.addEventListener('keydown', (e) => {
+  const t = e.target;
+  if (
+    $('so').open ||
+    $('vs').open ||
+    $('sy').open ||
+    $('look').open ||
+    $('zen').open ||
+    $('qk').open ||
+    document.querySelector('.sh8[open],#rd[open],#pv[open]')
+  )
+    return;
+  if (e.key === 'Escape' && $('ed').open && docked() && !$('rec').open) {
+    if ($('ed').classList.contains('full')) $('ed').classList.remove('full');
+    else $('ed').close();
+    return;
+  }
+  if (t.id === 'gi' && (e.key === 'Enter' || e.key === ',')) {
+    e.preventDefault();
+    const v = t.value
+      .trim()
+      .replace(/^#/, '')
+      .toLowerCase()
+      .replace(/\s+/g, '-')
+      .replace(/[^\p{L}\p{N}_-]/gu, '');
+    if (v && !cur.g.includes(v)) {
+      cur.g.push(v);
+      touch();
+    }
+    ed();
+    $('gi').focus();
+    return;
+  }
+  if ((e.key === 'Enter' || e.key === ' ') && t.matches && t.matches('.card,.ck,.lk')) {
+    e.preventDefault();
+    press(e);
+  }
+  if (!$('ed').open && !/INPUT|TEXTAREA/.test(t.tagName) && !e.ctrlKey && !e.metaKey) {
+    if (e.key === 'n') {
+      e.preventDefault();
+      A.new();
+    }
+    if (e.key === '/') {
+      e.preventDefault();
+      $('q').focus();
+    }
+  }
+});
+// Appearance panel
+let edt = null;
+const lookBtn = (k, v, l, x = '') =>
+  `<button data-${k}="${v}" aria-pressed="${Look.S[k === 'lm' ? 'mode' : k === 'lf' ? 'font' : 'theme'] === v}" ${x}>${l}</button>`;
+const swat = (t) => {
+  const p = Look.pal(t);
+  return `<button class="sw" data-lt="${esc(t.id)}" aria-pressed="${Look.now().id === t.id}"><span class="pv" style="background:${p[0]}"><span style="background:${p[1]};border-radius:${Math.min(t.r, 14) / 1.6}px;box-shadow:0 0 0 1px ${p[2]}1f"><i style="background:${p[2]}"></i><i style="background:${p[2]};opacity:.45;width:62%"></i><b style="background:${p[3]}"></b></span></span><em dir="auto">${esc(t.name)}</em></button>`;
+};
+function lookDraw0() {
+  const all = Look.all(),
+    t = Look.now(),
+    mine = Look.S.mine.includes(t),
+    i = all.indexOf(t),
+    D = Look.dark();
+  if (edt && edt === t.id) {
+    const p = Look.pal(t),
+      bad = Look.con(p[2], p[1]) < 4.5 || Look.con(p[2], p[0]) < 4.5;
+    $('lb').innerHTML =
+      `<label class="fl1">Name<input id="ln" maxlength="24" value="${esc(t.name)}"></label><h4>${D ? 'Dark' : 'Light'} colours</h4><div class="cols">${['Background', 'Cards', 'Text', 'Accent'].map((l, k) => `<label><input type="color" data-col="${k}" value="${p[k]}"><span>${l}</span></label>`).join('')}</div><p class="smp" id="lw" ${bad ? '' : 'hidden'}>The text is hard to read on these colours. Try a ${D ? 'lighter' : 'darker'} text.</p><h4>Corners</h4><input type="range" id="lc" min="0" max="26" value="${t.r}" aria-label="Corner roundness"><p class="smp">${t.own ? '' : `The ${D ? 'light' : 'dark'} version is made for you. `}Switch to ${D ? 'light' : 'dark'} to change it yourself.</p><div class="seg">${lookBtn('lm', 'light', 'Light')}${lookBtn('lm', 'dark', 'Dark')}</div><div class="lbs"><button class="b" data-la="done" aria-pressed="true">Done</button><button class="b" data-la="del">Delete theme</button></div>`;
+    return;
+  }
+  $('lb').innerHTML =
+    `<div class="seg">${lookBtn('lm', 'light', 'Light')}${lookBtn('lm', 'dark', 'Dark')}${lookBtn('lm', 'device', 'Same as device')}</div>
+ <h4>Theme</h4><div class="stp"><button class="ic" data-la="prev" aria-label="Previous theme">${ico('back')}</button><strong aria-live="polite" dir="auto">${esc(t.name)}</strong><button class="ic nx" data-la="next" aria-label="Next theme">${ico('back')}</button></div>
+ <div class="sws">${all.map(swat).join('')}<button class="sw" data-la="new"><span class="pv add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><em>New theme</em></button></div>${mine ? '<div class="lbs"><button class="b" data-la="edit">Edit this theme</button></div>' : ''}
+ <h4>Front page</h4><label class="xc"><input type="checkbox" id="ldy" ${ls('leaves-day') === 'off' ? '' : 'checked'}><span>Show an old note from this day</span></label>
+ <h4>Font</h4><div class="fts">${Look.FONTS.map((f) => lookBtn('lf', f[0], `<span style='font-family:${f[2].includes('"') ? f[2] : f[2].includes(' ') ? `"${f[2]}"` : f[2]}'>${f[1]}</span>`)).join('')}</div>`;
+}
+const lookOpen = () => {
+  edt = null;
+  lookDraw();
+  $('look').showModal();
+};
+Look.redraw = () => {
+  draw();
+  if ($('look').open) lookDraw();
+};
+$('look').addEventListener('click', (e) => {
+  if (e.target === $('look')) {
+    $('look').close();
+    return;
+  }
+  const b = e.target.closest('button');
+  if (!b) return;
+  e.stopPropagation();
+  const d = b.dataset,
+    all = Look.all(),
+    i = all.indexOf(Look.now());
+  let foc = null;
+  if (d.lm) {
+    Look.set({ mode: d.lm });
+    foc = `[data-lm=${d.lm}]`;
+  } else if (d.lf) {
+    Look.set({ font: d.lf });
+    foc = `[data-lf=${d.lf}]`;
+  } else if (d.lt) {
+    Look.set({ theme: d.lt });
+    foc = `[data-lt="${d.lt}"]`;
+  } else if (d.la === 'next' || d.la === 'prev') {
+    Look.set({ theme: all[(i + (d.la === 'next' ? 1 : -1) + all.length) % all.length].id });
+    foc = `[data-la=${d.la}]`;
+  } else if (d.la === 'new') {
+    const t = Look.now(),
+      id = 'my' + Date.now(),
+      n = Look.S.mine.length + 1;
+    Look.S.mine.push({
+      id,
+      name: 'My theme' + (n > 1 ? ' ' + n : ''),
+      l: [...t.l],
+      d: [...t.d],
+      r: t.r,
+      own: false,
+    });
+    edt = id;
+    Look.set({ theme: id });
+    foc = '#ln';
+  } else if (d.la === 'edit') {
+    edt = Look.S.theme;
+    foc = '#ln';
+  } else if (d.la === 'done') edt = null;
+  else if (d.la === 'del') {
+    const t = Look.now(),
+      k = Look.S.mine.indexOf(t);
+    Look.S.mine.splice(k, 1);
+    edt = null;
+    Look.set({ theme: 'clear' });
+    toast('Theme deleted', () => {
+      Look.S.mine.splice(k, 0, t);
+      Look.set({ theme: t.id });
+      Look.redraw();
+    });
+  } else if (d.la === 'x') {
+    $('look').close();
+    return;
+  }
+  const y = $('lb').scrollTop;
+  lookDraw();
+  $('lb').scrollTop = y;
+  draw();
+  if (foc) {
+    const f = $('look').querySelector(foc);
+    if (f) {
+      f.focus({ preventScroll: true });
+      if (d.la === 'new') f.select();
+    }
+  }
+});
+$('look').addEventListener('input', (e) => {
+  const t = Look.now(),
+    x = e.target;
+  if (x.id === 'ln') t.name = x.value.trim() || 'My theme';
+  else if (x.id === 'lc') t.r = +x.value;
+  else if (x.dataset.col) {
+    const D = Look.dark(),
+      p = D ? t.d : t.l;
+    p[x.dataset.col] = x.value;
+    if (t.side === undefined) t.side = D;
+    if (t.side !== D) t.own = true;
+    if (!t.own) {
+      const o = Look.flip(p, !D);
+      if (D) t.l = o;
+      else t.d = o;
+    }
+    $('lw').hidden = !(Look.con(p[2], p[1]) < 4.5 || Look.con(p[2], p[0]) < 4.5);
+  }
+  Look.apply();
+  Look.keep();
+});
+$('look').addEventListener('close', () => draw());
+// Quick note, focus page and typewriter
+const ls = (k, v) => {
+  try {
+    if (v === undefined) return localStorage.getItem(k);
+    v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v);
+  } catch (e) {
+    return null;
+  }
+};
+const grow = (x) => {
+  x.style.height = 'auto';
+  x.style.height = x.scrollHeight + 'px';
+};
+function quick() {
+  if ($('zen').open || $('qk').open) return;
+  $('qt').value = ls('leaves-quick') || '';
+  $('qk').showModal();
+  above();
+  grow($('qt'));
+  $('qt').focus();
+}
+const takeQuick = () => {
+  const b = $('qt').value.trim();
+  $('qt').value = '';
+  ls('leaves-quick', null);
+  return b;
+};
+function quickSave() {
+  const b = takeQuick();
+  if (b) {
+    const n = add({ b });
+    draw();
+    toast('Saved', () => {
+      N = N.filter((x) => x !== n);
+      save();
+      draw();
+    });
+  }
+}
+$('qt').oninput = () => {
+  grow($('qt'));
+  ls('leaves-quick', $('qt').value);
+};
+$('qt').onkeydown = (e) => {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+    e.preventDefault();
+    $('qk').close();
+  } else if (!e.isComposing) carry(e);
+};
+$('qk').addEventListener('close', quickSave);
+$('qk').addEventListener('click', (e) => {
+  if (e.target === $('qk')) {
+    const r = $('qk').getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
+      $('qk').close();
+  }
+});
+const Z = {
+    mode: ls('leaves-write') === 'type' ? 'type' : 'focus',
+    snd: ls('leaves-keys') !== 'off',
+    own: false,
+    w0: 0,
+    x: 0,
+    y: 0,
+    s: 1,
+    tx: 0,
+    ty: 0,
+    ts: 1,
+    raf: 0,
+    idle: 0,
+    look: false,
+    cx: null,
+  },
+  zen = $('zen'),
+  zt = $('zt'),
+  zs = $('zs'),
+  mk = document.createElement('span'),
+  calm = matchMedia('(prefers-reduced-motion:reduce)');
+function zenOpen(mode, text) {
+  if (mode) Z.mode = mode;
+  Z.own = false;
+  if (text !== undefined || !cur) {
+    const n = add({ b: text || '' });
+    if ($('ed').open) open(n, true);
+    else {
+      cur = n;
+      Z.own = true;
+    }
+  }
+  zt.value = cur.b;
+  $('zn').value = cur.t;
+  Z.w0 = words(cur);
+  zenMode();
+  if (!zen.open) zen.showModal();
+  zenMode();
+  size();
+  zt.focus();
+  zt.setSelectionRange(zt.value.length, zt.value.length);
+  warm();
+}
+const warm = () => {
+  if (Z.mode === 'type' && !calm.matches) Z.s = 0.1;
+  an($('zs'), [{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease' });
+  place(true);
+};
+function zenMode() {
+  zen.classList.toggle('tw', Z.mode === 'type');
+  ls('leaves-write', Z.mode);
+  zen.querySelectorAll('.zq button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.z === Z.mode));
+  $('zx').textContent = Z.mode === 'type' ? 'Colours' : 'Appearance';
+  pan(false);
+  count();
+  pill(zen.querySelector('.zq'), zen.querySelector('.zq [aria-pressed=true]'), 'zq');
+}
+const count = () => {
+  const w = words(cur || { b: '' }),
+    d = w - Z.w0;
+  $('zc').textContent = w + (w === 1 ? ' word' : ' words') + (d > 0 && Z.w0 ? `, ${d} new` : '');
+};
+function size() {
+  const v = window.visualViewport,
+    h = v ? v.height : innerHeight;
+  zen.style.setProperty('--zh', h + 'px');
+  zen.style.setProperty('--zt', (v ? v.offsetTop : 0) + 'px');
+  const w = innerWidth;
+  zen.style.setProperty('--lw', (Math.min(620, Math.max(330, w * 0.62)) * lp.r) / 100 + 'px');
+  zen.style.setProperty('--lt', (Math.min(430, Math.max(300, h * 0.62)) * lp.r) / 100 + 'px');
+  if (zen.open) place(true);
+}
+window.visualViewport && visualViewport.addEventListener('resize', () => zen.open && size());
+addEventListener('resize', () => zen.open && size());
+function spot() {
+  const T = document.activeElement === $('zn');
+  if (T) {
+    const r = $('zn').getBoundingClientRect(),
+      z = zs.getBoundingClientRect();
+    return [
+      r.left + Math.min(r.width / 2, 60 + $('zn').value.length * 8),
+      r.bottom - z.top - 10 + zs.scrollTop,
+      10,
+    ];
+  }
+  const p = zt.selectionEnd,
+    v = zt.value;
+  zm.replaceChildren(
+    document.createTextNode(v.slice(0, p)),
+    mk,
+    document.createTextNode(v.slice(p) + '\u200b'),
+  );
+  const m = mk.getBoundingClientRect(),
+    z = zs.getBoundingClientRect();
+  return [m.left, m.bottom - z.top + zs.scrollTop, 0];
+}
+const zm = $('zm');
+function place(now) {
+  if (!zen.open) return;
+  grow(zt);
+  const [x, y] = spot(),
+    h = zs.clientHeight;
+  Z.look = false;
+  Z.ts = 1;
+  zen.classList.remove('up');
+  Z.px = x;
+  Z.py = y;
+  Z.sc = Math.max(0, y - h * (!$('zk').hidden && innerWidth <= 820 ? 0.26 : Z.mode === 'type' ? 0.6 : 0.48));
+  if (now || calm.matches) {
+    zs.scrollTop = Z.sc;
+    Z.sc = zs.scrollTop;
+    Z.x = x;
+    Z.y = y - zs.scrollTop;
+    if (calm.matches) Z.s = 1;
+    light();
+    if (!calm.matches) run();
+    return;
+  }
+  run();
+}
+const light = () => {
+  const s = zen.style;
+  s.setProperty('--lx', Z.x.toFixed(1) + 'px');
+  s.setProperty('--ly', (Z.y - 9).toFixed(1) + 'px');
+  s.setProperty('--ls', Z.s.toFixed(3));
+};
+function run() {
+  if (!Z.raf) Z.raf = requestAnimationFrame(tick);
+}
+function tick() {
+  Z.raf = 0;
+  if (!zen.open) return;
+  let more = false;
+  if (!Z.look) {
+    const d = Z.sc - zs.scrollTop,
+      b = zs.scrollTop;
+    if (Math.abs(d) > 1) {
+      zs.scrollTop = b + (Math.abs(d) < 6 ? Math.sign(d) * Math.min(1, Math.abs(d)) : d * 0.18);
+      if (zs.scrollTop !== b) more = true;
+    }
+  }
+  const gx = Z.look ? innerWidth / 2 : Z.px,
+    gy = Z.look ? zs.clientHeight * 0.62 : Z.py - zs.scrollTop;
+  Z.x += (gx - Z.x) * 0.26;
+  Z.y += (gy - Z.y) * 0.26;
+  Z.s += (Z.ts - Z.s) * 0.12;
+  if (Math.abs(gx - Z.x) + Math.abs(gy - Z.y) > 0.4 || Math.abs(Z.ts - Z.s) > 0.004) more = true;
+  light();
+  if (more) run();
+}
+// Scrolling back lifts the lamp, so older lines can be read
+const lift = () => {
+  if (Z.mode !== 'type') return;
+  Z.look = true;
+  Z.ts = 2.3;
+  zen.classList.add('up');
+  run();
+};
+zs.addEventListener('wheel', lift, { passive: true });
+zs.addEventListener('touchmove', lift, { passive: true });
+const wake = () => {
+  zen.classList.remove('busy');
+  clearTimeout(Z.idle);
+};
+zen.addEventListener('mousemove', (e) => {
+  if (e.movementX || e.movementY) wake();
+});
+zen.addEventListener('pointerdown', wake);
+function strike(kind) {
+  zen.classList.add('busy');
+  clearTimeout(Z.idle);
+  Z.idle = setTimeout(wake, 3500);
+  if (Z.mode !== 'type') return;
+  if (!calm.matches)
+    $('zg').animate([{ filter: 'brightness(1.35)' }, { filter: 'none' }], {
+      duration: kind === 'line' ? 420 : 170,
+      easing: 'ease-out',
+    });
+  if (Z.snd) clack(kind);
+}
+function clack(k) {
+  try {
+    const c = Z.cx || (Z.cx = new (window.AudioContext || webkitAudioContext)());
+    if (c.state === 'suspended') c.resume();
+    const t = c.currentTime,
+      hit = (at, f, len, v) => {
+        const n = Math.floor(c.sampleRate * len),
+          b = c.createBuffer(1, n, c.sampleRate),
+          d = b.getChannelData(0);
+        for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 5;
+        const s = c.createBufferSource(),
+          q = c.createBiquadFilter(),
+          g = c.createGain();
+        s.buffer = b;
+        q.type = 'bandpass';
+        q.frequency.value = f * (0.92 + Math.random() * 0.16);
+        q.Q.value = 1.1;
+        g.gain.value = v;
+        s.connect(q).connect(g).connect(c.destination);
+        s.start(at);
+      };
+    if (k === 'line') {
+      for (let i = 0; i < 7; i++) hit(t + i * 0.022, 1500, 0.02, 0.12);
+      const o = c.createOscillator(),
+        g = c.createGain();
+      o.frequency.value = 2093;
+      g.gain.setValueAtTime(0.09, t + 0.16);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
+      o.connect(g).connect(c.destination);
+      o.start(t + 0.16);
+      o.stop(t + 1.15);
+    } else if (k === 'space') hit(t, 420, 0.06, 0.5);
+    else {
+      hit(t, 2600, 0.035, 0.42);
+      hit(t + 0.004, 300, 0.05, 0.55);
+      if (k === 'back') hit(t + 0.03, 900, 0.03, 0.2);
+    }
+  } catch (e) {}
+}
+zt.oninput = (e) => {
+  cur.b = zt.value;
+  touch();
+  count();
+  place();
+  const d = e && e.data,
+    k = (e && e.inputType) || '';
+  strike(
+    !e || /Line|Paragraph/.test(k) || d === '\n'
+      ? 'line'
+      : /^delete/.test(k)
+        ? 'back'
+        : d === ' '
+          ? 'space'
+          : 'key',
+  );
+};
+zt.onkeydown = (e) => {
+  if (!e.isComposing) carry(e);
+};
+$('zn').oninput = () => {
+  $('et').value = $('zn').value;
+  $('et').oninput();
+  strike('key');
+  place();
+};
+$('zn').onkeydown = (e) => {
+  if (e.key === 'Enter' || e.key === 'ArrowDown') {
+    e.preventDefault();
+    zt.focus();
+    if (e.key === 'Enter') strike('line');
+    place();
+  }
+};
+$('zn').onfocus = () => place();
+document.addEventListener('selectionchange', () => {
+  if (zen.open && document.activeElement === zt && !Z.look) place();
+});
+zt.addEventListener('pointerup', () => setTimeout(() => place(), 0));
+zen.addEventListener('close', () => {
+  wake();
+  if (!cur) return;
+  const n = cur;
+  if (Z.own) {
+    cur = null;
+    Z.own = false;
+    if (!n.t && !n.b.trim()) N = N.filter((x) => x !== n);
+    else toast('Saved');
+    save();
+    draw();
+  } else {
+    $('et').value = n.t;
+    $('ex').value = n.b;
+    write = !n.b.trim();
+    ed();
+    draw();
+  }
+});
+for (const D0 of [zen, $('qk')])
+  D0.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-z]');
+    if (!b) return;
+    e.stopPropagation();
+    const z = b.dataset.z;
+    if (z === 'qsave') $('qk').close();
+    else if (z === 'qfocus' || z === 'qtype') {
+      const t = takeQuick();
+      $('qk').close();
+      zenOpen(z === 'qtype' ? 'type' : 'focus', t);
+    } else if (z === 'done') zen.close();
+    else if (z === 'pan') {
+      if (Z.mode === 'type') pan($('zk').hidden);
+      else lookOpen();
+    } else if (z !== Z.mode) {
+      Z.mode = z;
+      zenMode();
+      zt.focus();
+      warm();
+    } else zt.focus();
+  });
+Object.assign(A, {
+  quick,
+  write: () => menu(),
+  zen: () => zenOpen(),
+  newfocus: () => zenOpen('focus', ''),
+  newtype: () => zenOpen('type', ''),
+});
+document.addEventListener('keydown', (e) => {
+  if (
+    e.key.toLowerCase() === 'q' &&
+    !e.ctrlKey &&
+    !e.metaKey &&
+    !e.altKey &&
+    !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) &&
+    !document.querySelector('dialog:modal')
+  ) {
+    e.preventDefault();
+    quick();
+  }
+});
+// The lamp: colours of the typewriter
+const LP = [
+  ['candle', 'Candle', '#f0a848', '#ffffff', '#000000'],
+  ['moon', 'Moonlight', '#7fb0ff', '#ffffff', '#02050d'],
+  ['green', 'Terminal', '#46f58a', '#eafff1', '#010803'],
+  ['ember', 'Ember', '#ff5b38', '#ffffff', '#090201'],
+  ['violet', 'Violet', '#b78bff', '#ffffff', '#06030d'],
+  ['paper', 'Paper', '#ffc978', '#23150a', '#f3e6cb'],
+];
+let lp = { p: 'candle', lamp: '#f0a848', word: '#ffffff', room: '#000000', b: 45, r: 100 };
+try {
+  lp = { ...lp, ...JSON.parse(ls('leaves-lamp') || '{}') };
+} catch (e) {}
+const mx2 = (a, b, k) =>
+  '#' +
+  [1, 3, 5]
+    .map((i) =>
+      Math.round(parseInt(a.substr(i, 2), 16) * k + parseInt(b.substr(i, 2), 16) * (1 - k))
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('');
+function lamp() {
+  const s = (k, v) => zen.style.setProperty('--' + k, v),
+    L = lp.lamp,
+    b = lp.b / 100,
+    K = '#000000',
+    W = '#ffffff',
+    up = Math.min(1, 0.72 + b * 0.62);
+  s('la', L);
+  s('wd', lp.word);
+  s('rm', lp.room);
+  s('l1', mx2(L, W, 0.2));
+  s('l2', mx2(L, W, 0.52));
+  s('l3', mx2(L, K, Math.min(1, up)));
+  s('l4', mx2(L, K, 0.42 + b * 0.55));
+  s('l5', mx2(L, K, 0.22 + b * 0.5));
+  s('l6', mx2(L, K, 0.1 + b * 0.42));
+  const light = Look.con(lp.room, '#000000') > 6;
+  s('gl', (light ? 0.22 : 1) * (0.45 + b * 1.22));
+  s('b1', mx2(L, W, 0.45));
+  s('b2', mx2(L, '#0a0a0a', 0.24));
+  s('b3', light ? '#120d08' : mx2(lp.room, K, 0.9));
+  s('b4', mx2(L, '#121212', 0.09));
+}
+function pan(o) {
+  const k = $('zk'),
+    was = !k.hidden;
+  k.hidden = !o;
+  $('zx').setAttribute('aria-expanded', !!o);
+  if (o) {
+    if (innerWidth <= 820) document.activeElement.blur();
+    panDraw();
+  }
+  if (was !== !!o && zen.open) place();
+}
+function panDraw() {
+  $('zk').innerHTML =
+    `<div class="lps">${LP.map(([id, l, a, w, r]) => `<button data-p2="${id}" aria-pressed="${lp.p === id}"><span style="background:radial-gradient(ellipse 60% 70% at 50% 100%,${a}${id === 'paper' ? '55' : '66'},transparent),${r};color:${id === 'paper' ? w : mx2(a, '#ffffff', 0.55)}">Aa</span>${l}</button>`).join('')}</div><div class="lpc">${[
+      ['lamp', 'Lamp'],
+      ['word', 'Words'],
+      ['room', 'Room'],
+    ]
+      .map(([k, l]) => `<label><input type="color" data-lc="${k}" value="${lp[k]}">${l}</label>`)
+      .join(
+        '',
+      )}</div><label class="lpr">Brightness<input type="range" data-lr="b" min="10" max="90" value="${lp.b}"></label><label class="lpr">Spread<input type="range" data-lr="r" min="60" max="200" value="${lp.r}"></label><div class="lpb"><button data-p3="snd" aria-pressed="${Z.snd}">${Z.snd ? 'Sound on' : 'Sound off'}</button><button data-p3="reset">Reset</button></div>`;
+}
+$('zk').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  e.stopPropagation();
+  const p = LP.find((x) => x[0] === b.dataset.p2);
+  if (p) lp = { ...lp, p: p[0], lamp: p[2], word: p[3], room: p[4] };
+  else if (b.dataset.p3 === 'snd') {
+    Z.snd = !Z.snd;
+    ls('leaves-keys', Z.snd ? 'on' : 'off');
+    if (Z.snd) clack('key');
+  } else lp = { p: 'candle', lamp: LP[0][2], word: LP[0][3], room: LP[0][4], b: 45, r: 100 };
+  const f = b.dataset.p2 ? `[data-p2=${b.dataset.p2}]` : `[data-p3=${b.dataset.p3}]`;
+  ls('leaves-lamp', JSON.stringify(lp));
+  lamp();
+  size();
+  panDraw();
+  $('zk').querySelector(f).focus();
+});
+$('zk').addEventListener('input', (e) => {
+  const d = e.target.dataset;
+  if (d.lc) {
+    lp[d.lc] = e.target.value;
+    lp.p = 'own';
+    $('zk')
+      .querySelectorAll('[data-p2]')
+      .forEach((b) => b.setAttribute('aria-pressed', 'false'));
+  } else if (d.lr) lp[d.lr] = +e.target.value;
+  ls('leaves-lamp', JSON.stringify(lp));
+  lamp();
+  size();
+});
+zen.addEventListener('cancel', (e) => {
+  if (!$('zk').hidden) {
+    e.preventDefault();
+    pan(false);
+    zt.focus();
+  }
+});
+zt.addEventListener('focus', () => {
+  if (innerWidth <= 820 && !$('zk').hidden) pan(false);
+});
+lamp();
+// One Write button: tap to choose, hold for a quick note straight away
+const WR = [
+  ['quick', 'bolt', 'Quick note'],
+  ['new', 'pen', 'Full note'],
+  ['newfocus', 'full', 'Focus page'],
+  ['newtype', 'type', 'Typewriter'],
+  ['list', 'list', 'List'],
+  ['pic', 'pic', 'Photo'],
+];
+function menu() {
+  const w = $('wm'),
+    b = [...document.querySelectorAll('[data-a=write]')].find(
+      (x) => x.offsetParent || x.getClientRects().length,
+    ),
+    r = b.getBoundingClientRect(),
+    low = innerWidth <= 820;
+  w.innerHTML = WR.map(([a, i, l]) => `<button data-w="${a}">${ico(i)}${l}</button>`).join('');
+  Object.assign(
+    w.style,
+    low
+      ? { inset: `auto ${Math.max(12, innerWidth - r.right)}px ${innerHeight - r.top + 12}px auto` }
+      : { inset: `${r.bottom + 8}px ${innerWidth - r.right}px auto auto` },
+  );
+  w.showModal();
+}
+$('wm').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const b = e.target.closest('[data-w]');
+  if (b || e.target === $('wm')) $('wm').close();
+  if (b) A[b.dataset.w]();
+});
+let hold = 0,
+  held = false;
+document.addEventListener('pointerdown', (e) => {
+  held = false;
+  if (!e.target.closest('[data-a=write]')) return;
+  clearTimeout(hold);
+  hold = setTimeout(() => {
+    held = true;
+    quick();
+  }, 420);
+});
+['pointerup', 'pointercancel'].forEach((t) => document.addEventListener(t, () => clearTimeout(hold)));
+document.addEventListener(
+  'click',
+  (e) => {
+    if (held) {
+      held = false;
+      e.stopPropagation();
+      e.preventDefault();
+    }
+  },
+  true,
+);
+document.addEventListener('contextmenu', (e) => {
+  if (e.target.closest('[data-a=write]')) e.preventDefault();
+});
+const above = () => {
+  const v = window.visualViewport;
+  $('qk').style.setProperty('--qb', (v ? Math.max(0, innerHeight - v.height - v.offsetTop) : 0) + 'px');
+};
+if (window.visualViewport) {
+  visualViewport.addEventListener('resize', above);
+  visualViewport.addEventListener('scroll', above);
+}
+
+let keepY = 0;
 // Movement. Everything here is skipped when the device asks for less motion.
-const EO='cubic-bezier(.22,.8,.24,1)',an=(e,k,o)=>calm.matches||!e.animate?null:e.animate(k,{easing:EO,duration:260,...o}),PP={};
-function pill(c,btn,key){if(!c)return;let p=c.querySelector(':scope>.pill');if(!btn||!btn.offsetWidth){p&&p.remove();c.classList.remove('hp');delete PP[key];return}
- if(!p){p=document.createElement('b');p.className='pill';p.setAttribute('aria-hidden','true');c.prepend(p)}c.classList.add('hp');const cut=c.id==='bot'?7:0,n={left:btn.offsetLeft,top:btn.offsetTop+cut,width:btn.offsetWidth,height:btn.offsetHeight-cut*2},px=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,v+'px'])),o=PP[key];Object.assign(p.style,px(n));PP[key]=n;
- if(!o)an(p,[{opacity:0},{opacity:1}],{duration:180});else if(Object.keys(n).some(k=>Math.abs(n[k]-o[k])>1))an(p,[px(o),px(n)],{duration:300})}
-const CUR=':scope>[aria-current=page],:scope>[aria-pressed=true]',marks=()=>{for(const id of['navs','tags','bot'])pill($(id),$(id).querySelector(CUR),id);const s=$('v').querySelector('.sb');if(s){const k='sb'+(s.querySelector('[data-gb]')?'g':'s');if(k!==PP.sb)delete PP[k];PP.sb=k;pill(s,s.querySelector(CUR),k)}else PP.sb=''};
-const inView=r=>r.bottom>-120&&r.top<innerHeight+120;
-const snap=()=>{const m=new Map;document.querySelectorAll('#v [data-f]').forEach(e=>{const r=e.getBoundingClientRect();if(inView(r))m.set(e.dataset.f,{r,e})});return m};
-function flip(old){const ids=new Set(N.map(n=>n.id)),now=new Map;document.querySelectorAll('#v [data-f]').forEach(e=>now.set(e.dataset.f,e));let c=0;
- for(const[id,e]of now){const r=e.getBoundingClientRect(),o=old.get(id);if(!inView(r)||c>60)continue;c++;if(!o)an(e,[{opacity:0,transform:'scale(.96)'},{opacity:1,transform:'none'}],{duration:240});else{const x=o.r.left-r.left,y=o.r.top-r.top;if(Math.abs(x)>1||Math.abs(y)>1)an(e,[{transform:`translate(${x}px,${y}px)`},{transform:'none'}],{duration:340})}}
- if(calm.matches)return;let g=0;for(const[id,{r,e}]of old)if(!now.has(id)&&g++<14&&r.top<innerHeight){const k=e.cloneNode(true);k.classList.add('ghost');k.removeAttribute('data-f');k.setAttribute('aria-hidden','true');k.inert=true;Object.assign(k.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});document.body.append(k);const a=k.animate([{opacity:1},{opacity:0,transform:ids.has(id)?'scale(.97)':'scale(.9)'}],{duration:190,easing:'ease-out',fill:'forwards'});a.onfinish=a.oncancel=()=>k.remove()}}
-function rise(){[...document.querySelectorAll('#v [data-f],#v .srt')].map(e=>({e,r:e.getBoundingClientRect()})).filter(x=>x.r.top<innerHeight).sort((a,b)=>a.r.top-b.r.top||a.r.left-b.r.left).forEach(({e},i)=>an(e,[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:380,delay:Math.min(i*28,330),fill:'backwards'}))}
-let was=null;const place0=()=>({v:VS.findIndex(x=>x[0]===view),d:view==='index'&&(loose||tag||gf)?1:0,g:view==='index'?grp+'|'+so+'|'+(loose?'~':tag||gf||''):''});
-function draw(){const w=place0(),o=was,same=o&&o.v===w.v&&o.g===w.g,s=same&&view!=='map'?snap():null;keepY=same?scrollY:0;const y0=keepY;draw0();if(same&&Math.abs(scrollY-y0)>1)scrollTo(0,y0);keepY=0;was=w;marks();const v=$('v');
- if(!o)rise();else if(s)flip(s);else if(!same){const x=w.v!==o.v?Math.sign(w.v-o.v):w.d-o.d;for(const k of v.children)an(k,[{opacity:0,transform:x?`translateX(${x*22}px)`:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:x?300:240})}}
-function lookDraw(){const y=$('lb').scrollTop;lookDraw0();const s=$('lb').querySelector('.seg');if(s)pill(s,s.querySelector(CUR),'seg'+s.children.length);$('lb').scrollTop=y}
+const EO = 'cubic-bezier(.22,.8,.24,1)',
+  an = (e, k, o) => (calm.matches || !e.animate ? null : e.animate(k, { easing: EO, duration: 260, ...o })),
+  PP = {};
+function pill(c, btn, key) {
+  if (!c) return;
+  let p = c.querySelector(':scope>.pill');
+  if (!btn || !btn.offsetWidth) {
+    p && p.remove();
+    c.classList.remove('hp');
+    delete PP[key];
+    return;
+  }
+  if (!p) {
+    p = document.createElement('b');
+    p.className = 'pill';
+    p.setAttribute('aria-hidden', 'true');
+    c.prepend(p);
+  }
+  c.classList.add('hp');
+  const cut = c.id === 'bot' ? 7 : 0,
+    n = {
+      left: btn.offsetLeft,
+      top: btn.offsetTop + cut,
+      width: btn.offsetWidth,
+      height: btn.offsetHeight - cut * 2,
+    },
+    px = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v + 'px'])),
+    o = PP[key];
+  Object.assign(p.style, px(n));
+  PP[key] = n;
+  if (!o) an(p, [{ opacity: 0 }, { opacity: 1 }], { duration: 180 });
+  else if (Object.keys(n).some((k) => Math.abs(n[k] - o[k]) > 1)) an(p, [px(o), px(n)], { duration: 300 });
+}
+const CUR = ':scope>[aria-current=page],:scope>[aria-pressed=true]',
+  marks = () => {
+    for (const id of ['navs', 'tags', 'bot']) pill($(id), $(id).querySelector(CUR), id);
+    const s = $('v').querySelector('.sb');
+    if (s) {
+      const k = 'sb' + (s.querySelector('[data-gb]') ? 'g' : 's');
+      if (k !== PP.sb) delete PP[k];
+      PP.sb = k;
+      pill(s, s.querySelector(CUR), k);
+    } else PP.sb = '';
+  };
+const inView = (r) => r.bottom > -120 && r.top < innerHeight + 120;
+const snap = () => {
+  const m = new Map();
+  document.querySelectorAll('#v [data-f]').forEach((e) => {
+    const r = e.getBoundingClientRect();
+    if (inView(r)) m.set(e.dataset.f, { r, e });
+  });
+  return m;
+};
+function flip(old) {
+  const ids = new Set(N.map((n) => n.id)),
+    now = new Map();
+  document.querySelectorAll('#v [data-f]').forEach((e) => now.set(e.dataset.f, e));
+  let c = 0;
+  for (const [id, e] of now) {
+    const r = e.getBoundingClientRect(),
+      o = old.get(id);
+    if (!inView(r) || c > 60) continue;
+    c++;
+    if (!o)
+      an(
+        e,
+        [
+          { opacity: 0, transform: 'scale(.96)' },
+          { opacity: 1, transform: 'none' },
+        ],
+        { duration: 240 },
+      );
+    else {
+      const x = o.r.left - r.left,
+        y = o.r.top - r.top;
+      if (Math.abs(x) > 1 || Math.abs(y) > 1)
+        an(e, [{ transform: `translate(${x}px,${y}px)` }, { transform: 'none' }], { duration: 340 });
+    }
+  }
+  if (calm.matches) return;
+  let g = 0;
+  for (const [id, { r, e }] of old)
+    if (!now.has(id) && g++ < 14 && r.top < innerHeight) {
+      const k = e.cloneNode(true);
+      k.classList.add('ghost');
+      k.removeAttribute('data-f');
+      k.setAttribute('aria-hidden', 'true');
+      k.inert = true;
+      Object.assign(k.style, {
+        left: r.left + 'px',
+        top: r.top + 'px',
+        width: r.width + 'px',
+        height: r.height + 'px',
+      });
+      document.body.append(k);
+      const a = k.animate(
+        [{ opacity: 1 }, { opacity: 0, transform: ids.has(id) ? 'scale(.97)' : 'scale(.9)' }],
+        { duration: 190, easing: 'ease-out', fill: 'forwards' },
+      );
+      a.onfinish = a.oncancel = () => k.remove();
+    }
+}
+function rise() {
+  [...document.querySelectorAll('#v [data-f],#v .srt')]
+    .map((e) => ({ e, r: e.getBoundingClientRect() }))
+    .filter((x) => x.r.top < innerHeight)
+    .sort((a, b) => a.r.top - b.r.top || a.r.left - b.r.left)
+    .forEach(({ e }, i) =>
+      an(
+        e,
+        [
+          { opacity: 0, transform: 'translateY(14px)' },
+          { opacity: 1, transform: 'none' },
+        ],
+        { duration: 380, delay: Math.min(i * 28, 330), fill: 'backwards' },
+      ),
+    );
+}
+let was = null;
+const place0 = () => ({
+  v: VS.findIndex((x) => x[0] === view),
+  d: view === 'index' && (loose || tag || gf) ? 1 : 0,
+  g: view === 'index' ? grp + '|' + so + '|' + (loose ? '~' : tag || gf || '') : '',
+});
+function draw() {
+  const w = place0(),
+    o = was,
+    same = o && o.v === w.v && o.g === w.g,
+    s = same && view !== 'map' ? snap() : null;
+  keepY = same ? scrollY : 0;
+  const y0 = keepY;
+  draw0();
+  if (same && Math.abs(scrollY - y0) > 1) scrollTo(0, y0);
+  keepY = 0;
+  was = w;
+  marks();
+  const v = $('v');
+  if (!o) rise();
+  else if (s) flip(s);
+  else if (!same) {
+    const x = w.v !== o.v ? Math.sign(w.v - o.v) : w.d - o.d;
+    for (const k of v.children)
+      an(
+        k,
+        [
+          { opacity: 0, transform: x ? `translateX(${x * 22}px)` : 'translateY(8px)' },
+          { opacity: 1, transform: 'none' },
+        ],
+        { duration: x ? 300 : 240 },
+      );
+  }
+}
+function lookDraw() {
+  const y = $('lb').scrollTop;
+  lookDraw0();
+  const s = $('lb').querySelector('.seg');
+  if (s) pill(s, s.querySelector(CUR), 'seg' + s.children.length);
+  $('lb').scrollTop = y;
+}
 // Where a note grows from
-let src=null;document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#v [data-n]');src=b?b.getBoundingClientRect():null},true);
-function origin(){const e=$('ed'),r=src;src=null;e.classList.toggle('dk',docked());const m=!!r&&innerWidth<=820&&view!=='map';e.classList.toggle('grow',m);if(m){const p=x=>Math.max(0,Math.round(x))+'px';e.style.setProperty('--mo',`${p(r.top)} ${p(innerWidth-r.right)} ${p(innerHeight-r.bottom)} ${p(r.left)}`)}}
-const pop=i=>{const b=$('ep').querySelector(`[data-ck="${i}"] b`);b&&an(b,[{transform:'scale(.6)'},{transform:'scale(1.22)'},{transform:'none'}],{duration:280})};
-const bye=()=>{const t=$('toast'),a=an(t,[{opacity:1},{opacity:0,transform:'translate(-50%,10px)'}],{duration:180,easing:'ease-in'});if(!a){t.hidden=true;return}a.onfinish=()=>t.hidden=true};
+let src = null;
+document.addEventListener(
+  'click',
+  (e) => {
+    const b = e.target.closest && e.target.closest('#v [data-n]');
+    src = b ? b.getBoundingClientRect() : null;
+  },
+  true,
+);
+function origin() {
+  const e = $('ed'),
+    r = src;
+  src = null;
+  e.classList.toggle('dk', docked());
+  const m = !!r && innerWidth <= 820 && view !== 'map';
+  e.classList.toggle('grow', m);
+  if (m) {
+    const p = (x) => Math.max(0, Math.round(x)) + 'px';
+    e.style.setProperty(
+      '--mo',
+      `${p(r.top)} ${p(innerWidth - r.right)} ${p(innerHeight - r.bottom)} ${p(r.left)}`,
+    );
+  }
+}
+const pop = (i) => {
+  const b = $('ep').querySelector(`[data-ck="${i}"] b`);
+  b &&
+    an(b, [{ transform: 'scale(.6)' }, { transform: 'scale(1.22)' }, { transform: 'none' }], {
+      duration: 280,
+    });
+};
+const bye = () => {
+  const t = $('toast'),
+    a = an(t, [{ opacity: 1 }, { opacity: 0, transform: 'translate(-50%,10px)' }], {
+      duration: 180,
+      easing: 'ease-in',
+    });
+  if (!a) {
+    t.hidden = true;
+    return;
+  }
+  a.onfinish = () => (t.hidden = true);
+};
 // Photos appear softly the first time they load
-const seen=new Set;document.addEventListener('load',e=>{const i=e.target;if(i.tagName==='IMG'&&!seen.has(i.src)){seen.add(i.src);an(i,[{opacity:0},{opacity:1}],{duration:320,easing:'ease'})}},true);
+const seen = new Set();
+document.addEventListener(
+  'load',
+  (e) => {
+    const i = e.target;
+    if (i.tagName === 'IMG' && !seen.has(i.src)) {
+      seen.add(i.src);
+      an(i, [{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease' });
+    }
+  },
+  true,
+);
 // Connection and saving
-let nt=0,failed=false;function net(kind){const e=$('net'),T={off:["You're offline. Keep writing, it's all saved on this device and goes to Drive later.",'var(--c0)'],on:['Back online.','var(--c1)'],fail:["This device didn't save your last change. Keep this page open.",'var(--c3)','<button id="nr">Try again</button>']}[kind];clearTimeout(nt);if(!T){e.classList.remove('on');return}
- $('nx').innerHTML=`<p style="--dot:${T[1]}"><span>${T[0]}</span>${T[2]||''}</p>`;e.classList.add('on');if(T[2])$('nr').onclick=()=>saveNow();if(kind==='on')nt=setTimeout(()=>net(''),2600)}
-const online=()=>{if(!failed)net(navigator.onLine?'on':'off')};addEventListener('online',online);addEventListener('offline',online);if(!navigator.onLine)net('off');
-function saved(ok){if(ok===!failed)return;failed=!ok;if(failed)net('fail');else net(navigator.onLine?'':'off')}
-addEventListener('pagehide',()=>dirty&&saveNow());document.addEventListener('visibilitychange',()=>{if(document.hidden&&dirty)saveNow()});
-const sk=setTimeout(()=>{const w=$('v').clientWidth,k=Math.max(w<300?1:2,Math.floor((w+14)/246)),H1=[210,130,170,120,240,150];$('v').innerHTML=`<div class="wall" aria-label="Opening your notes" role="status">${Array.from({length:k},(_,i)=>`<div>${[0,1,2].map(j=>`<div class="sk" style="--h:${H1[(i*2+j*3)%6]}px"></div>`).join('')}</div>`).join('')}</div>`},160);
-requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.add('lively')));
-Look.faded=()=>{if(view==='map')draw0()};
+let nt = 0,
+  failed = false;
+function net(kind) {
+  const e = $('net'),
+    T = {
+      off: [
+        "You're offline. Keep writing, it's all saved on this device and goes to Drive later.",
+        'var(--c0)',
+      ],
+      on: ['Back online.', 'var(--c1)'],
+      fail: [
+        "This device didn't save your last change. Keep this page open.",
+        'var(--c3)',
+        '<button id="nr">Try again</button>',
+      ],
+    }[kind];
+  clearTimeout(nt);
+  if (!T) {
+    e.classList.remove('on');
+    return;
+  }
+  $('nx').innerHTML = `<p style="--dot:${T[1]}"><span>${T[0]}</span>${T[2] || ''}</p>`;
+  e.classList.add('on');
+  if (T[2]) $('nr').onclick = () => saveNow();
+  if (kind === 'on') nt = setTimeout(() => net(''), 2600);
+}
+const online = () => {
+  if (!failed) net(navigator.onLine ? 'on' : 'off');
+};
+addEventListener('online', online);
+addEventListener('offline', online);
+if (!navigator.onLine) net('off');
+function saved(ok) {
+  if (ok === !failed) return;
+  failed = !ok;
+  if (failed) net('fail');
+  else net(navigator.onLine ? '' : 'off');
+}
+addEventListener('pagehide', () => dirty && saveNow());
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && dirty) saveNow();
+});
+const sk = setTimeout(() => {
+  const w = $('v').clientWidth,
+    k = Math.max(w < 300 ? 1 : 2, Math.floor((w + 14) / 246)),
+    H1 = [210, 130, 170, 120, 240, 150];
+  $('v').innerHTML =
+    `<div class="wall" aria-label="Opening your notes" role="status">${Array.from({ length: k }, (_, i) => `<div>${[0, 1, 2].map((j) => `<div class="sk" style="--h:${H1[(i * 2 + j * 3) % 6]}px"></div>`).join('')}</div>`).join('')}</div>`;
+}, 160);
+requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('lively')));
+Look.faded = () => {
+  if (view === 'map') draw0();
+};
 // Voice notes say what they are about
-const auto=/^Voice note, /,SR=window.SpeechRecognition||window.webkitSpeechRecognition;let hear=ls('leaves-hear')||'en-US',HR=null;
-function hearUI(){$('vl').hidden=!SR;$('vl').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.h===hear));$('rn').textContent=SR&&hear!=='off'?"Your browser's speech service writes down what you say.":''}
-$('vl').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;hear=b.dataset.h;ls('leaves-hear',hear);hearUI();if(R)listen()};
-function listen(){if(HR){HR.dead=true;try{HR.r.stop()}catch(e){}}const keep=HR?HR.done:'';const me=HR={done:keep,live:'',dead:false},idle="Talk as long as you like. It's saved as a note when you stop.",show=t=>{$('rp').textContent=t.length>130?'…'+t.slice(-130):t||idle};show(keep);if(!SR||hear==='off')return;
- const go=()=>{if(me.dead||HR!==me)return;let r;try{r=me.r=new SR()}catch(e){return}r.lang=hear;r.continuous=true;r.interimResults=true;r.onresult=e=>{let live='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i][0].transcript;if(e.results[i].isFinal)me.done=(me.done+' '+x).trim();else live+=x}me.live=live;if(HR===me)show((me.done+' '+live).trim())};
-  r.onerror=e=>{if(/not-allowed|service|language|audio-capture|network/.test(e.error)){me.dead=true;if(HR===me)$('rn').textContent="Writing down words isn't available here, but your voice is being recorded."}};r.onend=()=>{me.ended&&me.ended();if(!me.dead&&R)setTimeout(go,250)};try{r.start()}catch(e){}};go()}
-const heard=()=>new Promise(ok=>{const m=HR;HR=null;if(!m||!m.r||m.dead)return ok(m?m.done:'');let t=0;const fin=()=>{clearTimeout(t);ok((m.done+' '+(m.done?'':m.live)).trim())};t=setTimeout(fin,900);m.ended=fin;m.dead=true;try{m.r.stop()}catch(e){fin()}});
-const brief=t=>{const s=t.split(/(?<=[.!?؟])\s/)[0].trim().split(/\s+/),x=s.slice(0,8).join(' ').replace(/[.,!?؟]+$/,'');return x?x[0].toUpperCase()+x.slice(1)+(s.length>8?'…':''):''};
-let vn=null,vtags=new Set;function about(n){vn=n;vtags=new Set(tagsOf(n));$('vw').innerHTML=wave(n);$('vt').textContent=mmss(n.sec||0);$('vp').innerHTML=ico('play');$('vn').value=auto.test(n.t)||!n.t?brief(n.b):n.t;$('vx').textContent=n.b;vgDraw();$('vs').showModal();$('vn').focus();$('vn').select()}
-const vgDraw=()=>{const g=vn.b?guess(vn):[],o=[...new Set([...vtags,...g,...allTags().map(t=>t[0])])].slice(0,8);$('vg').innerHTML=o.map(t=>`<button class="chip" style="${col(t)}" aria-pressed="${vtags.has(t)}" data-vt="${esc(t)}">${esc(t)}</button>`).join('')};
-let va=null;const vstop=()=>{if(va){va.pause();va=null}$('vp').innerHTML=ico('play');$('vp').setAttribute('aria-label','Play')};$('vp').onclick=e=>{e.stopPropagation();if(va)return vstop();va=new Audio(snd(vn));va.onended=vstop;va.play().catch(vstop);$('vp').innerHTML=ico('stop');$('vp').setAttribute('aria-label','Stop')};
-$('vs').addEventListener('click',e=>{const b=e.target.closest('button');e.stopPropagation();if(!b)return;if(b.dataset.vt){const t=b.dataset.vt;vtags.has(t)?vtags.delete(t):vtags.add(t);b.setAttribute('aria-pressed',vtags.has(t))}else if(b.dataset.vs==='ok')vsave();else if(b.dataset.vs==='no')$('vs').close()});
-$('vn').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();vsave()}};function vsave(){const n=vn,t=$('vn').value.trim(),inl=inline(n.b);if(t)n.t=t;n.g=[...vtags].filter(x=>!inl.includes(x));n.at=Date.now();save();$('vs').close();draw();if(cur===n)ed();toast('Saved')}
-$('vs').addEventListener('close',()=>{vstop();vn=null});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-ab]');if(!b)return;e.stopPropagation();const n=N.find(x=>x.id===b.dataset.ab);if(n)about(n)},true);
+const auto = /^Voice note, /,
+  SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let hear = ls('leaves-hear') || 'en-US',
+  HR = null;
+function hearUI() {
+  $('vl').hidden = !SR;
+  $('vl')
+    .querySelectorAll('button')
+    .forEach((b) => b.setAttribute('aria-pressed', b.dataset.h === hear));
+  $('rn').textContent = SR && hear !== 'off' ? "Your browser's speech service writes down what you say." : '';
+}
+$('vl').onclick = (e) => {
+  const b = e.target.closest('[data-h]');
+  if (!b) return;
+  hear = b.dataset.h;
+  ls('leaves-hear', hear);
+  hearUI();
+  if (R) listen();
+};
+function listen() {
+  if (HR) {
+    HR.dead = true;
+    try {
+      HR.r.stop();
+    } catch (e) {}
+  }
+  const keep = HR ? HR.done : '';
+  const me = (HR = { done: keep, live: '', dead: false }),
+    idle = "Talk as long as you like. It's saved as a note when you stop.",
+    show = (t) => {
+      $('rp').textContent = t.length > 130 ? '…' + t.slice(-130) : t || idle;
+    };
+  show(keep);
+  if (!SR || hear === 'off') return;
+  const go = () => {
+    if (me.dead || HR !== me) return;
+    let r;
+    try {
+      r = me.r = new SR();
+    } catch (e) {
+      return;
+    }
+    r.lang = hear;
+    r.continuous = true;
+    r.interimResults = true;
+    r.onresult = (e) => {
+      let live = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const x = e.results[i][0].transcript;
+        if (e.results[i].isFinal) me.done = (me.done + ' ' + x).trim();
+        else live += x;
+      }
+      me.live = live;
+      if (HR === me) show((me.done + ' ' + live).trim());
+    };
+    r.onerror = (e) => {
+      if (/not-allowed|service|language|audio-capture|network/.test(e.error)) {
+        me.dead = true;
+        if (HR === me)
+          $('rn').textContent = "Writing down words isn't available here, but your voice is being recorded.";
+      }
+    };
+    r.onend = () => {
+      me.ended && me.ended();
+      if (!me.dead && R) setTimeout(go, 250);
+    };
+    try {
+      r.start();
+    } catch (e) {}
+  };
+  go();
+}
+const heard = () =>
+  new Promise((ok) => {
+    const m = HR;
+    HR = null;
+    if (!m || !m.r || m.dead) return ok(m ? m.done : '');
+    let t = 0;
+    const fin = () => {
+      clearTimeout(t);
+      ok((m.done + ' ' + (m.done ? '' : m.live)).trim());
+    };
+    t = setTimeout(fin, 900);
+    m.ended = fin;
+    m.dead = true;
+    try {
+      m.r.stop();
+    } catch (e) {
+      fin();
+    }
+  });
+const brief = (t) => {
+  const s = t
+      .split(/(?<=[.!?؟])\s/)[0]
+      .trim()
+      .split(/\s+/),
+    x = s
+      .slice(0, 8)
+      .join(' ')
+      .replace(/[.,!?؟]+$/, '');
+  return x ? x[0].toUpperCase() + x.slice(1) + (s.length > 8 ? '…' : '') : '';
+};
+let vn = null,
+  vtags = new Set();
+function about(n) {
+  vn = n;
+  vtags = new Set(tagsOf(n));
+  $('vw').innerHTML = wave(n);
+  $('vt').textContent = mmss(n.sec || 0);
+  $('vp').innerHTML = ico('play');
+  $('vn').value = auto.test(n.t) || !n.t ? brief(n.b) : n.t;
+  $('vx').textContent = n.b;
+  vgDraw();
+  $('vs').showModal();
+  $('vn').focus();
+  $('vn').select();
+}
+const vgDraw = () => {
+  const g = vn.b ? guess(vn) : [],
+    o = [...new Set([...vtags, ...g, ...allTags().map((t) => t[0])])].slice(0, 8);
+  $('vg').innerHTML = o
+    .map(
+      (t) =>
+        `<button class="chip" style="${col(t)}" aria-pressed="${vtags.has(t)}" data-vt="${esc(t)}">${esc(t)}</button>`,
+    )
+    .join('');
+};
+let va = null;
+const vstop = () => {
+  if (va) {
+    va.pause();
+    va = null;
+  }
+  $('vp').innerHTML = ico('play');
+  $('vp').setAttribute('aria-label', 'Play');
+};
+$('vp').onclick = (e) => {
+  e.stopPropagation();
+  if (va) return vstop();
+  va = new Audio(snd(vn));
+  va.onended = vstop;
+  va.play().catch(vstop);
+  $('vp').innerHTML = ico('stop');
+  $('vp').setAttribute('aria-label', 'Stop');
+};
+$('vs').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  e.stopPropagation();
+  if (!b) return;
+  if (b.dataset.vt) {
+    const t = b.dataset.vt;
+    vtags.has(t) ? vtags.delete(t) : vtags.add(t);
+    b.setAttribute('aria-pressed', vtags.has(t));
+  } else if (b.dataset.vs === 'ok') vsave();
+  else if (b.dataset.vs === 'no') $('vs').close();
+});
+$('vn').onkeydown = (e) => {
+  if (e.key === 'Enter' && !e.isComposing) {
+    e.preventDefault();
+    vsave();
+  }
+};
+function vsave() {
+  const n = vn,
+    t = $('vn').value.trim(),
+    inl = inline(n.b);
+  if (t) n.t = t;
+  n.g = [...vtags].filter((x) => !inl.includes(x));
+  n.at = Date.now();
+  save();
+  $('vs').close();
+  draw();
+  if (cur === n) ed();
+  toast('Saved');
+}
+$('vs').addEventListener('close', () => {
+  vstop();
+  vn = null;
+});
+document.addEventListener(
+  'click',
+  (e) => {
+    const b = e.target.closest('[data-ab]');
+    if (!b) return;
+    e.stopPropagation();
+    const n = N.find((x) => x.id === b.dataset.ab);
+    if (n) about(n);
+  },
+  true,
+);
 hearUI();
-let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==rw){const was=rw>=1180;rw=innerWidth;if($('ed').open&&was!==docked())$('ed').close();draw()}});
+let rw = innerWidth;
+addEventListener('resize', () => {
+  if (innerWidth !== rw) {
+    const was = rw >= 1180;
+    rw = innerWidth;
+    if ($('ed').open && was !== docked()) $('ed').close();
+    draw();
+  }
+});
 /* A note as a Markdown file */
-const san=s=>s.replace(/[\\/:*?"<>|#^\[\]\u0000-\u001f]+/g,' ').replace(/\s+/g,' ').replace(/^[. ]+|[. ]+$/g,'').slice(0,90).trim(),bare=f=>f.replace(/\.(md|markdown|txt)$/i,''),hsh=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)};
-function wantName(n){if(n.lk){if(n.fn)return n.fn;const u=new Set(N.concat(BIN).filter(o=>o!==n&&o.fn).map(o=>bare(o.fn).toLowerCase()));let x='Locked note',i=2;while(u.has(x.toLowerCase()))x='Locked note '+i++;return x+'.md'}if(n.fn&&(n.ft===n.t||!n.t))return bare(n.fn)+'.md';const base=san(n.t||name(n).slice(0,60))||'Note',used=new Set(N.filter(o=>o!==n&&o.fn).map(o=>bare(o.fn).toLowerCase()));let x=base,i=2;while(used.has(x.toLowerCase()))x=base+' '+i++;return x+'.md'}
-const yq=s=>JSON.stringify(s);
-function toText(n,fn=wantName(n)){const L=[];if(bare(fn)!==n.t){L.push('title: '+yq(n.t));if(fn)L.push('named: '+yq(bare(fn)))}if(n.g.length)L.push('tags: ['+n.g.join(', ')+']');L.push('created: '+iso(made(n)),'edited: '+iso(n.at));if(n.pin)L.push('pinned: true');if(n.img&&n.img.n)L.push('photo: '+yq((n.img.s?'':'Media/')+n.img.n));if(n.im&&n.im.length)L.push('photos: ['+n.im.map(d=>yq((d.s?'':'Media/')+d.n)).join(', ')+']');if(n.lk)L.push('locked: true');if(n.audio&&n.audio.n){L.push('voice: '+yq((n.audio.s?'':'Media/')+n.audio.n));if(n.sec)L.push('voice_seconds: '+n.sec);if(n.pk)L.push('voice_wave: ['+n.pk.join(', ')+']')}if(n.fm)L.push(n.fm);return'---\n'+L.join('\n')+'\n---\n\n'+(n.lk?'This note is locked. Open it in Leaves with your password.\n\n```leaves-lock\n'+n.en+'\n```':n.b.replace(/\s+$/,''))+'\n'}
-const unq=s=>{s=s.trim();if(/^".*"$/.test(s))try{return JSON.parse(s)}catch(e){}return s.replace(/^(['"])(.*)\1$/,'$2')},tagf=s=>unq(s).replace(/^#/,'').trim().toLowerCase().replace(/\s+/g,'-').replace(/[^\p{L}\p{N}_/-]/gu,'');
-function fromText(txt,fn){const o={t:bare(fn),b:'',g:[],fm:''};txt=txt.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');const m=txt.match(/^---\n([\s\S]*?)\n?---[ \t]*(?:\n|$)/);o.b=(m?txt.slice(m[0].length):txt).replace(/^\n+/,'').replace(/\s+$/,'');if(!m)return o;
- const keep=[],G=[];for(const l of m[1].split('\n')){if(/^\s|^- /.test(l)&&G.length)G[G.length-1][2].push(l);else{const k=l.match(/^([\w -]+):(.*)$/);G.push(k?[k[1].trim().toLowerCase(),k[2].trim(),[],l]:['','',[],l])}}
- for(const[k,v,more,l]of G){const list=()=>(v.startsWith('[')?v.slice(1).replace(/\]\s*$/,'').split(','):v?v.split(/[,\s]+/):more.map(x=>x.replace(/^\s*-\s*/,''))).map(x=>x.trim()).filter(Boolean),T=Date.parse(/^\d{4}-\d\d-\d\d$/.test(unq(v))?unq(v)+'T00:00:00':unq(v));
-  if(k==='title'&&!more.length)o.t=unq(v);else if(k==='named'&&!more.length)o.named=unq(v);else if(k==='tags'||k==='tag')o.g=[...new Set(list().map(tagf).filter(Boolean))];else if(k==='created'&&T)o.made=T;else if(k==='edited'&&T)o.at=T;else if(k==='pinned')o.pin=/true|yes/i.test(v);else if(k==='photo')o.photo=unq(v);else if(k==='photos')o.photos=list().map(unq).filter(Boolean);else if(k==='locked')o.lk=/true/.test(v)?1:0;else if(k==='voice')o.voice=unq(v);else if(k==='voice_seconds')o.sec=+v||0;else if(k==='voice_wave')o.pk=list().map(Number).filter(x=>x>=0&&x<=1);else keep.push(/^(title|created|edited|photo|voice|voice_seconds|voice_wave|pinned)$/.test(k)?'original_'+l.trimStart():l,...more)}
- // Renamed in Drive since we wrote it: the file name wins
- if(o.named!==undefined&&o.named!==bare(fn))o.t=bare(fn);o.fm=keep.join('\n').trim();if(o.lk){const m=o.b.match(/```leaves-lock\s+([\w.+\/=-]+)\s+```/);if(m){o.en=m[1];o.b='';o.t='';o.g=[]}else o.lk=0}return o}
-const sig=n=>{const k=[n.t,n.b,n.at,n.made,n.pin?1:0,n.g.join(),n.fm||'',n.img&&n.img.n,n.audio&&n.audio.n,n.sec,n.pk,n.im,n.en],o=n._k;if(o&&k.every((x,i)=>x===o[i]))return n._sg;n._k=k;return n._sg=hsh(toText(n,''))},real=n=>!!(n.t||n.b.trim()||n.img||n.audio||n.en),due=n=>real(n)&&n.sx!==sig(n);
+const san = (s) =>
+    s
+      .replace(/[\\/:*?"<>|#^\[\]\u0000-\u001f]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .replace(/^[. ]+|[. ]+$/g, '')
+      .slice(0, 90)
+      .trim(),
+  bare = (f) => f.replace(/\.(md|markdown|txt)$/i, ''),
+  hsh = (s) => {
+    let a = 0xdeadbeef,
+      b = 0x41c6ce57;
+    for (let i = 0; i < s.length; i++) {
+      const c = s.charCodeAt(i);
+      a = Math.imul(a ^ c, 2654435761);
+      b = Math.imul(b ^ c, 1597334677);
+    }
+    a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+    b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+    return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
+  };
+function wantName(n) {
+  if (n.lk) {
+    if (n.fn) return n.fn;
+    const u = new Set(
+      N.concat(BIN)
+        .filter((o) => o !== n && o.fn)
+        .map((o) => bare(o.fn).toLowerCase()),
+    );
+    let x = 'Locked note',
+      i = 2;
+    while (u.has(x.toLowerCase())) x = 'Locked note ' + i++;
+    return x + '.md';
+  }
+  if (n.fn && (n.ft === n.t || !n.t)) return bare(n.fn) + '.md';
+  const base = san(n.t || name(n).slice(0, 60)) || 'Note',
+    used = new Set(N.filter((o) => o !== n && o.fn).map((o) => bare(o.fn).toLowerCase()));
+  let x = base,
+    i = 2;
+  while (used.has(x.toLowerCase())) x = base + ' ' + i++;
+  return x + '.md';
+}
+const yq = (s) => JSON.stringify(s);
+function toText(n, fn = wantName(n)) {
+  const L = [];
+  if (bare(fn) !== n.t) {
+    L.push('title: ' + yq(n.t));
+    if (fn) L.push('named: ' + yq(bare(fn)));
+  }
+  if (n.g.length) L.push('tags: [' + n.g.join(', ') + ']');
+  L.push('created: ' + iso(made(n)), 'edited: ' + iso(n.at));
+  if (n.pin) L.push('pinned: true');
+  if (n.img && n.img.n) L.push('photo: ' + yq((n.img.s ? '' : 'Media/') + n.img.n));
+  if (n.im && n.im.length)
+    L.push('photos: [' + n.im.map((d) => yq((d.s ? '' : 'Media/') + d.n)).join(', ') + ']');
+  if (n.lk) L.push('locked: true');
+  if (n.audio && n.audio.n) {
+    L.push('voice: ' + yq((n.audio.s ? '' : 'Media/') + n.audio.n));
+    if (n.sec) L.push('voice_seconds: ' + n.sec);
+    if (n.pk) L.push('voice_wave: [' + n.pk.join(', ') + ']');
+  }
+  if (n.fm) L.push(n.fm);
+  return (
+    '---\n' +
+    L.join('\n') +
+    '\n---\n\n' +
+    (n.lk
+      ? 'This note is locked. Open it in Leaves with your password.\n\n```leaves-lock\n' + n.en + '\n```'
+      : n.b.replace(/\s+$/, '')) +
+    '\n'
+  );
+}
+const unq = (s) => {
+    s = s.trim();
+    if (/^".*"$/.test(s))
+      try {
+        return JSON.parse(s);
+      } catch (e) {}
+    return s.replace(/^(['"])(.*)\1$/, '$2');
+  },
+  tagf = (s) =>
+    unq(s)
+      .replace(/^#/, '')
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, '-')
+      .replace(/[^\p{L}\p{N}_/-]/gu, '');
+function fromText(txt, fn) {
+  const o = { t: bare(fn), b: '', g: [], fm: '' };
+  txt = txt.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+  const m = txt.match(/^---\n([\s\S]*?)\n?---[ \t]*(?:\n|$)/);
+  o.b = (m ? txt.slice(m[0].length) : txt).replace(/^\n+/, '').replace(/\s+$/, '');
+  if (!m) return o;
+  const keep = [],
+    G = [];
+  for (const l of m[1].split('\n')) {
+    if (/^\s|^- /.test(l) && G.length) G[G.length - 1][2].push(l);
+    else {
+      const k = l.match(/^([\w -]+):(.*)$/);
+      G.push(k ? [k[1].trim().toLowerCase(), k[2].trim(), [], l] : ['', '', [], l]);
+    }
+  }
+  for (const [k, v, more, l] of G) {
+    const list = () =>
+        (v.startsWith('[')
+          ? v
+              .slice(1)
+              .replace(/\]\s*$/, '')
+              .split(',')
+          : v
+            ? v.split(/[,\s]+/)
+            : more.map((x) => x.replace(/^\s*-\s*/, ''))
+        )
+          .map((x) => x.trim())
+          .filter(Boolean),
+      T = Date.parse(/^\d{4}-\d\d-\d\d$/.test(unq(v)) ? unq(v) + 'T00:00:00' : unq(v));
+    if (k === 'title' && !more.length) o.t = unq(v);
+    else if (k === 'named' && !more.length) o.named = unq(v);
+    else if (k === 'tags' || k === 'tag') o.g = [...new Set(list().map(tagf).filter(Boolean))];
+    else if (k === 'created' && T) o.made = T;
+    else if (k === 'edited' && T) o.at = T;
+    else if (k === 'pinned') o.pin = /true|yes/i.test(v);
+    else if (k === 'photo') o.photo = unq(v);
+    else if (k === 'photos') o.photos = list().map(unq).filter(Boolean);
+    else if (k === 'locked') o.lk = /true/.test(v) ? 1 : 0;
+    else if (k === 'voice') o.voice = unq(v);
+    else if (k === 'voice_seconds') o.sec = +v || 0;
+    else if (k === 'voice_wave')
+      o.pk = list()
+        .map(Number)
+        .filter((x) => x >= 0 && x <= 1);
+    else
+      keep.push(
+        /^(title|created|edited|photo|voice|voice_seconds|voice_wave|pinned)$/.test(k)
+          ? 'original_' + l.trimStart()
+          : l,
+        ...more,
+      );
+  }
+  // Renamed in Drive since we wrote it: the file name wins
+  if (o.named !== undefined && o.named !== bare(fn)) o.t = bare(fn);
+  o.fm = keep.join('\n').trim();
+  if (o.lk) {
+    const m = o.b.match(/```leaves-lock\s+([\w.+\/=-]+)\s+```/);
+    if (m) {
+      o.en = m[1];
+      o.b = '';
+      o.t = '';
+      o.g = [];
+    } else o.lk = 0;
+  }
+  return o;
+}
+const sig = (n) => {
+    const k = [
+        n.t,
+        n.b,
+        n.at,
+        n.made,
+        n.pin ? 1 : 0,
+        n.g.join(),
+        n.fm || '',
+        n.img && n.img.n,
+        n.audio && n.audio.n,
+        n.sec,
+        n.pk,
+        n.im,
+        n.en,
+      ],
+      o = n._k;
+    if (o && k.every((x, i) => x === o[i])) return n._sg;
+    n._k = k;
+    return (n._sg = hsh(toText(n, '')));
+  },
+  real = (n) => !!(n.t || n.b.trim() || n.img || n.audio || n.en),
+  due = (n) => real(n) && n.sx !== sig(n);
 /* Google sign-in. The keys stay on this device. */
-const BID=(window.LEAVES||{}).client||'',HELP=(window.LEAVES||{}).helper||'',HID=(window.LEAVES||{}).helperClient||'',cid=()=>SY.auth&&SY.auth.cid||BID,canHelp=()=>!!HELP&&!!HID&&!(SY.auth&&SY.auth.cid),helped=()=>canHelp()&&!!(SY.auth&&SY.auth.h),PATH=location.pathname.replace(/index\.html$/i,''),HOME=location.origin+(/\.github\.io$/.test(location.hostname)?PATH.toLowerCase():PATH),SCOPE='https://www.googleapis.com/auth/drive';
-const SY={folder:null,auth:null,at:'',exp:0,run:false,again:false,err:'',last:0,bad:0,first:false};
-const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),rnd=()=>b64u(crypto.getRandomValues(new Uint8Array(32)));
-async function signIn(){if(!cid()&&!canHelp())return;keepAll();const he=canHelp();const v=rnd(),s=rnd();ls('leaves-pkce',JSON.stringify({v,s,h:he?1:0,t:Date.now()}));await saveNow();const c=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v))),q=new URLSearchParams({client_id:he?HID:cid(),redirect_uri:HOME,response_type:'code',scope:SCOPE,state:s,code_challenge:c,code_challenge_method:'S256',access_type:'offline',prompt:'consent'});if(SY.auth&&SY.auth.email)q.set('login_hint',SY.auth.email);location.assign('https://accounts.google.com/o/oauth2/v2/auth?'+q)}
+const BID = (window.LEAVES || {}).client || '',
+  HELP = (window.LEAVES || {}).helper || '',
+  HID = (window.LEAVES || {}).helperClient || '',
+  cid = () => (SY.auth && SY.auth.cid) || BID,
+  canHelp = () => !!HELP && !!HID && !(SY.auth && SY.auth.cid),
+  helped = () => canHelp() && !!(SY.auth && SY.auth.h),
+  PATH = location.pathname.replace(/index\.html$/i, ''),
+  HOME = location.origin + (/\.github\.io$/.test(location.hostname) ? PATH.toLowerCase() : PATH),
+  SCOPE = 'https://www.googleapis.com/auth/drive';
+const SY = {
+  folder: null,
+  auth: null,
+  at: '',
+  exp: 0,
+  run: false,
+  again: false,
+  err: '',
+  last: 0,
+  bad: 0,
+  first: false,
+};
+const b64u = (b) =>
+    btoa(String.fromCharCode(...new Uint8Array(b)))
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_')
+      .replace(/=+$/, ''),
+  rnd = () => b64u(crypto.getRandomValues(new Uint8Array(32)));
+async function signIn() {
+  if (!cid() && !canHelp()) return;
+  keepAll();
+  const he = canHelp();
+  const v = rnd(),
+    s = rnd();
+  ls('leaves-pkce', JSON.stringify({ v, s, h: he ? 1 : 0, t: Date.now() }));
+  await saveNow();
+  const c = b64u(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v))),
+    q = new URLSearchParams({
+      client_id: he ? HID : cid(),
+      redirect_uri: HOME,
+      response_type: 'code',
+      scope: SCOPE,
+      state: s,
+      code_challenge: c,
+      code_challenge_method: 'S256',
+      access_type: 'offline',
+      prompt: 'consent',
+    });
+  if (SY.auth && SY.auth.email) q.set('login_hint', SY.auth.email);
+  location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + q);
+}
 /* Ask the browser never to clear this app's notes and sign-in to save space */
-const keepAll=async()=>{try{if(navigator.storage&&navigator.storage.persist&&!await navigator.storage.persisted())await navigator.storage.persist()}catch(e){}};
+const keepAll = async () => {
+  try {
+    if (navigator.storage && navigator.storage.persist && !(await navigator.storage.persisted()))
+      await navigator.storage.persist();
+  } catch (e) {}
+};
 /* Each Google key keeps its own sign-in, so changing over and back never means signing in again */
-async function useKey(id,secret){id=id===BID?'':id||'';while(SY.run)await nap(60);const a=SY.auth||{},keep={...a.keep},was=a.cid||'';if(id!==was)keep[was]={h:a.h,rt:a.rt,secret:a.secret,email:a.email};const k=id===was?a:keep[id]||{};delete keep[id];SY.auth={cid:id,keep,h:k.h,rt:secret&&secret!==k.secret?null:k.rt,secret:secret||k.secret,email:SY.folder?a.email:k.email};SY.at='';SY.exp=0;SY.ids=null;SY.err='';SY.need=0;await kvPut('auth',SY.auth)}
-const oops=(code,msg)=>Object.assign(Error(msg||code),{code});
-async function tokenCall(p,he=helped()){const b=new URLSearchParams({client_id:cid(),...p}),sec=!he&&SY.auth&&SY.auth.secret;if(he)b.delete('client_id');if(sec)b.set('client_secret',sec);let r;try{r=await fetch(he?HELP:'https://oauth2.googleapis.com/token',{method:'POST',body:b})}catch(e){throw oops('net')}const j=await r.json().catch(()=>({}));if(!r.ok)throw oops(he&&(['invalid_client','helper_setup','not_this_app','request','unauthorized_client'].includes(j.error)||/client_secret/.test(j.error_description||''))?'help':/client_secret/.test(j.error_description||'')||j.error==='invalid_client'?'secret':j.error==='invalid_grant'?'auth':r.status>=500||r.status===429||r.status===408?'net':'auth',j.error_description);return j}
-async function useCode(code,v,he){const j=await tokenCall({grant_type:'authorization_code',code,code_verifier:v,redirect_uri:HOME},!!he);SY.at=j.access_token;SY.exp=Date.now()+(j.expires_in-90)*1000;SY.auth={...SY.auth,h:he?1:0,rt:j.refresh_token||(SY.auth||{}).rt};if(j.scope&&!j.scope.includes('auth/drive'))throw oops('scope');const a=await(await api('about?fields=user(emailAddress)')).json();if(SY.auth.email&&SY.auth.email!==a.user.emailAddress&&SY.folder){SY.auth.rt=null;SY.at='';throw oops('other')}SY.auth.email=a.user.emailAddress;await kvPut('auth',SY.auth)}
-let tkp=null;const token=()=>SY.at&&Date.now()<SY.exp?Promise.resolve(SY.at):tkp||(tkp=(async()=>{if(!SY.auth||!SY.auth.rt)throw oops('auth');const j=await tokenCall({grant_type:'refresh_token',refresh_token:SY.auth.rt});SY.at=j.access_token;SY.exp=Date.now()+(j.expires_in-90)*1000;if(j.refresh_token){SY.auth.rt=j.refresh_token;await kvPut('auth',SY.auth)}return SY.at})().finally(()=>tkp=null));
-const nap=t=>new Promise(r=>setTimeout(r,t));
-async function api(path,o={},ok=[]){for(let i=0;;i++){const t=await token();let r;try{r=await fetch((o.up?'https://www.googleapis.com/upload/drive/v3/':'https://www.googleapis.com/drive/v3/')+path,{method:o.method||'GET',body:o.body,headers:{Authorization:'Bearer '+t,...o.headers}})}catch(e){if(i<2&&navigator.onLine){await nap(700*(i+1));continue}throw oops('net')}
- if(r.ok||ok.includes(r.status))return r;const x=await r.text().catch(()=>'');if(r.status===401&&!i){SY.at='';continue}if((r.status===429||r.status>=500||r.status===403&&/rateLimit|userRateLimit/i.test(x))&&i<5){await nap(Math.min(16000,600*2**i)+Math.random()*400);continue}throw oops(r.status===401?'auth':r.status===404?'gone':/storageQuota/.test(x)?'full':r.status===403&&/accessNotConfigured|has not been used|SERVICE_DISABLED/.test(x)?'off':'http'+r.status,x.slice(0,200))}}
-const FIE='id,name,mimeType,modifiedTime,createdTime,md5Checksum,parents,size,trashed,properties,headRevisionId';
-const multi=(meta,blob,type)=>{const B='leaves'+Math.random().toString(36).slice(2);return{body:new Blob([`--${B}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${B}\r\nContent-Type: ${type}\r\n\r\n`,blob,`\r\n--${B}--`]),headers:{'Content-Type':'multipart/related; boundary='+B},up:true}};
-const FOLD='application/vnd.google-apps.folder',GDOC='application/vnd.google-apps.document';
-async function query(q,extra=''){const out=[];let p='';do{const j=await(await api(`files?q=${encodeURIComponent(q)}&pageSize=1000&spaces=drive&fields=nextPageToken,files(${FIE})${extra}${p?'&pageToken='+encodeURIComponent(p):''}`)).json();out.push(...j.files||[]);p=j.nextPageToken}while(p);return out}
-const newId=async()=>{if(!SY.ids||!SY.ids.length)SY.ids=(await(await api('files/generateIds?count=20&space=drive&type=files')).json()).ids;return SY.ids.shift()};
-const mkdir=async(name,parent)=>{const id=await newId();await api('files?fields=id',{method:'POST',body:JSON.stringify({id,name,mimeType:FOLD,parents:[parent]}),headers:{'Content-Type':'application/json'}},[409]);return{id,name}},mkfile=async(meta,b,type)=>{const id=await newId();if(b.size>4e6){const u=await api('files?uploadType=resumable&fields='+FIE,{method:'POST',up:true,body:JSON.stringify({id,...meta}),headers:{'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':type}},[409]),at=u.headers.get('Location');if(u.ok&&at){let x;try{x=await fetch(at,{method:'PUT',body:b,headers:{'Content-Type':type}})}catch(e){}if(x&&x.ok)return x.json()}const g=await api('files/'+id+'?fields='+FIE,{},[404]);if(g.ok)return g.json()}const x=await api('files?uploadType=multipart&fields='+FIE,{method:'POST',...multi({id,...meta},b,type)},[409]);return(x.status===409?await api('files/'+id+'?fields='+FIE):x).json()};
-const sub=async nm=>{const k={Media:'media',Trash:'trash',Exports:'exps'}[nm]||'orig';if(SY[k])return SY[k];const f=(await query(`'${SY.folder.id}' in parents and trashed=false and mimeType='${FOLD}' and name='${nm}'`))[0];return SY[k]=f?f.id:(await mkdir(nm,SY.folder.id)).id};
+async function useKey(id, secret) {
+  id = id === BID ? '' : id || '';
+  while (SY.run) await nap(60);
+  const a = SY.auth || {},
+    keep = { ...a.keep },
+    was = a.cid || '';
+  if (id !== was) keep[was] = { h: a.h, rt: a.rt, secret: a.secret, email: a.email };
+  const k = id === was ? a : keep[id] || {};
+  delete keep[id];
+  SY.auth = {
+    cid: id,
+    keep,
+    h: k.h,
+    rt: secret && secret !== k.secret ? null : k.rt,
+    secret: secret || k.secret,
+    email: SY.folder ? a.email : k.email,
+  };
+  SY.at = '';
+  SY.exp = 0;
+  SY.ids = null;
+  SY.err = '';
+  SY.need = 0;
+  await kvPut('auth', SY.auth);
+}
+const oops = (code, msg) => Object.assign(Error(msg || code), { code });
+async function tokenCall(p, he = helped()) {
+  // Signed in long ago with a Client ID this copy no longer has: one new sign-in is needed
+  if (!he && !cid()) throw oops('auth');
+  const b = new URLSearchParams({ client_id: cid(), ...p }),
+    sec = !he && SY.auth && SY.auth.secret;
+  if (he) b.delete('client_id');
+  if (sec) b.set('client_secret', sec);
+  let r;
+  try {
+    r = await fetch(he ? HELP : 'https://oauth2.googleapis.com/token', { method: 'POST', body: b });
+  } catch (e) {
+    throw oops('net');
+  }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok)
+    throw oops(
+      he &&
+        (['invalid_client', 'helper_setup', 'not_this_app', 'request', 'unauthorized_client'].includes(
+          j.error,
+        ) ||
+          /client_secret/.test(j.error_description || ''))
+        ? 'help'
+        : /client_secret/.test(j.error_description || '') || j.error === 'invalid_client'
+          ? 'secret'
+          : j.error === 'invalid_grant'
+            ? 'auth'
+            : r.status >= 500 || r.status === 429 || r.status === 408
+              ? 'net'
+              : 'auth',
+      j.error_description,
+    );
+  return j;
+}
+async function useCode(code, v, he) {
+  const j = await tokenCall(
+    { grant_type: 'authorization_code', code, code_verifier: v, redirect_uri: HOME },
+    !!he,
+  );
+  SY.at = j.access_token;
+  SY.exp = Date.now() + (j.expires_in - 90) * 1000;
+  SY.auth = { ...SY.auth, h: he ? 1 : 0, rt: j.refresh_token || (SY.auth || {}).rt };
+  if (j.scope && !j.scope.includes('auth/drive')) throw oops('scope');
+  const a = await (await api('about?fields=user(emailAddress)')).json();
+  if (SY.auth.email && SY.auth.email !== a.user.emailAddress && SY.folder) {
+    SY.auth.rt = null;
+    SY.at = '';
+    throw oops('other');
+  }
+  SY.auth.email = a.user.emailAddress;
+  await kvPut('auth', SY.auth);
+}
+let tkp = null;
+const token = () =>
+  SY.at && Date.now() < SY.exp
+    ? Promise.resolve(SY.at)
+    : tkp ||
+      (tkp = (async () => {
+        if (!SY.auth || !SY.auth.rt) throw oops('auth');
+        const j = await tokenCall({ grant_type: 'refresh_token', refresh_token: SY.auth.rt });
+        SY.at = j.access_token;
+        SY.exp = Date.now() + (j.expires_in - 90) * 1000;
+        if (j.refresh_token) {
+          SY.auth.rt = j.refresh_token;
+          await kvPut('auth', SY.auth);
+        }
+        return SY.at;
+      })().finally(() => (tkp = null)));
+const nap = (t) => new Promise((r) => setTimeout(r, t));
+async function api(path, o = {}, ok = []) {
+  for (let i = 0; ; i++) {
+    const t = await token();
+    let r;
+    try {
+      r = await fetch(
+        (o.up ? 'https://www.googleapis.com/upload/drive/v3/' : 'https://www.googleapis.com/drive/v3/') +
+          path,
+        { method: o.method || 'GET', body: o.body, headers: { Authorization: 'Bearer ' + t, ...o.headers } },
+      );
+    } catch (e) {
+      if (i < 2 && navigator.onLine) {
+        await nap(700 * (i + 1));
+        continue;
+      }
+      throw oops('net');
+    }
+    if (r.ok || ok.includes(r.status)) return r;
+    const x = await r.text().catch(() => '');
+    if (r.status === 401 && !i) {
+      SY.at = '';
+      continue;
+    }
+    if (
+      (r.status === 429 || r.status >= 500 || (r.status === 403 && /rateLimit|userRateLimit/i.test(x))) &&
+      i < 5
+    ) {
+      await nap(Math.min(16000, 600 * 2 ** i) + Math.random() * 400);
+      continue;
+    }
+    throw oops(
+      r.status === 401
+        ? 'auth'
+        : r.status === 404
+          ? 'gone'
+          : /storageQuota/.test(x)
+            ? 'full'
+            : r.status === 403 && /accessNotConfigured|has not been used|SERVICE_DISABLED/.test(x)
+              ? 'off'
+              : 'http' + r.status,
+      x.slice(0, 200),
+    );
+  }
+}
+const FIE =
+  'id,name,mimeType,modifiedTime,createdTime,md5Checksum,parents,size,trashed,properties,headRevisionId';
+const multi = (meta, blob, type) => {
+  const B = 'leaves' + Math.random().toString(36).slice(2);
+  return {
+    body: new Blob([
+      `--${B}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${B}\r\nContent-Type: ${type}\r\n\r\n`,
+      blob,
+      `\r\n--${B}--`,
+    ]),
+    headers: { 'Content-Type': 'multipart/related; boundary=' + B },
+    up: true,
+  };
+};
+const FOLD = 'application/vnd.google-apps.folder',
+  GDOC = 'application/vnd.google-apps.document';
+async function query(q, extra = '') {
+  const out = [];
+  let p = '';
+  do {
+    const j = await (
+      await api(
+        `files?q=${encodeURIComponent(q)}&pageSize=1000&spaces=drive&fields=nextPageToken,files(${FIE})${extra}${p ? '&pageToken=' + encodeURIComponent(p) : ''}`,
+      )
+    ).json();
+    out.push(...(j.files || []));
+    p = j.nextPageToken;
+  } while (p);
+  return out;
+}
+const newId = async () => {
+  if (!SY.ids || !SY.ids.length)
+    SY.ids = (await (await api('files/generateIds?count=20&space=drive&type=files')).json()).ids;
+  return SY.ids.shift();
+};
+const mkdir = async (name, parent) => {
+    const id = await newId();
+    await api(
+      'files?fields=id',
+      {
+        method: 'POST',
+        body: JSON.stringify({ id, name, mimeType: FOLD, parents: [parent] }),
+        headers: { 'Content-Type': 'application/json' },
+      },
+      [409],
+    );
+    return { id, name };
+  },
+  mkfile = async (meta, b, type) => {
+    const id = await newId();
+    if (b.size > 4e6) {
+      const u = await api(
+          'files?uploadType=resumable&fields=' + FIE,
+          {
+            method: 'POST',
+            up: true,
+            body: JSON.stringify({ id, ...meta }),
+            headers: { 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': type },
+          },
+          [409],
+        ),
+        at = u.headers.get('Location');
+      if (u.ok && at) {
+        let x;
+        try {
+          x = await fetch(at, { method: 'PUT', body: b, headers: { 'Content-Type': type } });
+        } catch (e) {}
+        if (x && x.ok) return x.json();
+      }
+      const g = await api('files/' + id + '?fields=' + FIE, {}, [404]);
+      if (g.ok) return g.json();
+    }
+    const x = await api(
+      'files?uploadType=multipart&fields=' + FIE,
+      { method: 'POST', ...multi({ id, ...meta }, b, type) },
+      [409],
+    );
+    return (x.status === 409 ? await api('files/' + id + '?fields=' + FIE) : x).json();
+  };
+const sub = async (nm) => {
+  const k = { Media: 'media', Trash: 'trash', Exports: 'exps' }[nm] || 'orig';
+  if (SY[k]) return SY[k];
+  const f = (
+    await query(`'${SY.folder.id}' in parents and trashed=false and mimeType='${FOLD}' and name='${nm}'`)
+  )[0];
+  return (SY[k] = f ? f.id : (await mkdir(nm, SY.folder.id)).id);
+};
 /* Bring in notes from a zip or from text files */
-async function unzip(blob){const B=new Uint8Array(await blob.arrayBuffer()),V=new DataView(B.buffer);let e=B.length-22;while(e>=0&&V.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw Error('zip');const out=[],D=new TextDecoder;let p=V.getUint32(e+16,true);for(let i=V.getUint16(e+10,true);i--;){if(V.getUint32(p,true)!==0x02014b50)throw Error('zip');const how=V.getUint16(p+10,true),sz=V.getUint32(p+20,true),nl=V.getUint16(p+28,true),at=V.getUint32(p+42,true),nm=D.decode(B.subarray(p+46,p+46+nl));p+=46+nl+V.getUint16(p+30,true)+V.getUint16(p+32,true);if(nm.endsWith('/')||/(^|\/)(\.|__MACOSX)/.test(nm))continue;const s=at+30+V.getUint16(at+26,true)+V.getUint16(at+28,true),raw=B.subarray(s,s+sz);
-  out.push({name:nm,get:async()=>how===0?new Blob([raw]):how===8?await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob():Promise.reject(Error('zip'))})}return out}
-const MT={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif',m4a:'audio/mp4',mp3:'audio/mpeg',ogg:'audio/ogg',wav:'audio/wav',webm:'audio/webm'};
-async function bringIn(files){const F=[];for(const f of files)if(/\.zip$/i.test(f.name))F.push(...await unzip(f));else F.push({name:f.name,get:async()=>f,at:f.lastModified});
- const key=n=>{const p=n.img&&n.img.n||n.audio&&n.audio.n||'';return hsh((n.en||n.b.trim())+'|'+(n.b.trim()||p?'':n.t)+'|'+p+'|'+Math.floor(made(n)/1000))},have=new Set(N.map(key)),M=new Map;let c=0,same=0;for(const x of F)if(MT[x.name.split('.').pop().toLowerCase()])M.set(x.name.split('/').pop(),x);const add=[];
- for(const x of F){if(!/\.(md|markdown|txt)$/i.test(x.name))continue;const fn=x.name.split('/').pop(),o=fromText(await(await x.get()).text(),fn),T=o.at||o.made||x.at||Date.now(),m={id:'i'+Date.now().toString(36)+(c++).toString(36)+Math.random().toString(36).slice(2,5),t:o.t,b:o.b,g:o.g,fm:o.fm,pin:o.pin?1:0,at:T,made:Math.min(o.made||T,T)};
-  for(const[k,p]of[['img',o.photo],['audio',o.voice]])if(p){const n=p.split('/').pop(),z=M.get(n);if(z){const b=await z.get();await mPut(n,new Blob([b],{type:MT[n.split('.').pop().toLowerCase()]}))}m[k]={n}}if(o.photos)for(const p of o.photos){const n=p.split('/').pop(),z=M.get(n);if(z)await mPut(n,new Blob([await z.get()],{type:MT[n.split('.').pop().toLowerCase()]}));m.im=[...(m.im||[]),{n}]}if(o.lk){m.lk=1;m.en=o.en}if(o.sec)m.sec=o.sec;if(o.pk&&o.pk.length)m.pk=o.pk;
-  if(!real(m)){continue}const k=key(m);if(have.has(k)){same++;continue}have.add(k);add.push(m)}
- N.push(...add);await saveNow();draw();wantSync(300);return{n:add.length,same}}
+async function unzip(blob) {
+  const B = new Uint8Array(await blob.arrayBuffer()),
+    V = new DataView(B.buffer);
+  let e = B.length - 22;
+  while (e >= 0 && V.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw Error('zip');
+  const out = [],
+    D = new TextDecoder();
+  let p = V.getUint32(e + 16, true);
+  for (let i = V.getUint16(e + 10, true); i--;) {
+    if (V.getUint32(p, true) !== 0x02014b50) throw Error('zip');
+    const how = V.getUint16(p + 10, true),
+      sz = V.getUint32(p + 20, true),
+      nl = V.getUint16(p + 28, true),
+      at = V.getUint32(p + 42, true),
+      nm = D.decode(B.subarray(p + 46, p + 46 + nl));
+    p += 46 + nl + V.getUint16(p + 30, true) + V.getUint16(p + 32, true);
+    if (nm.endsWith('/') || /(^|\/)(\.|__MACOSX)/.test(nm)) continue;
+    const s = at + 30 + V.getUint16(at + 26, true) + V.getUint16(at + 28, true),
+      raw = B.subarray(s, s + sz);
+    out.push({
+      name: nm,
+      get: async () =>
+        how === 0
+          ? new Blob([raw])
+          : how === 8
+            ? await new Response(
+                new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw')),
+              ).blob()
+            : Promise.reject(Error('zip')),
+    });
+  }
+  return out;
+}
+const MT = {
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  webp: 'image/webp',
+  gif: 'image/gif',
+  m4a: 'audio/mp4',
+  mp3: 'audio/mpeg',
+  ogg: 'audio/ogg',
+  wav: 'audio/wav',
+  webm: 'audio/webm',
+};
+async function bringIn(files) {
+  const F = [];
+  for (const f of files)
+    if (/\.zip$/i.test(f.name)) F.push(...(await unzip(f)));
+    else F.push({ name: f.name, get: async () => f, at: f.lastModified });
+  const key = (n) => {
+      const p = (n.img && n.img.n) || (n.audio && n.audio.n) || '';
+      return hsh(
+        (n.en || n.b.trim()) +
+          '|' +
+          (n.b.trim() || p ? '' : n.t) +
+          '|' +
+          p +
+          '|' +
+          Math.floor(made(n) / 1000),
+      );
+    },
+    have = new Set(N.map(key)),
+    M = new Map();
+  let c = 0,
+    same = 0;
+  for (const x of F) if (MT[x.name.split('.').pop().toLowerCase()]) M.set(x.name.split('/').pop(), x);
+  const add = [];
+  for (const x of F) {
+    if (!/\.(md|markdown|txt)$/i.test(x.name)) continue;
+    const fn = x.name.split('/').pop(),
+      o = fromText(await (await x.get()).text(), fn),
+      T = o.at || o.made || x.at || Date.now(),
+      m = {
+        id: 'i' + Date.now().toString(36) + (c++).toString(36) + Math.random().toString(36).slice(2, 5),
+        t: o.t,
+        b: o.b,
+        g: o.g,
+        fm: o.fm,
+        pin: o.pin ? 1 : 0,
+        at: T,
+        made: Math.min(o.made || T, T),
+      };
+    for (const [k, p] of [
+      ['img', o.photo],
+      ['audio', o.voice],
+    ])
+      if (p) {
+        const n = p.split('/').pop(),
+          z = M.get(n);
+        if (z) {
+          const b = await z.get();
+          await mPut(n, new Blob([b], { type: MT[n.split('.').pop().toLowerCase()] }));
+        }
+        m[k] = { n };
+      }
+    if (o.photos)
+      for (const p of o.photos) {
+        const n = p.split('/').pop(),
+          z = M.get(n);
+        if (z) await mPut(n, new Blob([await z.get()], { type: MT[n.split('.').pop().toLowerCase()] }));
+        m.im = [...(m.im || []), { n }];
+      }
+    if (o.lk) {
+      m.lk = 1;
+      m.en = o.en;
+    }
+    if (o.sec) m.sec = o.sec;
+    if (o.pk && o.pk.length) m.pk = o.pk;
+    if (!real(m)) {
+      continue;
+    }
+    const k = key(m);
+    if (have.has(k)) {
+      same++;
+      continue;
+    }
+    have.add(k);
+    add.push(m);
+  }
+  N.push(...add);
+  await saveNow();
+  draw();
+  wantSync(300);
+  return { n: add.length, same };
+}
 /* Bring changes in from Drive */
-const isTxt=f=>/\.(md|markdown|txt)$/i.test(f.name)||/^text\/(plain|markdown|x-markdown)$/.test(f.mimeType),isImg=f=>/^image\/(jpeg|png|webp|gif|avif)$/.test(f.mimeType),isAud=f=>/^audio\//.test(f.mimeType)||/\.(m4a|mp3|ogg|wav|webm)$/i.test(f.name)&&/^(video|audio)\//.test(f.mimeType);
-async function listAll(){const r0=await api('files/'+SY.folder.id+'?fields=trashed,name',{},[404]),j0=r0.status===404?{trashed:true}:await r0.json();if(j0.trashed)throw oops('nofold');if(j0.name&&j0.name!==SY.folder.name){SY.folder.name=j0.name;await kvPut('folder',SY.folder)}const files=[],folders=new Set([SY.folder.id]);let lay=[SY.folder.id];SY.mid=new Map;SY.trash=null;while(lay.length){const nx=[];for(let i=0;i<lay.length;i+=20){const got=await query('('+lay.slice(i,i+20).map(id=>`'${id}' in parents`).join(' or ')+') and trashed=false');for(const f of got){const top=(f.parents||[]).includes(SY.folder.id);if(f.mimeType===FOLD){if(top&&f.name==='Media'){SY.media=f.id;nx.push(f.id);folders.add(f.id)}else if(top&&f.name==='Originals')SY.orig=f.id;else if(top&&f.name==='Trash')SY.trash=f.id;else if(top&&f.name==='Exports')SY.exps=f.id;else if(f.name[0]!=='.'){nx.push(f.id);folders.add(f.id)}}else files.push(f)}}lay=nx}
- for(const f of files)if(isImg(f)||isAud(f))SY.mid.set(f.name,f);return{files,folders,tf:SY.trash?await query(`'${SY.trash}' in parents and trashed=false`):[]}}
-const body=async f=>(await api(f.mimeType===GDOC?`files/${f.id}/export?mimeType=text/markdown`:`files/${f.id}?alt=media`)).text(),mref=p=>{if(!p)return;const n=p.split('/').pop(),f=SY.mid.get(n);return{n,...(f?{id:f.id}:{}),...(/^Media\//.test(p)?{}:{s:1})}};
-function take(n,f,txt){const o=fromText(txt,f.name),T=Date.parse(f.modifiedTime);n.t=o.t;n.b=o.b;n.g=o.g;n.fm=o.fm;if(o.lk){n.lk=1;n.en=o.en}else if(n.lk){delete n.lk;delete n.en}n.pin=o.pin?1:0;const ims=(o.photos||[]).map(mref);if(JSON.stringify(ims.map(d=>d.n))!==JSON.stringify((n.im||[]).map(d=>d.n)))n.im=ims.length?ims:null;n.made=o.made||n.made||Date.parse(f.createdTime);n.at=T;if(n.made>n.at)n.made=n.at;const im=mref(o.photo),au=mref(o.voice);if(!im||!n.img||im.n!==n.img.n){n.url=null;n.img=im||null}if(!au||!n.audio||au.n!==n.audio.n){n.aurl=null;n.audio=au||null}if(o.sec)n.sec=o.sec;if(o.pk&&o.pk.length)n.pk=o.pk;stampN(n,f)}
-function stampN(n,f){QUIET.delete(f.id);DONE.delete(f.id);if(f.mimeType===GDOC){n.x=1;n.od=f.id}else n.x=0;n.f=f.id;n.nf=null;n.fn=f.name;n.ft=n.t;n.md5=f.md5Checksum||'';n.rv=f.modifiedTime;n.sx=sig(n)}
-const pool=async(L,k,f)=>{const it=L.values();await Promise.all(Array.from({length:Math.min(k,L.length)},async()=>{for(const x of it)await f(x)}))};
-async function pull(){const{files,folders,tf}=await listAll(),by=new Map,main=new Set(files.map(f=>f.id));
- // Put back from Trash on another device
- const nb=BIN.filter(b=>!(b.bs===1&&!b.kill&&main.has(b.f||b.sf)&&Date.now()-b.mv>9e4));if(nb.length!==BIN.length){BIN=nb;await saveBin()}const binned=new Set(BIN.concat(N).flatMap(n=>[...(n.bin?binIds(n):[]),...(n.of||[])]));N.forEach(n=>{if(n.f)by.set(n.f,n);if(n.nf)by.set(n.nf,n);if(n.od)by.set(n.od,n)});let ch=0,got=0;const here=new Set(files.map(f=>f.id)),notes=files.filter(f=>(isTxt(f)||f.mimeType===GDOC)&&+(f.size||0)<3e6&&f.name[0]!=='.'&&!(f.parents||[]).includes(SY.media)&&!DEL.has(f.id)&&!binned.has(f.id)&&!(Date.now()-DONE.get(f.id)<9e4));
- const todo=notes.filter(f=>{const n=by.get(f.id);if(!n)return true;if(n.od===f.id&&n.f!==f.id)return false;return f.mimeType===GDOC?f.modifiedTime!==n.rv:f.md5Checksum!==n.md5||n.f===f.id&&f.name!==n.fn});SY.total=todo.length;SY.got=0;
- await pool(todo,6,async f=>{let txt;try{txt=await body(f)}catch(e){if(e.code==='gone'||/^http4/.test(e.code))return;throw e}SY.got=++got;if(got%10===0)paintSync();const n=by.get(f.id)||N.find(x=>x.f===f.id);
-  // Our last save got no answer: see whether it covered something
-  if(n&&typeof n.ck==='string'&&f.mimeType!==GDOC){await unhide(n,f.id,n.ck,f.md5Checksum,f.name);n.ck=null}
-  if(!n){if(DEL.has(f.id))return;const m={id:'d'+f.id,t:'',b:'',g:[],at:0,made:0};take(m,f,txt);N.push(m);ch++;if(got%40===0){draw();save()}return}
-  if(due(n)){const o=fromText(txt,f.name);if(n.t===n.ft&&f.name!==n.fn){n.t=o.t;n.fn=f.name;n.ft=n.t}both(n,o,Date.parse(f.modifiedTime));n.md5=f.md5Checksum||'';n.rv=f.modifiedTime;if(n.x&&f.mimeType===GDOC)n.f=f.id;ch++;return}
-  take(n,f,txt);ch++;if(cur===n)refresh()});
- for(const f of notes){const n=by.get(f.id);if(n&&!n.f&&n.nf===f.id){n.f=f.id;n.nf=null;n.md5=f.md5Checksum;n.fn=f.name;n.ft=n.t}}
- // Loose photos and recordings dropped in the folder become notes too
- const used=new Set(N.concat(BIN).flatMap(n=>meds(n).map(d=>d.n)).filter(Boolean));for(const f of files)if((isImg(f)||isAud(f))&&!(f.parents||[]).includes(SY.media)&&!used.has(f.name)&&!DEL.has(f.id)&&!binned.has(f.id)&&!(Date.now()-DONE.get(f.id)<9e4)){const T=Date.parse(f.createdTime),m={id:'p'+f.id,t:f.name.replace(/\.\w+$/,''),b:'',g:[],at:T,made:T,sf:f.id,[isImg(f)?'img':'audio']:{n:f.name,id:f.id,s:1}};m.sx=sig(m);N.push(m);ch++}
- // Gone from Drive: check each one before believing it
- const lost=N.filter(n=>(n.f&&!here.has(n.f)||!n.f&&n.sf&&!here.has(n.sf))&&n!==cur&&!n.back);await pool(lost,5,async n=>{const id=n.f||n.sf,r=await api('files/'+id+'?fields=trashed,parents',{},[404]);let out=r.status===404;if(!out){const j=await r.json();out=j.trashed||!(j.parents||[]).some(p=>folders.has(p))}if(!out)return;if(n.of&&n.of.length)return;if(due(n)){n.f=n.nf=n.md5=null;n.sx='';ch++;return}QUIET.add(id);if(r.status!==404)await tx('kv','readwrite',s=>{s.put({...lite(n),gone:Date.now()},'gone:'+n.id)});N=N.filter(x=>x!==n);ch++});await binPull(tf);
- for(const n of N)for(const k of['img','audio'])if(n[k]&&!(n[k] instanceof Blob)&&!n[k].id){const f=SY.mid.get(n[k].n);if(f)n[k]={...n[k],id:f.id}}
- for(const n of N)if(n.im&&n.im.some(d=>!d.id&&SY.mid.has(d.n)))n.im=n.im.map(d=>d.id||!SY.mid.has(d.n)?d:{...d,id:SY.mid.get(d.n).id});
- const c0=N.length;tidy();if(ch||N.length!==c0){await saveNow();draw()}}
-const refresh=()=>{if(!cur)return;for(const[id,v]of[['et',cur.t],['ex',cur.b],['zn',cur.t],['zt',cur.b]]){const x=$(id);if(x.value!==v){const a=x.selectionStart,b=x.selectionEnd;x.value=v;if(document.activeElement===x)x.setSelectionRange(Math.min(a,v.length),Math.min(b,v.length))}}if($('ed').open)ed()};
+const isTxt = (f) =>
+    /\.(md|markdown|txt)$/i.test(f.name) || /^text\/(plain|markdown|x-markdown)$/.test(f.mimeType),
+  isImg = (f) => /^image\/(jpeg|png|webp|gif|avif)$/.test(f.mimeType),
+  isAud = (f) =>
+    /^audio\//.test(f.mimeType) ||
+    (/\.(m4a|mp3|ogg|wav|webm)$/i.test(f.name) && /^(video|audio)\//.test(f.mimeType));
+async function listAll() {
+  const r0 = await api('files/' + SY.folder.id + '?fields=trashed,name', {}, [404]),
+    j0 = r0.status === 404 ? { trashed: true } : await r0.json();
+  if (j0.trashed) throw oops('nofold');
+  if (j0.name && j0.name !== SY.folder.name) {
+    SY.folder.name = j0.name;
+    await kvPut('folder', SY.folder);
+  }
+  const files = [],
+    folders = new Set([SY.folder.id]);
+  let lay = [SY.folder.id];
+  SY.mid = new Map();
+  SY.trash = null;
+  while (lay.length) {
+    const nx = [];
+    for (let i = 0; i < lay.length; i += 20) {
+      const got = await query(
+        '(' +
+          lay
+            .slice(i, i + 20)
+            .map((id) => `'${id}' in parents`)
+            .join(' or ') +
+          ') and trashed=false',
+      );
+      for (const f of got) {
+        const top = (f.parents || []).includes(SY.folder.id);
+        if (f.mimeType === FOLD) {
+          if (top && f.name === 'Media') {
+            SY.media = f.id;
+            nx.push(f.id);
+            folders.add(f.id);
+          } else if (top && f.name === 'Originals') SY.orig = f.id;
+          else if (top && f.name === 'Trash') SY.trash = f.id;
+          else if (top && f.name === 'Exports') SY.exps = f.id;
+          else if (f.name[0] !== '.') {
+            nx.push(f.id);
+            folders.add(f.id);
+          }
+        } else files.push(f);
+      }
+    }
+    lay = nx;
+  }
+  for (const f of files) if (isImg(f) || isAud(f)) SY.mid.set(f.name, f);
+  return { files, folders, tf: SY.trash ? await query(`'${SY.trash}' in parents and trashed=false`) : [] };
+}
+const body = async (f) =>
+    (
+      await api(
+        f.mimeType === GDOC ? `files/${f.id}/export?mimeType=text/markdown` : `files/${f.id}?alt=media`,
+      )
+    ).text(),
+  mref = (p) => {
+    if (!p) return;
+    const n = p.split('/').pop(),
+      f = SY.mid.get(n);
+    return { n, ...(f ? { id: f.id } : {}), ...(/^Media\//.test(p) ? {} : { s: 1 }) };
+  };
+function take(n, f, txt) {
+  const o = fromText(txt, f.name),
+    T = Date.parse(f.modifiedTime);
+  n.t = o.t;
+  n.b = o.b;
+  n.g = o.g;
+  n.fm = o.fm;
+  if (o.lk) {
+    n.lk = 1;
+    n.en = o.en;
+  } else if (n.lk) {
+    delete n.lk;
+    delete n.en;
+  }
+  n.pin = o.pin ? 1 : 0;
+  const ims = (o.photos || []).map(mref);
+  if (JSON.stringify(ims.map((d) => d.n)) !== JSON.stringify((n.im || []).map((d) => d.n)))
+    n.im = ims.length ? ims : null;
+  n.made = o.made || n.made || Date.parse(f.createdTime);
+  n.at = T;
+  if (n.made > n.at) n.made = n.at;
+  const im = mref(o.photo),
+    au = mref(o.voice);
+  if (!im || !n.img || im.n !== n.img.n) {
+    n.url = null;
+    n.img = im || null;
+  }
+  if (!au || !n.audio || au.n !== n.audio.n) {
+    n.aurl = null;
+    n.audio = au || null;
+  }
+  if (o.sec) n.sec = o.sec;
+  if (o.pk && o.pk.length) n.pk = o.pk;
+  stampN(n, f);
+}
+function stampN(n, f) {
+  QUIET.delete(f.id);
+  DONE.delete(f.id);
+  if (f.mimeType === GDOC) {
+    n.x = 1;
+    n.od = f.id;
+  } else n.x = 0;
+  n.f = f.id;
+  n.nf = null;
+  n.fn = f.name;
+  n.ft = n.t;
+  n.md5 = f.md5Checksum || '';
+  n.rv = f.modifiedTime;
+  n.sx = sig(n);
+}
+const pool = async (L, k, f) => {
+  const it = L.values();
+  await Promise.all(
+    Array.from({ length: Math.min(k, L.length) }, async () => {
+      for (const x of it) await f(x);
+    }),
+  );
+};
+async function pull() {
+  const { files, folders, tf } = await listAll(),
+    by = new Map(),
+    main = new Set(files.map((f) => f.id));
+  // Put back from Trash on another device
+  const nb = BIN.filter((b) => !(b.bs === 1 && !b.kill && main.has(b.f || b.sf) && Date.now() - b.mv > 9e4));
+  if (nb.length !== BIN.length) {
+    BIN = nb;
+    await saveBin();
+  }
+  const binned = new Set(BIN.concat(N).flatMap((n) => [...(n.bin ? binIds(n) : []), ...(n.of || [])]));
+  N.forEach((n) => {
+    if (n.f) by.set(n.f, n);
+    if (n.nf) by.set(n.nf, n);
+    if (n.od) by.set(n.od, n);
+  });
+  let ch = 0,
+    got = 0;
+  const here = new Set(files.map((f) => f.id)),
+    notes = files.filter(
+      (f) =>
+        (isTxt(f) || f.mimeType === GDOC) &&
+        +(f.size || 0) < 3e6 &&
+        f.name[0] !== '.' &&
+        !(f.parents || []).includes(SY.media) &&
+        !DEL.has(f.id) &&
+        !binned.has(f.id) &&
+        !(Date.now() - DONE.get(f.id) < 9e4),
+    );
+  const todo = notes.filter((f) => {
+    const n = by.get(f.id);
+    if (!n) return true;
+    if (n.od === f.id && n.f !== f.id) return false;
+    return f.mimeType === GDOC
+      ? f.modifiedTime !== n.rv
+      : f.md5Checksum !== n.md5 || (n.f === f.id && f.name !== n.fn);
+  });
+  SY.total = todo.length;
+  SY.got = 0;
+  await pool(todo, 6, async (f) => {
+    let txt;
+    try {
+      txt = await body(f);
+    } catch (e) {
+      if (e.code === 'gone' || /^http4/.test(e.code)) return;
+      throw e;
+    }
+    SY.got = ++got;
+    if (got % 10 === 0) paintSync();
+    const n = by.get(f.id) || N.find((x) => x.f === f.id);
+    // Our last save got no answer: see whether it covered something
+    if (n && typeof n.ck === 'string' && f.mimeType !== GDOC) {
+      await unhide(n, f.id, n.ck, f.md5Checksum, f.name);
+      n.ck = null;
+    }
+    if (!n) {
+      if (DEL.has(f.id)) return;
+      const m = { id: 'd' + f.id, t: '', b: '', g: [], at: 0, made: 0 };
+      take(m, f, txt);
+      N.push(m);
+      ch++;
+      if (got % 40 === 0) {
+        draw();
+        save();
+      }
+      return;
+    }
+    if (due(n)) {
+      const o = fromText(txt, f.name);
+      if (n.t === n.ft && f.name !== n.fn) {
+        n.t = o.t;
+        n.fn = f.name;
+        n.ft = n.t;
+      }
+      both(n, o, Date.parse(f.modifiedTime));
+      n.md5 = f.md5Checksum || '';
+      n.rv = f.modifiedTime;
+      if (n.x && f.mimeType === GDOC) n.f = f.id;
+      ch++;
+      return;
+    }
+    take(n, f, txt);
+    ch++;
+    if (cur === n) refresh();
+  });
+  for (const f of notes) {
+    const n = by.get(f.id);
+    if (n && !n.f && n.nf === f.id) {
+      n.f = f.id;
+      n.nf = null;
+      n.md5 = f.md5Checksum;
+      n.fn = f.name;
+      n.ft = n.t;
+    }
+  }
+  // Loose photos and recordings dropped in the folder become notes too
+  const used = new Set(
+    N.concat(BIN)
+      .flatMap((n) => meds(n).map((d) => d.n))
+      .filter(Boolean),
+  );
+  for (const f of files)
+    if (
+      (isImg(f) || isAud(f)) &&
+      !(f.parents || []).includes(SY.media) &&
+      !used.has(f.name) &&
+      !DEL.has(f.id) &&
+      !binned.has(f.id) &&
+      !(Date.now() - DONE.get(f.id) < 9e4)
+    ) {
+      const T = Date.parse(f.createdTime),
+        m = {
+          id: 'p' + f.id,
+          t: f.name.replace(/\.\w+$/, ''),
+          b: '',
+          g: [],
+          at: T,
+          made: T,
+          sf: f.id,
+          [isImg(f) ? 'img' : 'audio']: { n: f.name, id: f.id, s: 1 },
+        };
+      m.sx = sig(m);
+      N.push(m);
+      ch++;
+    }
+  // Gone from Drive: check each one before believing it
+  const lost = N.filter(
+    (n) => ((n.f && !here.has(n.f)) || (!n.f && n.sf && !here.has(n.sf))) && n !== cur && !n.back,
+  );
+  await pool(lost, 5, async (n) => {
+    const id = n.f || n.sf,
+      r = await api('files/' + id + '?fields=trashed,parents', {}, [404]);
+    let out = r.status === 404;
+    if (!out) {
+      const j = await r.json();
+      out = j.trashed || !(j.parents || []).some((p) => folders.has(p));
+    }
+    if (!out) return;
+    if (n.of && n.of.length) return;
+    if (due(n)) {
+      n.f = n.nf = n.md5 = null;
+      n.sx = '';
+      ch++;
+      return;
+    }
+    QUIET.add(id);
+    if (r.status !== 404)
+      await tx('kv', 'readwrite', (s) => {
+        s.put({ ...lite(n), gone: Date.now() }, 'gone:' + n.id);
+      });
+    N = N.filter((x) => x !== n);
+    ch++;
+  });
+  await binPull(tf);
+  for (const n of N)
+    for (const k of ['img', 'audio'])
+      if (n[k] && !(n[k] instanceof Blob) && !n[k].id) {
+        const f = SY.mid.get(n[k].n);
+        if (f) n[k] = { ...n[k], id: f.id };
+      }
+  for (const n of N)
+    if (n.im && n.im.some((d) => !d.id && SY.mid.has(d.n)))
+      n.im = n.im.map((d) => (d.id || !SY.mid.has(d.n) ? d : { ...d, id: SY.mid.get(d.n).id }));
+  const c0 = N.length;
+  tidy();
+  if (ch || N.length !== c0) {
+    await saveNow();
+    draw();
+  }
+}
+const refresh = () => {
+  if (!cur) return;
+  for (const [id, v] of [
+    ['et', cur.t],
+    ['ex', cur.b],
+    ['zn', cur.t],
+    ['zt', cur.b],
+  ]) {
+    const x = $(id);
+    if (x.value !== v) {
+      const a = x.selectionStart,
+        b = x.selectionEnd;
+      x.value = v;
+      if (document.activeElement === x) x.setSelectionRange(Math.min(a, v.length), Math.min(b, v.length));
+    }
+  }
+  if ($('ed').open) ed();
+};
 /* Send changes to Drive */
-async function sendMedia(n){for(const k of['img','audio']){const d=n[k];if(!d||d instanceof Blob||d.id)continue;const f=(SY.mid||new Map).get(d.n);if(f){n[k]={...d,id:f.id};continue}const b=await mGet(d.n);if(!b)continue;const j=await mkfile({name:d.n,parents:[await sub('Media')]},b,b.type.split(';')[0]||'application/octet-stream');if(SY.mid)SY.mid.set(j.name,j);if(n[k]&&n[k].n===d.n)n[k]={...n[k],id:j.id}}
- for(const d of n.im||[]){if(d.id)continue;const f=(SY.mid||new Map).get(d.n);let id=f&&f.id;if(!id){const b=await mGet(d.n);if(!b)continue;const j=await mkfile({name:d.n,parents:[await sub('Media')]},b,b.type.split(';')[0]||'image/jpeg');if(SY.mid)SY.mid.set(j.name,j);id=j.id}n.im=(n.im||[]).map(x=>x.n===d.n?{...x,id}:x)}}
+async function sendMedia(n) {
+  for (const k of ['img', 'audio']) {
+    const d = n[k];
+    if (!d || d instanceof Blob || d.id) continue;
+    const f = (SY.mid || new Map()).get(d.n);
+    if (f) {
+      n[k] = { ...d, id: f.id };
+      continue;
+    }
+    const b = await mGet(d.n);
+    if (!b) continue;
+    const j = await mkfile(
+      { name: d.n, parents: [await sub('Media')] },
+      b,
+      b.type.split(';')[0] || 'application/octet-stream',
+    );
+    if (SY.mid) SY.mid.set(j.name, j);
+    if (n[k] && n[k].n === d.n) n[k] = { ...n[k], id: j.id };
+  }
+  for (const d of n.im || []) {
+    if (d.id) continue;
+    const f = (SY.mid || new Map()).get(d.n);
+    let id = f && f.id;
+    if (!id) {
+      const b = await mGet(d.n);
+      if (!b) continue;
+      const j = await mkfile(
+        { name: d.n, parents: [await sub('Media')] },
+        b,
+        b.type.split(';')[0] || 'image/jpeg',
+      );
+      if (SY.mid) SY.mid.set(j.name, j);
+      id = j.id;
+    }
+    n.im = (n.im || []).map((x) => (x.n === d.n ? { ...x, id } : x));
+  }
+}
 // Did our save cover a change made at the very same moment? Drive still has it, so bring it back as its own note.
-const copyOf=(n,o,T)=>{N.push({id:'n'+Date.now()+Math.random().toString(36).slice(2,6),t:(o.t||name(n))+' (other version)',b:o.b,g:[...o.g],at:T,made:o.made||T});SY.two=(SY.two||0)+1};
-const both=(n,o,T)=>{if(n.lk||o.lk){if(o.en!==n.en)N.push({id:'n'+Date.now()+Math.random().toString(36).slice(2,6),t:o.lk?'':(o.t||'Note')+' (other version)',b:o.b,g:[...o.g],...(o.lk?{lk:1,en:o.en}:{}),at:T,made:o.made||T});return}const a=n.b.trim(),b=o.b.trim();if(a.includes(b))return;if(b.includes(a)){n.b=o.b;if(cur===n)refresh();return}if(N.some(x=>x!==n&&x.b.trim()===b))return;copyOf(n,o,T)};
+const copyOf = (n, o, T) => {
+  N.push({
+    id: 'n' + Date.now() + Math.random().toString(36).slice(2, 6),
+    t: (o.t || name(n)) + ' (other version)',
+    b: o.b,
+    g: [...o.g],
+    at: T,
+    made: o.made || T,
+  });
+  SY.two = (SY.two || 0) + 1;
+};
+const both = (n, o, T) => {
+  if (n.lk || o.lk) {
+    if (o.en !== n.en)
+      N.push({
+        id: 'n' + Date.now() + Math.random().toString(36).slice(2, 6),
+        t: o.lk ? '' : (o.t || 'Note') + ' (other version)',
+        b: o.b,
+        g: [...o.g],
+        ...(o.lk ? { lk: 1, en: o.en } : {}),
+        at: T,
+        made: o.made || T,
+      });
+    return;
+  }
+  const a = n.b.trim(),
+    b = o.b.trim();
+  if (a.includes(b)) return;
+  if (b.includes(a)) {
+    n.b = o.b;
+    if (cur === n) refresh();
+    return;
+  }
+  if (N.some((x) => x !== n && x.b.trim() === b)) return;
+  copyOf(n, o, T);
+};
 // Two devices can make the same safety copy. Keep one.
-const tidy=()=>{const m=new Map(N.filter(n=>!/\(other version\)/.test(n.t)&&n.f&&!due(n)&&n.b.trim()).map(n=>[n.b.trim(),{f:''}]));for(const n of N)if(/\(other version\)/.test(n.t)&&n.f&&!due(n)&&n!==cur&&!n.img&&!n.audio){const k=n.b.trim(),o=m.get(k);if(!o)m.set(k,n);else{const x=o.f<n.f?n:o;m.set(k,x===n?o:n);N=N.filter(y=>y!==x)}}};
-async function unhide(n,id,base,mine,fname){const v=(await(await api(`files/${id}/revisions?pageSize=1000&fields=revisions(id,md5Checksum,modifiedTime)`)).json()).revisions||[];let e=v.length-1;while(e>=0&&v[e].md5Checksum===mine)e--;const F=[];for(;e>=0&&v[e].md5Checksum!==base;e--)F.push(v[e]);if(e<0)F.length=Math.min(F.length,3);for(const w of F){const o=fromText(await(await api(`files/${id}/revisions/${w.id}?alt=media`)).text(),fname);both(n,o,Date.parse(w.modifiedTime)||Date.now());await saveNow();draw()}}
-async function sendNote(n){await adopt(n);await sendMedia(n);const fn=wantName(n),txt=toText(n,fn),sx=sig(n),t=n.t,mt=new Date(n.at).toISOString(),blob=new Blob([txt]),done=f=>{n.f=f.id;n.nf=null;n.fn=f.name;n.ft=t;n.md5=f.md5Checksum;n.rv=f.modifiedTime;n.sx=sx};
- if(n.f&&!n.x){const r=await api(`files/${n.f}?fields=${FIE}`,{},[404]),f=r.status===404?null:await r.json();if(f&&!f.trashed){if(f.md5Checksum!==n.md5){SY.again=true;return}await pinOld(n,f);const base=n.md5,id=n.f;n.ck=base||'';await saveNow();const x=await(await api(`files/${id}?uploadType=multipart&fields=${FIE}`,{method:'PATCH',...multi({name:fn,mimeType:'text/markdown',modifiedTime:mt},blob,'text/markdown')})).json();done(x);await unhide(n,id,base,x.md5Checksum,f.name);n.ck=null;return}n.f=n.nf=null}
- if(!n.nf){n.nf=await newId();await saveNow()}const meta={id:n.nf,name:fn,parents:[SY.folder.id],mimeType:'text/markdown',modifiedTime:mt,createdTime:new Date(Math.min(made(n),n.at)).toISOString()},r=await api('files?uploadType=multipart&fields='+FIE,{method:'POST',...multi(meta,blob,'text/markdown')},[409]);
- if(r.status===409){const id=n.nf,{id:_,parents:__,createdTime:___,...m}=meta;done(await(await api(`files/${id}?uploadType=multipart&fields=${FIE}`,{method:'PATCH',...multi(m,blob,'text/markdown')})).json())}else done(await r.json());
- if(n.x){const o=n.od;n.x=0;await saveNow();const f=await(await api('files/'+o+'?fields=parents')).json();await api(`files/${o}?addParents=${await sub('Originals')}&removeParents=${(f.parents||[]).join(',')}`,{method:'PATCH'});n.od=null}n.sf=null}
+const tidy = () => {
+  const m = new Map(
+    N.filter((n) => !/\(other version\)/.test(n.t) && n.f && !due(n) && n.b.trim()).map((n) => [
+      n.b.trim(),
+      { f: '' },
+    ]),
+  );
+  for (const n of N)
+    if (/\(other version\)/.test(n.t) && n.f && !due(n) && n !== cur && !n.img && !n.audio) {
+      const k = n.b.trim(),
+        o = m.get(k);
+      if (!o) m.set(k, n);
+      else {
+        const x = o.f < n.f ? n : o;
+        m.set(k, x === n ? o : n);
+        N = N.filter((y) => y !== x);
+      }
+    }
+};
+async function unhide(n, id, base, mine, fname) {
+  const v =
+    (
+      await (
+        await api(`files/${id}/revisions?pageSize=1000&fields=revisions(id,md5Checksum,modifiedTime)`)
+      ).json()
+    ).revisions || [];
+  let e = v.length - 1;
+  while (e >= 0 && v[e].md5Checksum === mine) e--;
+  const F = [];
+  for (; e >= 0 && v[e].md5Checksum !== base; e--) F.push(v[e]);
+  if (e < 0) F.length = Math.min(F.length, 3);
+  for (const w of F) {
+    const o = fromText(await (await api(`files/${id}/revisions/${w.id}?alt=media`)).text(), fname);
+    both(n, o, Date.parse(w.modifiedTime) || Date.now());
+    await saveNow();
+    draw();
+  }
+}
+async function sendNote(n) {
+  await adopt(n);
+  await sendMedia(n);
+  const fn = wantName(n),
+    txt = toText(n, fn),
+    sx = sig(n),
+    t = n.t,
+    mt = new Date(n.at).toISOString(),
+    blob = new Blob([txt]),
+    done = (f) => {
+      n.f = f.id;
+      n.nf = null;
+      n.fn = f.name;
+      n.ft = t;
+      n.md5 = f.md5Checksum;
+      n.rv = f.modifiedTime;
+      n.sx = sx;
+    };
+  if (n.f && !n.x) {
+    const r = await api(`files/${n.f}?fields=${FIE}`, {}, [404]),
+      f = r.status === 404 ? null : await r.json();
+    if (f && !f.trashed) {
+      if (f.md5Checksum !== n.md5) {
+        SY.again = true;
+        return;
+      }
+      await pinOld(n, f);
+      const base = n.md5,
+        id = n.f;
+      n.ck = base || '';
+      await saveNow();
+      const x = await (
+        await api(`files/${id}?uploadType=multipart&fields=${FIE}`, {
+          method: 'PATCH',
+          ...multi({ name: fn, mimeType: 'text/markdown', modifiedTime: mt }, blob, 'text/markdown'),
+        })
+      ).json();
+      done(x);
+      await unhide(n, id, base, x.md5Checksum, f.name);
+      n.ck = null;
+      return;
+    }
+    n.f = n.nf = null;
+  }
+  if (!n.nf) {
+    n.nf = await newId();
+    await saveNow();
+  }
+  const meta = {
+      id: n.nf,
+      name: fn,
+      parents: [SY.folder.id],
+      mimeType: 'text/markdown',
+      modifiedTime: mt,
+      createdTime: new Date(Math.min(made(n), n.at)).toISOString(),
+    },
+    r = await api(
+      'files?uploadType=multipart&fields=' + FIE,
+      { method: 'POST', ...multi(meta, blob, 'text/markdown') },
+      [409],
+    );
+  if (r.status === 409) {
+    const id = n.nf,
+      { id: _, parents: __, createdTime: ___, ...m } = meta;
+    done(
+      await (
+        await api(`files/${id}?uploadType=multipart&fields=${FIE}`, {
+          method: 'PATCH',
+          ...multi(m, blob, 'text/markdown'),
+        })
+      ).json(),
+    );
+  } else done(await r.json());
+  if (n.x) {
+    const o = n.od;
+    n.x = 0;
+    await saveNow();
+    const f = await (await api('files/' + o + '?fields=parents')).json();
+    await api(
+      `files/${o}?addParents=${await sub('Originals')}&removeParents=${(f.parents || []).join(',')}`,
+      { method: 'PATCH' },
+    );
+    n.od = null;
+  }
+  n.sf = null;
+}
 // Many new notes at once (an import): plain text ones go out six at a time, with their names and ids settled first
-async function pushMany(){const L=N.filter(n=>due(n)&&!n.f&&!n.x&&!n.img&&!n.audio&&!n.lk);if(L.length<30)return;const used=new Set(N.filter(o=>o.fn).map(o=>bare(o.fn).toLowerCase()));let stop=null;
- for(let i=0;i<L.length&&!stop;i+=60){const P=L.slice(i,i+60).filter(n=>N.includes(n)&&due(n)&&!n.f&&n!==cur);for(const n of P){if(!n.nf)n.nf=await newId();const base=san(n.t||name(n).slice(0,60))||'Note';let x=base,k=2;while(used.has(x.toLowerCase()))x=base+' '+k++;used.add(x.toLowerCase());n._fn=x+'.md'}await saveNow();
-  await pool(P,6,async n=>{if(stop)return;const fn=n._fn,txt=toText(n,fn),sx=sig(n),t=n.t,meta={id:n.nf,name:fn,parents:[SY.folder.id],mimeType:'text/markdown',modifiedTime:new Date(n.at).toISOString(),createdTime:new Date(Math.min(made(n),n.at)).toISOString()};try{const r=await api('files?uploadType=multipart&fields='+FIE,{method:'POST',...multi(meta,new Blob([txt]),'text/markdown')},[409]);if(r.status===409)return;const f=await r.json();n.f=f.id;n.nf=null;n.fn=f.name;n.ft=t;n.md5=f.md5Checksum;n.rv=f.modifiedTime;n.sx=sx}catch(e){if(['net','auth','secret','help','full','off'].includes(e.code))stop=e;else n._e=e.message}});await saveNow();paintSync()}
- if(stop)throw stop}
-async function push(){SY.bad=0;SY.many=N.filter(due).length>30;await pushMany();for(const n of N.filter(due)){if(!N.includes(n))continue;try{await sendNote(n)}catch(e){if(['net','auth','secret','help','full','off'].includes(e.code))throw e;SY.bad++;n._e=e.message}paintSync()}
- let d=0;for(const[f,o]of DEL){if(Date.now()-o.t<6500){SY.again=true;continue}for(const id of[f,...o.m.filter(m=>!N.some(n=>meds(n).some(d=>d.id===m)))])await api('files/'+id,{method:'PATCH',body:'{"trashed":true}',headers:{'Content-Type':'application/json'}},[404,403]);DEL.delete(f);DONE.set(f,Date.now());d++}if(d)await kvPut('del',[...DEL]);await binPush();await dropOld();await saveNow()}
+async function pushMany() {
+  const L = N.filter((n) => due(n) && !n.f && !n.x && !n.img && !n.audio && !n.lk);
+  if (L.length < 30) return;
+  const used = new Set(N.filter((o) => o.fn).map((o) => bare(o.fn).toLowerCase()));
+  let stop = null;
+  for (let i = 0; i < L.length && !stop; i += 60) {
+    const P = L.slice(i, i + 60).filter((n) => N.includes(n) && due(n) && !n.f && n !== cur);
+    for (const n of P) {
+      if (!n.nf) n.nf = await newId();
+      const base = san(n.t || name(n).slice(0, 60)) || 'Note';
+      let x = base,
+        k = 2;
+      while (used.has(x.toLowerCase())) x = base + ' ' + k++;
+      used.add(x.toLowerCase());
+      n._fn = x + '.md';
+    }
+    await saveNow();
+    await pool(P, 6, async (n) => {
+      if (stop) return;
+      const fn = n._fn,
+        txt = toText(n, fn),
+        sx = sig(n),
+        t = n.t,
+        meta = {
+          id: n.nf,
+          name: fn,
+          parents: [SY.folder.id],
+          mimeType: 'text/markdown',
+          modifiedTime: new Date(n.at).toISOString(),
+          createdTime: new Date(Math.min(made(n), n.at)).toISOString(),
+        };
+      try {
+        const r = await api(
+          'files?uploadType=multipart&fields=' + FIE,
+          { method: 'POST', ...multi(meta, new Blob([txt]), 'text/markdown') },
+          [409],
+        );
+        if (r.status === 409) return;
+        const f = await r.json();
+        n.f = f.id;
+        n.nf = null;
+        n.fn = f.name;
+        n.ft = t;
+        n.md5 = f.md5Checksum;
+        n.rv = f.modifiedTime;
+        n.sx = sx;
+      } catch (e) {
+        if (['net', 'auth', 'secret', 'help', 'full', 'off'].includes(e.code)) stop = e;
+        else n._e = e.message;
+      }
+    });
+    await saveNow();
+    paintSync();
+  }
+  if (stop) throw stop;
+}
+async function push() {
+  SY.bad = 0;
+  SY.many = N.filter(due).length > 30;
+  await pushMany();
+  for (const n of N.filter(due)) {
+    if (!N.includes(n)) continue;
+    try {
+      await sendNote(n);
+    } catch (e) {
+      if (['net', 'auth', 'secret', 'help', 'full', 'off'].includes(e.code)) throw e;
+      SY.bad++;
+      n._e = e.message;
+    }
+    paintSync();
+  }
+  let d = 0;
+  for (const [f, o] of DEL) {
+    if (Date.now() - o.t < 6500) {
+      SY.again = true;
+      continue;
+    }
+    for (const id of [f, ...o.m.filter((m) => !N.some((n) => meds(n).some((d) => d.id === m)))])
+      await api(
+        'files/' + id,
+        { method: 'PATCH', body: '{"trashed":true}', headers: { 'Content-Type': 'application/json' } },
+        [404, 403],
+      );
+    DEL.delete(f);
+    DONE.set(f, Date.now());
+    d++;
+  }
+  if (d) await kvPut('del', [...DEL]);
+  await binPush();
+  await dropOld();
+  await saveNow();
+}
 /* Themes follow the person too */
-const SETF='Leaves settings.json',setNow=()=>JSON.stringify({look:Look.S,lamp:lp,quiet:MI});
-async function settings(){const f=(await query(`'${SY.folder.id}' in parents and trashed=false and name='${SETF}'`))[0],s=await kvGet('set')||{},mine=setNow();if(f&&f.md5Checksum!==s.md5&&(!s.md5||hsh(mine)===s.h)){try{const o=await(await api(`files/${f.id}?alt=media`)).json();if(o.look&&Array.isArray(o.look.mine)){for(const k of['mode','theme','font','mine'])if(o.look[k]!==undefined)Look.S[k]=o.look[k];Look.set({})}if(o.lamp){lp={...lp,...o.lamp};ls('leaves-lamp',JSON.stringify(lp));lamp()}if(Array.isArray(o.quiet)){MI=o.quiet;ls('leaves-mapoff',JSON.stringify(MI))}}catch(e){if(e.code)throw e}await kvPut('set',{md5:f.md5Checksum,h:hsh(setNow())});return}
- if(f&&hsh(mine)===s.h)return;const r=f?await(await api(`files/${f.id}?uploadType=multipart&fields=${FIE}`,{method:'PATCH',...multi({},new Blob([mine]),'application/json')})).json():await mkfile({name:SETF,parents:[SY.folder.id]},new Blob([mine]),'application/json');await kvPut('set',{md5:r.md5Checksum,h:hsh(mine)})}
-let wst=0;const wantSync=(t=2500)=>{if(!SY.folder)return;clearTimeout(wst);wst=setTimeout(()=>sync(false),t);paintSync()};
-async function sync(all=true){if(!SY.folder)return paintSync();if(SY.run){SY.again=true;return}if(!navigator.onLine)return paintSync();const go=async()=>{SY.run=true;SY.again=false;SY.two=0;paintSync();try{if(dirty)await saveNow();if(!SY.met){SY.met=1;await nap(120)}await catchUp();await token();if(all||!SY.mid)await pull();if(KEYS.length&&!await kvGet('lockM'))await lockSync();await push();if(all||CDY)await colSync();if(all){await lockSync();await settings()}SY.err='';SY.last=Date.now();SY.first=false;kvPut('last',SY.last);if(SY.two)toast(SY.two===1?'A note was changed in two places. Both versions are kept.':'Some notes were changed in two places. Both versions are kept.')}catch(e){SY.err=e.code||'bug';SY.msg=e.message}finally{SY.run=false;SY.total=0;paintSync();if($('ed').open&&cur&&!write)ed();if(SY.again&&!SY.err){clearTimeout(wst);wst=setTimeout(()=>sync(true),3000)}}};
- if(navigator.locks)await navigator.locks.request('leaves-sync',{ifAvailable:true},l=>l&&go());else await go()}
-setInterval(()=>{if(!document.hidden&&SY.folder&&!SY.run&&!['auth','secret','other'].includes(SY.err))sync()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});addEventListener('online',()=>sync());
+const SETF = 'Leaves settings.json',
+  setNow = () => JSON.stringify({ look: Look.S, lamp: lp, quiet: MI });
+async function settings() {
+  const f = (await query(`'${SY.folder.id}' in parents and trashed=false and name='${SETF}'`))[0],
+    s = (await kvGet('set')) || {},
+    mine = setNow();
+  if (f && f.md5Checksum !== s.md5 && (!s.md5 || hsh(mine) === s.h)) {
+    try {
+      const o = await (await api(`files/${f.id}?alt=media`)).json();
+      if (o.look && Array.isArray(o.look.mine)) {
+        for (const k of ['mode', 'theme', 'font', 'mine']) if (o.look[k] !== undefined) Look.S[k] = o.look[k];
+        Look.set({});
+      }
+      if (o.lamp) {
+        lp = { ...lp, ...o.lamp };
+        ls('leaves-lamp', JSON.stringify(lp));
+        lamp();
+      }
+      if (Array.isArray(o.quiet)) {
+        MI = o.quiet;
+        ls('leaves-mapoff', JSON.stringify(MI));
+      }
+    } catch (e) {
+      if (e.code) throw e;
+    }
+    await kvPut('set', { md5: f.md5Checksum, h: hsh(setNow()) });
+    return;
+  }
+  if (f && hsh(mine) === s.h) return;
+  const r = f
+    ? await (
+        await api(`files/${f.id}?uploadType=multipart&fields=${FIE}`, {
+          method: 'PATCH',
+          ...multi({}, new Blob([mine]), 'application/json'),
+        })
+      ).json()
+    : await mkfile({ name: SETF, parents: [SY.folder.id] }, new Blob([mine]), 'application/json');
+  await kvPut('set', { md5: r.md5Checksum, h: hsh(mine) });
+}
+let wst = 0;
+const wantSync = (t = 2500) => {
+  if (!SY.folder) return;
+  clearTimeout(wst);
+  wst = setTimeout(() => sync(false), t);
+  paintSync();
+};
+async function sync(all = true) {
+  if (!SY.folder) return paintSync();
+  if (SY.run) {
+    SY.again = true;
+    return;
+  }
+  if (!navigator.onLine) return paintSync();
+  const go = async () => {
+    SY.run = true;
+    SY.again = false;
+    SY.two = 0;
+    paintSync();
+    try {
+      if (dirty) await saveNow();
+      if (!SY.met) {
+        SY.met = 1;
+        await nap(120);
+      }
+      await catchUp();
+      await token();
+      if (all || !SY.mid) await pull();
+      if (KEYS.length && !(await kvGet('lockM'))) await lockSync();
+      await push();
+      if (all || CDY) await colSync();
+      if (all) {
+        await lockSync();
+        await settings();
+      }
+      SY.err = '';
+      SY.last = Date.now();
+      SY.first = false;
+      kvPut('last', SY.last);
+      if (SY.two)
+        toast(
+          SY.two === 1
+            ? 'A note was changed in two places. Both versions are kept.'
+            : 'Some notes were changed in two places. Both versions are kept.',
+        );
+    } catch (e) {
+      SY.err = e.code || 'bug';
+      SY.msg = e.message;
+    } finally {
+      SY.run = false;
+      SY.total = 0;
+      paintSync();
+      if ($('ed').open && cur && !write) ed();
+      if (SY.again && !SY.err) {
+        clearTimeout(wst);
+        wst = setTimeout(() => sync(true), 3000);
+      }
+    }
+  };
+  if (navigator.locks) await navigator.locks.request('leaves-sync', { ifAvailable: true }, (l) => l && go());
+  else await go();
+}
+setInterval(() => {
+  if (!document.hidden && SY.folder && !SY.run && !['auth', 'secret', 'other'].includes(SY.err)) sync();
+}, 30000);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) sync();
+});
+addEventListener('online', () => sync());
 /* Trash. A deleted note waits here for 30 days: on this device, and in a folder called Trash inside the notes folder. */
-let BIN=[];const MON=30*D,TKEY='leavesDeleted',STOPS=['net','auth','secret','help','full','off'];
-const binIds=b=>[b.f,b.sf,b.nf,b.od,...(b.of||[])].filter(Boolean),daysLeft=b=>Math.max(0,Math.ceil((b.bin+MON-Date.now())/D)),shown=()=>BIN.filter(b=>!b.kill);
-const saveBin=async()=>{await kvPut('bin',BIN.map(lite));chan&&chan.postMessage({bin:1})},loadBin=async()=>{const a=await kvGet('bin')||[],old=new Map(BIN.map(b=>[b.id,b]));BIN=a.filter(b=>!N.some(n=>n.id===b.id)).map(b=>{const o=old.get(b.id);return o?Object.assign(o,b):b})};
-async function toBin(L,say=true){L=L.filter(n=>N.includes(n));if(!L.length)return;const t=Date.now(),S=new Set(L);for(const n of L){n.bs=n.back?1:0;n.bin=t;delete n.back;delete n.kill}BIN.push(...L);N=N.filter(n=>!S.has(n));if(cur&&S.has(cur)){cur=null;undock();$('ed').close()}selEnd();draw();
- if(say)toast(L.length===1?'Moved to Trash':`${L.length} notes moved to Trash`,()=>fromBin(L));for(const n of L)if(n.img instanceof Blob||n.audio instanceof Blob)await adopt(n).catch(()=>{});await saveBin();await saveNow();wantSync()}
-async function fromBin(L){L=L.filter(b=>BIN.includes(b));if(!L.length)return;const S=new Set(L);BIN=BIN.filter(b=>!S.has(b));for(const n of L){delete n.bin;delete n.bs;delete n.kill;delete n.mv;if(n.f||n.sf)n.back=1;N.push(n)}selEnd();LV++;draw();await saveNow();await saveBin();wantSync()}
-async function wipeBin(L){for(const b of L)b.kill=1;if(!SY.folder)BIN=BIN.filter(b=>!b.kill);selEnd();draw();await saveBin();wantSync(300)}
+let BIN = [];
+const MON = 30 * D,
+  TKEY = 'leavesDeleted',
+  STOPS = ['net', 'auth', 'secret', 'help', 'full', 'off'];
+const binIds = (b) => [b.f, b.sf, b.nf, b.od, ...(b.of || [])].filter(Boolean),
+  daysLeft = (b) => Math.max(0, Math.ceil((b.bin + MON - Date.now()) / D)),
+  shown = () => BIN.filter((b) => !b.kill);
+const saveBin = async () => {
+    await kvPut('bin', BIN.map(lite));
+    chan && chan.postMessage({ bin: 1 });
+  },
+  loadBin = async () => {
+    const a = (await kvGet('bin')) || [],
+      old = new Map(BIN.map((b) => [b.id, b]));
+    BIN = a
+      .filter((b) => !N.some((n) => n.id === b.id))
+      .map((b) => {
+        const o = old.get(b.id);
+        return o ? Object.assign(o, b) : b;
+      });
+  };
+async function toBin(L, say = true) {
+  L = L.filter((n) => N.includes(n));
+  if (!L.length) return;
+  const t = Date.now(),
+    S = new Set(L);
+  for (const n of L) {
+    n.bs = n.back ? 1 : 0;
+    n.bin = t;
+    delete n.back;
+    delete n.kill;
+  }
+  BIN.push(...L);
+  N = N.filter((n) => !S.has(n));
+  if (cur && S.has(cur)) {
+    cur = null;
+    undock();
+    $('ed').close();
+  }
+  selEnd();
+  draw();
+  if (say) toast(L.length === 1 ? 'Moved to Trash' : `${L.length} notes moved to Trash`, () => fromBin(L));
+  for (const n of L) if (n.img instanceof Blob || n.audio instanceof Blob) await adopt(n).catch(() => {});
+  await saveBin();
+  await saveNow();
+  wantSync();
+}
+async function fromBin(L) {
+  L = L.filter((b) => BIN.includes(b));
+  if (!L.length) return;
+  const S = new Set(L);
+  BIN = BIN.filter((b) => !S.has(b));
+  for (const n of L) {
+    delete n.bin;
+    delete n.bs;
+    delete n.kill;
+    delete n.mv;
+    if (n.f || n.sf) n.back = 1;
+    N.push(n);
+  }
+  selEnd();
+  LV++;
+  draw();
+  await saveNow();
+  await saveBin();
+  wantSync();
+}
+async function wipeBin(L) {
+  for (const b of L) b.kill = 1;
+  if (!SY.folder) BIN = BIN.filter((b) => !b.kill);
+  selEnd();
+  draw();
+  await saveBin();
+  wantSync(300);
+}
 // Move one file, whatever folder it is in now. False when Drive no longer has it.
-async function moveTo(id,to,del,mt){const r=await api('files/'+id+'?fields=parents,trashed',{},[404]);if(r.status===404)return false;const j=await r.json();if(j.trashed)return false;const ps=j.parents||[],rm=ps.filter(p=>p!==to);await api(`files/${id}?fields=id${ps.includes(to)?'':'&addParents='+to}${rm.length?'&removeParents='+rm.join(','):''}`,{method:'PATCH',body:JSON.stringify({properties:{[TKEY]:del?String(del):null},...(mt?{modifiedTime:mt}:{})}),headers:{'Content-Type':'application/json'}});return true}
-async function binPush(){const bad=e=>{if(STOPS.includes(e.code))throw e;SY.bad++},mt=n=>n.rv||new Date(n.at).toISOString();let ch=0;
- const old=Date.now()-MON;for(const b of BIN)if(!b.kill&&b.bin<old){b.kill=1;ch=1}
- await pool(N.filter(n=>n.back),6,async n=>{try{if(!await moveTo(n.f||n.sf,SY.folder.id,0,mt(n))){n.f=n.nf=n.md5=n.sf=null;n.sx=''}delete n.back;ch=1}catch(e){bad(e)}});
- const T=BIN.filter(b=>!b.bs&&!b.kill);if(T.length){const to=await sub('Trash');for(const b of T)if(!(b.f||b.sf)||b.f&&due(b)&&!b.x)try{await sendNote(b)}catch(e){bad(e)}
-  let k=0;await pool(T,6,async b=>{if(!BIN.includes(b)||!(b.f||b.sf))return;try{const ok=await moveTo(b.f||b.sf,to,b.bin,mt(b));if(!BIN.includes(b))return;if(!ok)b.f=b.sf=null;b.bs=1;b.mv=Date.now();ch=1;if(++k%25===0)paintSync()}catch(e){bad(e)}})}
- await pool(BIN.filter(b=>b.kill),6,async b=>{try{const M=meds(b).filter(x=>x.id&&!N.concat(BIN.filter(o=>o!==b)).some(n=>meds(n).some(d=>d.id===x.id))).map(x=>x.id);for(const id of new Set([...binIds(b),...M]))await api('files/'+id,{method:'PATCH',body:'{"trashed":true}',headers:{'Content-Type':'application/json'}},[404,403]);binIds(b).forEach(id=>DONE.set(id,Date.now()));BIN=BIN.filter(x=>x!==b);ch=1}catch(e){bad(e)}});
- if(ch){await saveBin();if(view==='trash')draw()}}
+async function moveTo(id, to, del, mt) {
+  const r = await api('files/' + id + '?fields=parents,trashed', {}, [404]);
+  if (r.status === 404) return false;
+  const j = await r.json();
+  if (j.trashed) return false;
+  const ps = j.parents || [],
+    rm = ps.filter((p) => p !== to);
+  await api(
+    `files/${id}?fields=id${ps.includes(to) ? '' : '&addParents=' + to}${rm.length ? '&removeParents=' + rm.join(',') : ''}`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify({
+        properties: { [TKEY]: del ? String(del) : null },
+        ...(mt ? { modifiedTime: mt } : {}),
+      }),
+      headers: { 'Content-Type': 'application/json' },
+    },
+  );
+  return true;
+}
+async function binPush() {
+  const bad = (e) => {
+      if (STOPS.includes(e.code)) throw e;
+      SY.bad++;
+    },
+    mt = (n) => n.rv || new Date(n.at).toISOString();
+  let ch = 0;
+  const old = Date.now() - MON;
+  for (const b of BIN)
+    if (!b.kill && b.bin < old) {
+      b.kill = 1;
+      ch = 1;
+    }
+  await pool(
+    N.filter((n) => n.back),
+    6,
+    async (n) => {
+      try {
+        if (!(await moveTo(n.f || n.sf, SY.folder.id, 0, mt(n)))) {
+          n.f = n.nf = n.md5 = n.sf = null;
+          n.sx = '';
+        }
+        delete n.back;
+        ch = 1;
+      } catch (e) {
+        bad(e);
+      }
+    },
+  );
+  const T = BIN.filter((b) => !b.bs && !b.kill);
+  if (T.length) {
+    const to = await sub('Trash');
+    for (const b of T)
+      if (!(b.f || b.sf) || (b.f && due(b) && !b.x))
+        try {
+          await sendNote(b);
+        } catch (e) {
+          bad(e);
+        }
+    let k = 0;
+    await pool(T, 6, async (b) => {
+      if (!BIN.includes(b) || !(b.f || b.sf)) return;
+      try {
+        const ok = await moveTo(b.f || b.sf, to, b.bin, mt(b));
+        if (!BIN.includes(b)) return;
+        if (!ok) b.f = b.sf = null;
+        b.bs = 1;
+        b.mv = Date.now();
+        ch = 1;
+        if (++k % 25 === 0) paintSync();
+      } catch (e) {
+        bad(e);
+      }
+    });
+  }
+  await pool(
+    BIN.filter((b) => b.kill),
+    6,
+    async (b) => {
+      try {
+        const M = meds(b)
+          .filter(
+            (x) =>
+              x.id && !N.concat(BIN.filter((o) => o !== b)).some((n) => meds(n).some((d) => d.id === x.id)),
+          )
+          .map((x) => x.id);
+        for (const id of new Set([...binIds(b), ...M]))
+          await api(
+            'files/' + id,
+            { method: 'PATCH', body: '{"trashed":true}', headers: { 'Content-Type': 'application/json' } },
+            [404, 403],
+          );
+        binIds(b).forEach((id) => DONE.set(id, Date.now()));
+        BIN = BIN.filter((x) => x !== b);
+        ch = 1;
+      } catch (e) {
+        bad(e);
+      }
+    },
+  );
+  if (ch) {
+    await saveBin();
+    if (view === 'trash') draw();
+  }
+}
 // What other devices put in or took out of Trash
-async function binPull(tf){const here=new Set(tf.map(f=>f.id)),mine=new Set(BIN.flatMap(binIds)),inN=new Set(N.flatMap(n=>[n.f,n.sf].filter(Boolean)));let ch=0;
- const keep=BIN.filter(b=>b.bs!==1||b.kill||!(b.f||b.sf)&&Date.now()-b.bin<MON||here.has(b.f||b.sf)||Date.now()-b.mv<9e4);if(keep.length!==BIN.length){BIN=keep;ch=1}
- await pool(tf.filter(f=>!mine.has(f.id)&&!inN.has(f.id)&&!DONE.has(f.id)&&f.name[0]!=='.'&&(isTxt(f)||f.mimeType===GDOC||isImg(f)||isAud(f))),6,async f=>{let at=+(f.properties||{})[TKEY];if(!at){at=Date.now();await moveTo(f.id,SY.trash,at,f.modifiedTime)}const T=Date.parse(f.createdTime);let m={id:'d'+f.id,t:'',b:'',g:[],at:0,made:0};
-  if(isTxt(f)||f.mimeType===GDOC){let txt;try{txt=await body(f)}catch(e){if(STOPS.includes(e.code))throw e;return}take(m,f,txt)}else{m={...m,t:f.name.replace(/\.\w+$/,''),at:T,made:T,sf:f.id,[isImg(f)?'img':'audio']:{n:f.name,id:f.id,s:1}};m.sx=sig(m)}m.bin=at;m.bs=1;m.mv=0;if(!BIN.some(b=>binIds(b).includes(f.id))){BIN.push(m);ch=1}});
- if(ch){await saveBin();if(view==='trash')draw();else chrome()}}
+async function binPull(tf) {
+  const here = new Set(tf.map((f) => f.id)),
+    mine = new Set(BIN.flatMap(binIds)),
+    inN = new Set(N.flatMap((n) => [n.f, n.sf].filter(Boolean)));
+  let ch = 0;
+  const keep = BIN.filter(
+    (b) =>
+      b.bs !== 1 ||
+      b.kill ||
+      (!(b.f || b.sf) && Date.now() - b.bin < MON) ||
+      here.has(b.f || b.sf) ||
+      Date.now() - b.mv < 9e4,
+  );
+  if (keep.length !== BIN.length) {
+    BIN = keep;
+    ch = 1;
+  }
+  await pool(
+    tf.filter(
+      (f) =>
+        !mine.has(f.id) &&
+        !inN.has(f.id) &&
+        !DONE.has(f.id) &&
+        f.name[0] !== '.' &&
+        (isTxt(f) || f.mimeType === GDOC || isImg(f) || isAud(f)),
+    ),
+    6,
+    async (f) => {
+      let at = +(f.properties || {})[TKEY];
+      if (!at) {
+        at = Date.now();
+        await moveTo(f.id, SY.trash, at, f.modifiedTime);
+      }
+      const T = Date.parse(f.createdTime);
+      let m = { id: 'd' + f.id, t: '', b: '', g: [], at: 0, made: 0 };
+      if (isTxt(f) || f.mimeType === GDOC) {
+        let txt;
+        try {
+          txt = await body(f);
+        } catch (e) {
+          if (STOPS.includes(e.code)) throw e;
+          return;
+        }
+        take(m, f, txt);
+      } else {
+        m = {
+          ...m,
+          t: f.name.replace(/\.\w+$/, ''),
+          at: T,
+          made: T,
+          sf: f.id,
+          [isImg(f) ? 'img' : 'audio']: { n: f.name, id: f.id, s: 1 },
+        };
+        m.sx = sig(m);
+      }
+      m.bin = at;
+      m.bs = 1;
+      m.mv = 0;
+      if (!BIN.some((b) => binIds(b).includes(f.id))) {
+        BIN.push(m);
+        ch = 1;
+      }
+    },
+  );
+  if (ch) {
+    await saveBin();
+    if (view === 'trash') draw();
+    else chrome();
+  }
+}
 /* The Trash page */
-const binHits=()=>{const w=q.toLowerCase().split(/\s+/).filter(Boolean);return shown().filter(n=>w.every(x=>(n.t+' '+n.b).toLowerCase().includes(x))).sort((a,b)=>b.bin-a.bin)},gone=b=>`${ago(b.bin)==='now'?'Deleted just now':'Deleted '+ago(b.bin)+(/^\d+ (min|h|day)/.test(ago(b.bin))?' ago':'')}, ${daysLeft(b)} ${daysLeft(b)===1?'day':'days'} left`;
-function trash(){const L=binHits(),a=shown().length;$('v').innerHTML=`<div class="trh"><h2>Trash</h2>${a?'<button class="b" data-a="empty">Empty Trash</button>':''}<p>Notes stay here for 30 days, then they are deleted.</p></div>`+(L.length?'<div class="wall" id="w4"></div>':`<div class="none">${a?'No notes match.':'Trash is empty.'}</div>`);if(L.length)wall($('w4'),L)}
-let bv=null;function binOpen(id){const n=bv=BIN.find(b=>b.id===id);if(!n)return;$('bvb').innerHTML=`<p class="smp">${esc(gone(n))}</p>${n.t?`<h2 dir="auto">${esc(n.t)}</h2>`:''}${shots(n).map(d=>`<img src="${esc(d instanceof Blob?pic(n):picOf(n,d))}" alt="">`).join('')}${n.audio?`<audio controls src="${esc(snd(n))}"></audio>`:''}<div class="md" dir="auto">${n.lk?'<p>This note is locked. Restore it to open it.</p>':md(n.b)}</div>`;$('bv').showModal();$('bvb').scrollTop=0}
-let cfy=null;function sure(h,p,b,f){$('cfh').textContent=h;$('cfp').textContent=p;$('cfb').textContent=b;cfy=f;$('cf').showModal();$('cfn').focus()}
-const forGood=L=>L.length&&sure(L.length===1?'Delete this note for good?':`Delete ${L.length} notes for good?`,SY.folder?'You can no longer restore them in Leaves. Google Drive keeps the files in its own trash for up to 30 more days.':'This can not be undone.','Delete for good',()=>{if($('bv').open)$('bv').close();wipeBin(L)});
-$('cf').addEventListener('click',e=>{e.stopPropagation();if(e.target===$('cf')||e.target.closest('#cfn'))$('cf').close();else if(e.target.closest('#cfb')){$('cf').close();cfy&&cfy();cfy=null}});
-$('bv').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(e.target===$('bv')||b&&b.id==='bvx')$('bv').close();else if(b&&b.id==='bvr'){$('bv').close();fromBin([bv]);toast('Restored')}else if(b&&b.id==='bvd')forGood([bv])});
-Object.assign(A,{trash:()=>{selEnd();view==='trash'?draw():go('trash')},empty:()=>forGood(shown()),del:()=>toBin([cur])});
+const binHits = () => {
+    const w = q.toLowerCase().split(/\s+/).filter(Boolean);
+    return shown()
+      .filter((n) => w.every((x) => (n.t + ' ' + n.b).toLowerCase().includes(x)))
+      .sort((a, b) => b.bin - a.bin);
+  },
+  gone = (b) =>
+    `${ago(b.bin) === 'now' ? 'Deleted just now' : 'Deleted ' + ago(b.bin) + (/^\d+ (min|h|day)/.test(ago(b.bin)) ? ' ago' : '')}, ${daysLeft(b)} ${daysLeft(b) === 1 ? 'day' : 'days'} left`;
+function trash() {
+  const L = binHits(),
+    a = shown().length;
+  $('v').innerHTML =
+    `<div class="trh"><h2>Trash</h2>${a ? '<button class="b" data-a="empty">Empty Trash</button>' : ''}<p>Notes stay here for 30 days, then they are deleted.</p></div>` +
+    (L.length
+      ? '<div class="wall" id="w4"></div>'
+      : `<div class="none">${a ? 'No notes match.' : 'Trash is empty.'}</div>`);
+  if (L.length) wall($('w4'), L);
+}
+let bv = null;
+function binOpen(id) {
+  const n = (bv = BIN.find((b) => b.id === id));
+  if (!n) return;
+  $('bvb').innerHTML =
+    `<p class="smp">${esc(gone(n))}</p>${n.t ? `<h2 dir="auto">${esc(n.t)}</h2>` : ''}${shots(n)
+      .map((d) => `<img src="${esc(d instanceof Blob ? pic(n) : picOf(n, d))}" alt="">`)
+      .join(
+        '',
+      )}${n.audio ? `<audio controls src="${esc(snd(n))}"></audio>` : ''}<div class="md" dir="auto">${n.lk ? '<p>This note is locked. Restore it to open it.</p>' : md(n.b)}</div>`;
+  $('bv').showModal();
+  $('bvb').scrollTop = 0;
+}
+let cfy = null;
+function sure(h, p, b, f) {
+  $('cfh').textContent = h;
+  $('cfp').textContent = p;
+  $('cfb').textContent = b;
+  cfy = f;
+  $('cf').showModal();
+  $('cfn').focus();
+}
+const forGood = (L) =>
+  L.length &&
+  sure(
+    L.length === 1 ? 'Delete this note for good?' : `Delete ${L.length} notes for good?`,
+    SY.folder
+      ? 'You can no longer restore them in Leaves. Google Drive keeps the files in its own trash for up to 30 more days.'
+      : 'This can not be undone.',
+    'Delete for good',
+    () => {
+      if ($('bv').open) $('bv').close();
+      wipeBin(L);
+    },
+  );
+$('cf').addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (e.target === $('cf') || e.target.closest('#cfn')) $('cf').close();
+  else if (e.target.closest('#cfb')) {
+    $('cf').close();
+    cfy && cfy();
+    cfy = null;
+  }
+});
+$('bv').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const b = e.target.closest('button');
+  if (e.target === $('bv') || (b && b.id === 'bvx')) $('bv').close();
+  else if (b && b.id === 'bvr') {
+    $('bv').close();
+    fromBin([bv]);
+    toast('Restored');
+  } else if (b && b.id === 'bvd') forGood([bv]);
+});
+Object.assign(A, {
+  trash: () => {
+    selEnd();
+    view === 'trash' ? draw() : go('trash');
+  },
+  empty: () => forGood(shown()),
+  del: () => toBin([cur]),
+});
 /* Choosing several notes: holdT one on a phone, or use the circle on its corner with a mouse */
-const SEL=new Set;let selAt='',quietUp=0;const slc=n=>SEL.has(n.id)?' pkd':'',tickIco='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.500 12.500 3.700 3.700 7.500-8"/></svg>';
-const picked=()=>{const P=view==='trash'?BIN:N,m=new Map(P.map(n=>[n.id,n]));return[...SEL].map(i=>m.get(i)).filter(Boolean)},onPage=()=>view==='trash'?binHits():hits().filter(n=>view!=='index'||!gf||kind(n)===gf);
-function selPaint(){const n=SEL.size,b=$('sbar');document.body.classList.toggle('sel8',!!n);document.querySelectorAll('#v [data-n]').forEach(e=>{const o=SEL.has(e.dataset.n);e.classList.toggle('pkd',o);if(n)e.setAttribute('aria-pressed',o);else e.removeAttribute('aria-pressed')});
- if(!n){b.hidden=true;return}const all=onPage(),full=all.length&&all.every(x=>SEL.has(x.id)),T=(k,i,l,x='')=>`<button data-sb="${k}" ${x}>${i}<span>${l}</span></button>`,P=picked(),pins=P.every(x=>x.pin);
- b.innerHTML=`<button class="ic" data-sb="x" aria-label="Stop selecting">${ico('cross')}</button><strong aria-live="polite">${n} selected</strong><div>${T('all',XI.all,full?'None':'All')}${view==='trash'?T('back',XI.back,'Restore')+T('kill',ico('bin'),'Delete'):T('pin',ico('pin'),pins?'Unpin':'Pin')+T('tag',XI.tag,'Tag')+T('col',XI.col,'Collect')+T('out',XI.out,'Export')+T('del',ico('bin'),'Delete')}</div>`;b.hidden=false}
-const selEnd=()=>{if(SEL.size){SEL.clear();selPaint()}selAt=''},selTog=(id,on)=>{(on===undefined?!SEL.has(id):on)?SEL.add(id):SEL.delete(id);selAt=id};
-const XI=Object.fromEntries(Object.entries({plus:'<path d="M12 5v14M5 12h14"/>',next:'<path d="M4 12a8 8 0 0 1 14-5.300M20 4v4.500h-4.500M20 12a8 8 0 0 1-14 5.300M4 20v-4.500h4.500"/>',col:'<path d="M4 5h9M4 10h9M4 15h5M17 11v8M13 15h8"/>',all:'<circle cx="12" cy="12" r="9"/><path d="m8 12.500 2.700 2.700L16 9.500"/>',tag:'<path d="M3 12V4.500A1.500 1.500 0 0 1 4.500 3H12l9 9-9 9zM7.500 7.500h.01"/>',out:'<path d="M12 15V4M7.500 8 12 3.500 16.500 8M5 13v5.500A1.500 1.500 0 0 0 6.500 20h11a1.500 1.500 0 0 0 1.500-1.500V13"/>',back:'<path d="M4 9h10a5.500 5.500 0 0 1 0 11H8M8 5 4 9l4 4"/>',gdoc:'<path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h5"/>',word:'<path d="M6 3h8l5 5v13H6zM14 3v5h5M9 12l1.300 5L12 13l1.700 4 1.300-5"/>',pdf:'<path d="M6 3h8l5 5v13H6zM14 3v5h5M12.500 11v6M10 14.700l2.500 2.500 2.500-2.500"/>',print:'<path d="M7 9V3h10v6M7 17H4v-6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6h-3M7 14h10v7H7z"/>',zip:'<path d="M4 4h16v5H4zM5.500 9v11h13V9M10 13h4"/>'}).map(([k,v])=>[k,`<svg viewBox="0 0 24 24" aria-hidden="true">${v}</svg>`]));
-document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('#v [data-n]');if(!c)return;const id=c.dataset.n,stop=()=>{e.preventDefault();e.stopPropagation()};if(quietUp){quietUp=0;stop();return}if(c.closest('#ms'))return;
- const tk=e.target.closest('.tk');if(e.shiftKey&&SEL.size){stop();const E=[...document.querySelectorAll('#v [data-n]')].map(x=>x.dataset.n),O=onPage().map(n=>n.id),L=O.includes(selAt)&&O.includes(id)?O:E,a=L.indexOf(selAt),b=L.indexOf(id);if(a<0)selTog(id,true);else for(let i=Math.min(a,b);i<=Math.max(a,b);i++)SEL.add(L[i]);selAt=id;selPaint();return}
- if(tk||SEL.size||e.ctrlKey||e.metaKey){stop();selTog(id);selPaint();return}if(view==='trash'){stop();binOpen(id)}},true);
-let holdT=0,hx=0,hy=0;const letGo=()=>{clearTimeout(holdT);holdT=0};
-document.addEventListener('pointerdown',e=>{quietUp=0;letGo();if(e.pointerType==='mouse')return;const c=e.target.closest&&e.target.closest('#v [data-n]');if(!c||c.closest('#ms'))return;hx=e.clientX;hy=e.clientY;holdT=setTimeout(()=>{holdT=0;quietUp=1;selTog(c.dataset.n);selPaint();try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}},430)},{passive:true});
-document.addEventListener('pointermove',e=>{if(holdT&&Math.hypot(e.clientX-hx,e.clientY-hy)>10)letGo()},{passive:true});for(const k of['pointerup','pointercancel'])document.addEventListener(k,()=>{letGo();if(quietUp)setTimeout(()=>quietUp=0,350)},{passive:true});addEventListener('scroll',letGo,{passive:true});
-document.addEventListener('contextmenu',e=>{const c=e.target.closest&&e.target.closest('#v [data-n]');if(c&&(holdT||quietUp||matchMedia('(pointer:coarse)').matches))e.preventDefault()});
-document.addEventListener('keydown',e=>{const t=e.target;if(document.querySelector('dialog:modal')||/INPUT|TEXTAREA/.test(t.tagName))return;const c=t.closest&&t.closest('#v [data-n]');if(c&&!c.closest('#ms')&&((e.key==='Enter'||e.key===' ')&&(SEL.size||view==='trash')||e.key==='x')){e.preventDefault();e.stopPropagation();if(SEL.size||e.key==='x'){selTog(c.dataset.n);selPaint()}else binOpen(c.dataset.n);return}
- if(!SEL.size)return;if(e.key==='Escape'){e.stopPropagation();selEnd()}else if(e.key==='a'&&(e.ctrlKey||e.metaKey)){e.preventDefault();onPage().forEach(n=>SEL.add(n.id));selPaint()}else if(e.key==='Delete'){e.preventDefault();view==='trash'?forGood(picked()):toBin(picked())}},true);
-addEventListener('hashchange',selEnd);
-$('sbar').addEventListener('click',e=>{const b=e.target.closest('[data-sb]');if(!b)return;e.stopPropagation();const k=b.dataset.sb,P=picked();if(k==='x')selEnd();else if(k==='all'){const L=onPage(),f=L.every(n=>SEL.has(n.id));L.forEach(n=>f?SEL.delete(n.id):SEL.add(n.id));selPaint()}
- else if(k==='pin'){const on=!P.every(n=>n.pin);P.forEach(n=>n.pin=on?1:0);selEnd();save();draw();toast(P.length===1?(on?'Pinned':'Unpinned'):`${P.length} notes ${on?'pinned':'unpinned'}`)}
- else if(k==='del')toBin(P);else if(k==='back'){fromBin(P);toast(P.length===1?'Restored':`${P.length} notes restored`)}else if(k==='kill')forGood(P);else if(k==='out')expOpen(P);else if(k==='tag')tagOpen(P);else if(k==='col')collect(P)});
+const SEL = new Set();
+let selAt = '',
+  quietUp = 0;
+const slc = (n) => (SEL.has(n.id) ? ' pkd' : ''),
+  tickIco = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.500 12.500 3.700 3.700 7.500-8"/></svg>';
+const picked = () => {
+    const P = view === 'trash' ? BIN : N,
+      m = new Map(P.map((n) => [n.id, n]));
+    return [...SEL].map((i) => m.get(i)).filter(Boolean);
+  },
+  onPage = () =>
+    view === 'trash' ? binHits() : hits().filter((n) => view !== 'index' || !gf || kind(n) === gf);
+function selPaint() {
+  const n = SEL.size,
+    b = $('sbar');
+  document.body.classList.toggle('sel8', !!n);
+  document.querySelectorAll('#v [data-n]').forEach((e) => {
+    const o = SEL.has(e.dataset.n);
+    e.classList.toggle('pkd', o);
+    if (n) e.setAttribute('aria-pressed', o);
+    else e.removeAttribute('aria-pressed');
+  });
+  if (!n) {
+    b.hidden = true;
+    return;
+  }
+  const all = onPage(),
+    full = all.length && all.every((x) => SEL.has(x.id)),
+    T = (k, i, l, x = '') => `<button data-sb="${k}" ${x}>${i}<span>${l}</span></button>`,
+    P = picked(),
+    pins = P.every((x) => x.pin);
+  b.innerHTML = `<button class="ic" data-sb="x" aria-label="Stop selecting">${ico('cross')}</button><strong aria-live="polite">${n} selected</strong><div>${T('all', XI.all, full ? 'None' : 'All')}${view === 'trash' ? T('back', XI.back, 'Restore') + T('kill', ico('bin'), 'Delete') : T('pin', ico('pin'), pins ? 'Unpin' : 'Pin') + T('tag', XI.tag, 'Tag') + T('col', XI.col, 'Collect') + T('out', XI.out, 'Export') + T('del', ico('bin'), 'Delete')}</div>`;
+  b.hidden = false;
+}
+const selEnd = () => {
+    if (SEL.size) {
+      SEL.clear();
+      selPaint();
+    }
+    selAt = '';
+  },
+  selTog = (id, on) => {
+    (on === undefined ? !SEL.has(id) : on) ? SEL.add(id) : SEL.delete(id);
+    selAt = id;
+  };
+const XI = Object.fromEntries(
+  Object.entries({
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    next: '<path d="M4 12a8 8 0 0 1 14-5.300M20 4v4.500h-4.500M20 12a8 8 0 0 1-14 5.300M4 20v-4.500h4.500"/>',
+    col: '<path d="M4 5h9M4 10h9M4 15h5M17 11v8M13 15h8"/>',
+    all: '<circle cx="12" cy="12" r="9"/><path d="m8 12.500 2.700 2.700L16 9.500"/>',
+    tag: '<path d="M3 12V4.500A1.500 1.500 0 0 1 4.500 3H12l9 9-9 9zM7.500 7.500h.01"/>',
+    out: '<path d="M12 15V4M7.500 8 12 3.500 16.500 8M5 13v5.500A1.500 1.500 0 0 0 6.500 20h11a1.500 1.500 0 0 0 1.500-1.500V13"/>',
+    back: '<path d="M4 9h10a5.500 5.500 0 0 1 0 11H8M8 5 4 9l4 4"/>',
+    gdoc: '<path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h5"/>',
+    word: '<path d="M6 3h8l5 5v13H6zM14 3v5h5M9 12l1.300 5L12 13l1.700 4 1.300-5"/>',
+    pdf: '<path d="M6 3h8l5 5v13H6zM14 3v5h5M12.500 11v6M10 14.700l2.500 2.500 2.500-2.500"/>',
+    print: '<path d="M7 9V3h10v6M7 17H4v-6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6h-3M7 14h10v7H7z"/>',
+    zip: '<path d="M4 4h16v5H4zM5.500 9v11h13V9M10 13h4"/>',
+  }).map(([k, v]) => [k, `<svg viewBox="0 0 24 24" aria-hidden="true">${v}</svg>`]),
+);
+document.addEventListener(
+  'click',
+  (e) => {
+    const c = e.target.closest && e.target.closest('#v [data-n]');
+    if (!c) return;
+    const id = c.dataset.n,
+      stop = () => {
+        e.preventDefault();
+        e.stopPropagation();
+      };
+    if (quietUp) {
+      quietUp = 0;
+      stop();
+      return;
+    }
+    if (c.closest('#ms')) return;
+    const tk = e.target.closest('.tk');
+    if (e.shiftKey && SEL.size) {
+      stop();
+      const E = [...document.querySelectorAll('#v [data-n]')].map((x) => x.dataset.n),
+        O = onPage().map((n) => n.id),
+        L = O.includes(selAt) && O.includes(id) ? O : E,
+        a = L.indexOf(selAt),
+        b = L.indexOf(id);
+      if (a < 0) selTog(id, true);
+      else for (let i = Math.min(a, b); i <= Math.max(a, b); i++) SEL.add(L[i]);
+      selAt = id;
+      selPaint();
+      return;
+    }
+    if (tk || SEL.size || e.ctrlKey || e.metaKey) {
+      stop();
+      selTog(id);
+      selPaint();
+      return;
+    }
+    if (view === 'trash') {
+      stop();
+      binOpen(id);
+    }
+  },
+  true,
+);
+let holdT = 0,
+  hx = 0,
+  hy = 0;
+const letGo = () => {
+  clearTimeout(holdT);
+  holdT = 0;
+};
+document.addEventListener(
+  'pointerdown',
+  (e) => {
+    quietUp = 0;
+    letGo();
+    if (e.pointerType === 'mouse') return;
+    const c = e.target.closest && e.target.closest('#v [data-n]');
+    if (!c || c.closest('#ms')) return;
+    hx = e.clientX;
+    hy = e.clientY;
+    holdT = setTimeout(() => {
+      holdT = 0;
+      quietUp = 1;
+      selTog(c.dataset.n);
+      selPaint();
+      try {
+        navigator.vibrate && navigator.vibrate(12);
+      } catch (x) {}
+    }, 430);
+  },
+  { passive: true },
+);
+document.addEventListener(
+  'pointermove',
+  (e) => {
+    if (holdT && Math.hypot(e.clientX - hx, e.clientY - hy) > 10) letGo();
+  },
+  { passive: true },
+);
+for (const k of ['pointerup', 'pointercancel'])
+  document.addEventListener(
+    k,
+    () => {
+      letGo();
+      if (quietUp) setTimeout(() => (quietUp = 0), 350);
+    },
+    { passive: true },
+  );
+addEventListener('scroll', letGo, { passive: true });
+document.addEventListener('contextmenu', (e) => {
+  const c = e.target.closest && e.target.closest('#v [data-n]');
+  if (c && (holdT || quietUp || matchMedia('(pointer:coarse)').matches)) e.preventDefault();
+});
+document.addEventListener(
+  'keydown',
+  (e) => {
+    const t = e.target;
+    if (document.querySelector('dialog:modal') || /INPUT|TEXTAREA/.test(t.tagName)) return;
+    const c = t.closest && t.closest('#v [data-n]');
+    if (
+      c &&
+      !c.closest('#ms') &&
+      (((e.key === 'Enter' || e.key === ' ') && (SEL.size || view === 'trash')) || e.key === 'x')
+    ) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (SEL.size || e.key === 'x') {
+        selTog(c.dataset.n);
+        selPaint();
+      } else binOpen(c.dataset.n);
+      return;
+    }
+    if (!SEL.size) return;
+    if (e.key === 'Escape') {
+      e.stopPropagation();
+      selEnd();
+    } else if (e.key === 'a' && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      onPage().forEach((n) => SEL.add(n.id));
+      selPaint();
+    } else if (e.key === 'Delete') {
+      e.preventDefault();
+      view === 'trash' ? forGood(picked()) : toBin(picked());
+    }
+  },
+  true,
+);
+addEventListener('hashchange', selEnd);
+$('sbar').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-sb]');
+  if (!b) return;
+  e.stopPropagation();
+  const k = b.dataset.sb,
+    P = picked();
+  if (k === 'x') selEnd();
+  else if (k === 'all') {
+    const L = onPage(),
+      f = L.every((n) => SEL.has(n.id));
+    L.forEach((n) => (f ? SEL.delete(n.id) : SEL.add(n.id)));
+    selPaint();
+  } else if (k === 'pin') {
+    const on = !P.every((n) => n.pin);
+    P.forEach((n) => (n.pin = on ? 1 : 0));
+    selEnd();
+    save();
+    draw();
+    toast(P.length === 1 ? (on ? 'Pinned' : 'Unpinned') : `${P.length} notes ${on ? 'pinned' : 'unpinned'}`);
+  } else if (k === 'del') toBin(P);
+  else if (k === 'back') {
+    fromBin(P);
+    toast(P.length === 1 ? 'Restored' : `${P.length} notes restored`);
+  } else if (k === 'kill') forGood(P);
+  else if (k === 'out') expOpen(P);
+  else if (k === 'tag') tagOpen(P);
+  else if (k === 'col') collect(P);
+});
 /* One tag for many notes */
-let TG=[];const tagList=()=>{const w=tagf($('tgi').value),L=allTags().map(x=>x[0]).filter(t=>!w||t.includes(w)).slice(0,14),new1=w&&!L.includes(w);$('tgc').innerHTML=(new1?`<button class="chip" data-tg="${esc(w)}">New tag: ${esc(w)}</button>`:'')+L.map(t=>{const c=TG.filter(n=>tagsOf(n).includes(t)).length;return`<button class="chip" data-tg="${esc(t)}" aria-pressed="${c===TG.length}" style="${col(t)}">${esc(t)}${c?`<small>${c===TG.length?'on all':'on '+c}</small>`:''}</button>`}).join('')};
-function tagOpen(P){P=P.filter(n=>!n.lk);if(!P.length){toast('Locked notes keep their tags inside.');return}TG=P;$('tgh').textContent=P.length===1?'Tag this note':`Tag ${P.length} notes`;$('tgi').value='';tagList();$('tgd').showModal()}
-function tagDo(t){if(!t)return;const had=TG.filter(n=>tagsOf(n).includes(t)),off=had.length===TG.length,ch=off?TG.filter(n=>n.g.includes(t)):TG.filter(n=>!tagsOf(n).includes(t));ch.forEach(n=>n.g=off?n.g.filter(x=>x!==t):[...n.g,t]);$('tgd').close();selEnd();save();draw();if(cur)ed();toast(off?`Removed ${t}`:`Tagged ${t}`,()=>{ch.forEach(n=>n.g=off?[...n.g,t]:n.g.filter(x=>x!==t));save();draw()})}
-$('tgi').oninput=tagList;$('tgi').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();tagDo(tagf($('tgi').value))}};$('tgd').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(e.target===$('tgd')||b&&b.dataset.tg===undefined)$('tgd').close();else if(b)tagDo(b.dataset.tg)});
+let TG = [];
+const tagList = () => {
+  const w = tagf($('tgi').value),
+    L = allTags()
+      .map((x) => x[0])
+      .filter((t) => !w || t.includes(w))
+      .slice(0, 14),
+    new1 = w && !L.includes(w);
+  $('tgc').innerHTML =
+    (new1 ? `<button class="chip" data-tg="${esc(w)}">New tag: ${esc(w)}</button>` : '') +
+    L.map((t) => {
+      const c = TG.filter((n) => tagsOf(n).includes(t)).length;
+      return `<button class="chip" data-tg="${esc(t)}" aria-pressed="${c === TG.length}" style="${col(t)}">${esc(t)}${c ? `<small>${c === TG.length ? 'on all' : 'on ' + c}</small>` : ''}</button>`;
+    }).join('');
+};
+function tagOpen(P) {
+  P = P.filter((n) => !n.lk);
+  if (!P.length) {
+    toast('Locked notes keep their tags inside.');
+    return;
+  }
+  TG = P;
+  $('tgh').textContent = P.length === 1 ? 'Tag this note' : `Tag ${P.length} notes`;
+  $('tgi').value = '';
+  tagList();
+  $('tgd').showModal();
+}
+function tagDo(t) {
+  if (!t) return;
+  const had = TG.filter((n) => tagsOf(n).includes(t)),
+    off = had.length === TG.length,
+    ch = off ? TG.filter((n) => n.g.includes(t)) : TG.filter((n) => !tagsOf(n).includes(t));
+  ch.forEach((n) => (n.g = off ? n.g.filter((x) => x !== t) : [...n.g, t]));
+  $('tgd').close();
+  selEnd();
+  save();
+  draw();
+  if (cur) ed();
+  toast(off ? `Removed ${t}` : `Tagged ${t}`, () => {
+    ch.forEach((n) => (n.g = off ? [...n.g, t] : n.g.filter((x) => x !== t)));
+    save();
+    draw();
+  });
+}
+$('tgi').oninput = tagList;
+$('tgi').onkeydown = (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    tagDo(tagf($('tgi').value));
+  }
+};
+$('tgd').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const b = e.target.closest('button');
+  if (e.target === $('tgd') || (b && b.dataset.tg === undefined)) $('tgd').close();
+  else if (b) tagDo(b.dataset.tg);
+});
 /* Search that forgives: accents, Arabic and Kurdish letter variants, and small typing mistakes */
-const FOLDL={'ك':'ک','ي':'ی','ى':'ی','ې':'ی','ێ':'ی','ة':'ه','ە':'ه','ۆ':'و','ۇ':'و','ڕ':'ر','ڵ':'ل','ڤ':'ف','ٱ':'ا','ß':'ss','ø':'o','ł':'l','đ':'d','ı':'i','’':"'"},norm8=s=>s.toLowerCase().normalize('NFKD').replace(/[\p{M}\u0640\u200b-\u200f]/gu,'').replace(/[كيىېێةەۆۇڕڵڤٱßøłđı’]/g,c=>FOLDL[c]);
-const nx8=n=>{const g=tagsOf(n).join(' ');if(n._xb!==n.b||n._xt!==n.t||n._xg!==g){n._xb=n.b;n._xt=n.t;n._xg=g;n._x1=norm8(n.t);n._x2=norm8(n.t+' '+n.b+' '+tagsOf(n).map(t=>'#'+t).join(' '))}return n._x2};
-let fk='',fy=0,fixq='',FXN=-1,FXV=null;const FXC=new Map;
-const near8=(a,b,k)=>{if(Math.abs(a.length-b.length)>k)return 9;let p=null,c=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const d=[i];let m=i;for(let j=1;j<=b.length;j++){d[j]=Math.min(c[j]+1,d[j-1]+1,c[j-1]+(a[i-1]===b[j-1]?0:1));if(p&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[j]=Math.min(d[j],p[j-2]+1);if(d[j]<m)m=d[j]}if(m>k)return 9;p=c;c=d}return c[b.length]};
-function guess8(w){if(w.length<4||/^[#\d]/.test(w))return'';if(FXN!==N.length){FXN=N.length;FXC.clear();FXV=new Map;for(const n of N)for(const x of new Set(nx8(n).match(/[\p{L}\p{N}]{3,}/gu)||[]))FXV.set(x,(FXV.get(x)||0)+1)}if(FXC.has(w))return FXC.get(w);const k=w.length>7?2:1;let b='',bs=9;for(const[x,c]of FXV){if(Math.abs(x.length-w.length)>k)continue;const d=near8(w,x,k);if(d<=k){const s=d-Math.min(.9,c/200)+(x[0]===w[0]?0:.5);if(s<bs){bs=s;b=x}}}FXC.set(w,b);return b}
-const terms8=()=>norm8(q).split(/\s+/).filter(Boolean),flt8=n=>(!fy||new Date(made(n)).getFullYear()===fy)&&(!fk||(fk==='@photo'?!!n.img:fk==='@voice'?!!n.audio:fk==='@list'?/^\s*[-*] \[/m.test(n.b):fk==='@lock'?!!n.lk:tagsOf(n).includes(fk)));
-let TM=[];function seek8(P,ask=q){let w=norm8(ask).split(/\s+/).filter(Boolean);let L=P.filter(n=>w.every(x=>nx8(n).includes(x)));fixq='';if(!L.length&&w.length){const v=w.map(x=>P.some(n=>nx8(n).includes(x))?x:guess8(x)||x);if(v.join()!==w.join()){const M=P.filter(n=>v.every(x=>nx8(n).includes(x)));if(M.length){L=M;fixq=v.join(' ');w=v}}}TM=w;if(w.length){const s=n=>w.every(x=>n._x1.includes(x))?2:w.some(x=>n._x1.includes(x))?1:0;return L.sort((a,b)=>s(b)-s(a)||b.at-a.at)}return L.sort((a,b)=>b.at-a.at)}
-const hits=()=>seek8(N.filter(n=>(!tag||tagsOf(n).includes(tag))&&flt8(n)));
-const lit8=s=>{let o='',i=0;for(const m of s.matchAll(/[\p{L}\p{N}\p{M}\u200c'’_-]+/gu)){const w=norm8(m[0]);if(TM.some(t=>w.includes(t.replace(/^#/,'')))){o+=esc(s.slice(i,m.index))+'<mark>'+esc(m[0])+'</mark>';i=m.index+m[0].length}}return o+esc(s.slice(i))};
+const FOLDL = {
+    ك: 'ک',
+    ي: 'ی',
+    ى: 'ی',
+    ې: 'ی',
+    ێ: 'ی',
+    ة: 'ه',
+    ە: 'ه',
+    ۆ: 'و',
+    ۇ: 'و',
+    ڕ: 'ر',
+    ڵ: 'ل',
+    ڤ: 'ف',
+    ٱ: 'ا',
+    ß: 'ss',
+    ø: 'o',
+    ł: 'l',
+    đ: 'd',
+    ı: 'i',
+    '’': "'",
+  },
+  norm8 = (s) =>
+    s
+      .toLowerCase()
+      .normalize('NFKD')
+      .replace(/[\p{M}\u0640\u200b-\u200f]/gu, '')
+      .replace(/[كيىېێةەۆۇڕڵڤٱßøłđı’]/g, (c) => FOLDL[c]);
+const nx8 = (n) => {
+  const g = tagsOf(n).join(' ');
+  if (n._xb !== n.b || n._xt !== n.t || n._xg !== g) {
+    n._xb = n.b;
+    n._xt = n.t;
+    n._xg = g;
+    n._x1 = norm8(n.t);
+    n._x2 = norm8(
+      n.t +
+        ' ' +
+        n.b +
+        ' ' +
+        tagsOf(n)
+          .map((t) => '#' + t)
+          .join(' '),
+    );
+  }
+  return n._x2;
+};
+let fk = '',
+  fy = 0,
+  fixq = '',
+  FXN = -1,
+  FXV = null;
+const FXC = new Map();
+const near8 = (a, b, k) => {
+  if (Math.abs(a.length - b.length) > k) return 9;
+  let p = null,
+    c = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const d = [i];
+    let m = i;
+    for (let j = 1; j <= b.length; j++) {
+      d[j] = Math.min(c[j] + 1, d[j - 1] + 1, c[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (p && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1])
+        d[j] = Math.min(d[j], p[j - 2] + 1);
+      if (d[j] < m) m = d[j];
+    }
+    if (m > k) return 9;
+    p = c;
+    c = d;
+  }
+  return c[b.length];
+};
+function guess8(w) {
+  if (w.length < 4 || /^[#\d]/.test(w)) return '';
+  if (FXN !== N.length) {
+    FXN = N.length;
+    FXC.clear();
+    FXV = new Map();
+    for (const n of N)
+      for (const x of new Set(nx8(n).match(/[\p{L}\p{N}]{3,}/gu) || [])) FXV.set(x, (FXV.get(x) || 0) + 1);
+  }
+  if (FXC.has(w)) return FXC.get(w);
+  const k = w.length > 7 ? 2 : 1;
+  let b = '',
+    bs = 9;
+  for (const [x, c] of FXV) {
+    if (Math.abs(x.length - w.length) > k) continue;
+    const d = near8(w, x, k);
+    if (d <= k) {
+      const s = d - Math.min(0.9, c / 200) + (x[0] === w[0] ? 0 : 0.5);
+      if (s < bs) {
+        bs = s;
+        b = x;
+      }
+    }
+  }
+  FXC.set(w, b);
+  return b;
+}
+const terms8 = () => norm8(q).split(/\s+/).filter(Boolean),
+  flt8 = (n) =>
+    (!fy || new Date(made(n)).getFullYear() === fy) &&
+    (!fk ||
+      (fk === '@photo'
+        ? !!n.img
+        : fk === '@voice'
+          ? !!n.audio
+          : fk === '@list'
+            ? /^\s*[-*] \[/m.test(n.b)
+            : fk === '@lock'
+              ? !!n.lk
+              : tagsOf(n).includes(fk)));
+let TM = [];
+function seek8(P, ask = q) {
+  let w = norm8(ask).split(/\s+/).filter(Boolean);
+  let L = P.filter((n) => w.every((x) => nx8(n).includes(x)));
+  fixq = '';
+  if (!L.length && w.length) {
+    const v = w.map((x) => (P.some((n) => nx8(n).includes(x)) ? x : guess8(x) || x));
+    if (v.join() !== w.join()) {
+      const M = P.filter((n) => v.every((x) => nx8(n).includes(x)));
+      if (M.length) {
+        L = M;
+        fixq = v.join(' ');
+        w = v;
+      }
+    }
+  }
+  TM = w;
+  if (w.length) {
+    const s = (n) => (w.every((x) => n._x1.includes(x)) ? 2 : w.some((x) => n._x1.includes(x)) ? 1 : 0);
+    return L.sort((a, b) => s(b) - s(a) || b.at - a.at);
+  }
+  return L.sort((a, b) => b.at - a.at);
+}
+const hits = () => seek8(N.filter((n) => (!tag || tagsOf(n).includes(tag)) && flt8(n)));
+const lit8 = (s) => {
+  let o = '',
+    i = 0;
+  for (const m of s.matchAll(/[\p{L}\p{N}\p{M}\u200c'’_-]+/gu)) {
+    const w = norm8(m[0]);
+    if (TM.some((t) => w.includes(t.replace(/^#/, '')))) {
+      o += esc(s.slice(i, m.index)) + '<mark>' + esc(m[0]) + '</mark>';
+      i = m.index + m[0].length;
+    }
+  }
+  return o + esc(s.slice(i));
+};
 // The lines around the first place where the words are
-function hitline(n){const s=n.b.replace(/\[\[|\]\]|[*`]|^\s*(#{1,4}|>|[-*])\s/gm,'');let at=-1;for(const m of s.matchAll(/[\p{L}\p{N}\p{M}\u200c'’_-]+/gu))if(TM.some(t=>norm8(m[0]).includes(t))){at=m.index;break}if(at<0)return esc(s.slice(0,170)).replace(/\n+/g,'<br>');let a=s.lastIndexOf('\n',at)+1;if(at-a>70)a=s.indexOf(' ',at-60)+1||at;return(a?'… ':'')+lit8(s.slice(a,a+190).trim()).replace(/\n+/g,'<br>')+(a+190<s.length?' …':'')}
-function fltDraw(L){const e=$('flt'),on=q||fk||fy,show=(view==='notes'||view==='index')&&(on||document.activeElement===$('q')||e.contains(document.activeElement));e.hidden=!show;if(!show)return;const have=new Set(N.flatMap(n=>tagsOf(n))),ys=[...new Set(N.map(n=>new Date(made(n)).getFullYear()))].sort((a,b)=>b-a),op=(v,l,s)=>`<option value="${esc(v)}" ${String(s)===String(v)?'selected':''}>${esc(l)}</option>`,nm={'story-idea':'Story ideas','story':'Stories','dream-log':'Dreams','journal':'Journal'};
- e.innerHTML=`<select id="fks" aria-label="Kind" class="${fk?'on':''}">${op('','Any kind',fk)}${KF.filter(k=>have.has(k)).map(k=>op(k,nm[k]||k[0].toUpperCase()+k.slice(1)+'s',fk)).join('')}${N.some(n=>n.img)?op('@photo','With a photo',fk):''}${N.some(n=>n.audio)?op('@voice','With a recording',fk):''}${op('@list','Tick lists',fk)}${N.some(n=>n.lk)?op('@lock','Locked',fk):''}</select><select id="fys" aria-label="Year" class="${fy?'on':''}">${op(0,'Any year',fy)}${ys.map(y=>op(y,y,fy)).join('')}</select>${on?`<span role="status">${L.length?(fixq?`No exact match. Showing <b dir="auto">${esc(fixq)}</b>, `:'')+`${L.length} ${L.length===1?'note':'notes'}`:'Nothing found'}</span><button class="b" id="fxc">Clear</button>`:''}`}
-$('flt').addEventListener('change',e=>{if(e.target.id==='fks')fk=e.target.value;else fy=+e.target.value;draw()});$('flt').addEventListener('click',e=>{if(e.target.id==='fxc'){fk='';fy=0;q='';$('q').value='';draw()}});$('q').addEventListener('focus',()=>fltDraw(hits()));$('q').addEventListener('blur',()=>setTimeout(()=>{if(!q&&!fk&&!fy&&!$('flt').contains(document.activeElement))$('flt').hidden=true},180));
-let qt8=0;$('q').oninput=()=>{clearTimeout(qt8);qt8=setTimeout(()=>{q=$('q').value;draw()},N.length>600?110:0)};
+function hitline(n) {
+  const s = n.b.replace(/\[\[|\]\]|[*`]|^\s*(#{1,4}|>|[-*])\s/gm, '');
+  let at = -1;
+  for (const m of s.matchAll(/[\p{L}\p{N}\p{M}\u200c'’_-]+/gu))
+    if (TM.some((t) => norm8(m[0]).includes(t))) {
+      at = m.index;
+      break;
+    }
+  if (at < 0) return esc(s.slice(0, 170)).replace(/\n+/g, '<br>');
+  let a = s.lastIndexOf('\n', at) + 1;
+  if (at - a > 70) a = s.indexOf(' ', at - 60) + 1 || at;
+  return (
+    (a ? '… ' : '') +
+    lit8(s.slice(a, a + 190).trim()).replace(/\n+/g, '<br>') +
+    (a + 190 < s.length ? ' …' : '')
+  );
+}
+function fltDraw(L) {
+  const e = $('flt'),
+    on = q || fk || fy,
+    show =
+      (view === 'notes' || view === 'index') &&
+      (on || document.activeElement === $('q') || e.contains(document.activeElement));
+  e.hidden = !show;
+  if (!show) return;
+  const have = new Set(N.flatMap((n) => tagsOf(n))),
+    ys = [...new Set(N.map((n) => new Date(made(n)).getFullYear()))].sort((a, b) => b - a),
+    op = (v, l, s) =>
+      `<option value="${esc(v)}" ${String(s) === String(v) ? 'selected' : ''}>${esc(l)}</option>`,
+    nm = { 'story-idea': 'Story ideas', story: 'Stories', 'dream-log': 'Dreams', journal: 'Journal' };
+  e.innerHTML = `<select id="fks" aria-label="Kind" class="${fk ? 'on' : ''}">${op('', 'Any kind', fk)}${KF.filter(
+    (k) => have.has(k),
+  )
+    .map((k) => op(k, nm[k] || k[0].toUpperCase() + k.slice(1) + 's', fk))
+    .join(
+      '',
+    )}${N.some((n) => n.img) ? op('@photo', 'With a photo', fk) : ''}${N.some((n) => n.audio) ? op('@voice', 'With a recording', fk) : ''}${op('@list', 'Tick lists', fk)}${N.some((n) => n.lk) ? op('@lock', 'Locked', fk) : ''}</select><select id="fys" aria-label="Year" class="${fy ? 'on' : ''}">${op(0, 'Any year', fy)}${ys.map((y) => op(y, y, fy)).join('')}</select>${on ? `<span role="status">${L.length ? (fixq ? `No exact match. Showing <b dir="auto">${esc(fixq)}</b>, ` : '') + `${L.length} ${L.length === 1 ? 'note' : 'notes'}` : 'Nothing found'}</span><button class="b" id="fxc">Clear</button>` : ''}`;
+}
+$('flt').addEventListener('change', (e) => {
+  if (e.target.id === 'fks') fk = e.target.value;
+  else fy = +e.target.value;
+  draw();
+});
+$('flt').addEventListener('click', (e) => {
+  if (e.target.id === 'fxc') {
+    fk = '';
+    fy = 0;
+    q = '';
+    $('q').value = '';
+    draw();
+  }
+});
+$('q').addEventListener('focus', () => fltDraw(hits()));
+$('q').addEventListener('blur', () =>
+  setTimeout(() => {
+    if (!q && !fk && !fy && !$('flt').contains(document.activeElement)) $('flt').hidden = true;
+  }, 180),
+);
+let qt8 = 0;
+$('q').oninput = () => {
+  clearTimeout(qt8);
+  qt8 = setTimeout(
+    () => {
+      q = $('q').value;
+      draw();
+    },
+    N.length > 600 ? 110 : 0,
+  );
+};
 // The same words light up inside an opened note
-function lamp8(){if(!q||!TM.length||write)return;const w=document.createTreeWalker($('ep'),NodeFilter.SHOW_TEXT),T=[];while(w.nextNode())T.push(w.currentNode);let f=null;for(const t of T){const h=lit8(t.data);if(h.includes('<mark>')){const s=document.createElement('span');s.innerHTML=h;t.replaceWith(s);f=f||s.querySelector('mark')}}return f}
+function lamp8() {
+  if (!q || !TM.length || write) return;
+  const w = document.createTreeWalker($('ep'), NodeFilter.SHOW_TEXT),
+    T = [];
+  while (w.nextNode()) T.push(w.currentNode);
+  let f = null;
+  for (const t of T) {
+    const h = lit8(t.data);
+    if (h.includes('<mark>')) {
+      const s = document.createElement('span');
+      s.innerHTML = h;
+      t.replaceWith(s);
+      f = f || s.querySelector('mark');
+    }
+  }
+  return f;
+}
 /* Similar notes: rare words in common count most */
-let SMN=-1,SMD=null;const tok8=n=>{if(n._kb!==n.b){n._kb=n.b;const m=new Map;for(const w of norm8(n.t+' '+n.b).match(/[\p{L}]{4,}/gu)||[])if(!STOP.has(w)&&!DULL.has(w))m.set(w,(m.get(w)||0)+1);n._kt=m}return n._kt};
-function alike(n,k=4){if(SMN!==N.length){SMN=N.length;SMD=new Map;for(const o of N)for(const w of tok8(o).keys())SMD.set(w,(SMD.get(w)||0)+1)}const idf=w=>Math.log((N.length+1)/((SMD.get(w)||0)+1)),A=tok8(n);if(A.size<3)return[];const wt=(m,w)=>(1+Math.log(m.get(w)))*idf(w),len=m=>{let s=0;for(const w of m.keys())s+=wt(m,w)**2;return Math.sqrt(s)||1},la=len(A),J=new Set(joined(n)),R=[];
- for(const o of N){if(o===n||o.lk||J.has(o))continue;const B=tok8(o);if(B.size<3)continue;let s=0;const c=[];const[S,G]=A.size<B.size?[A,B]:[B,A];for(const w of S.keys())if(G.has(w)&&SMD.get(w)<N.length*.2+2){const v=wt(A,w)*wt(B,w);s+=v;c.push([v,w])}if(c.length<2)continue;if(o._ln===undefined||o._lb!==o.b){o._ln=len(B);o._lb=o.b}s/=la*o._ln;if(s>.09)R.push({o,s,c:c.sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1])})}
- return R.sort((a,b)=>b.s-a.s).slice(0,k)}
-let sit=0;function similar(n){clearTimeout(sit);const e=$('el8');e.innerHTML='';if(write||n.lk)return;sit=setTimeout(()=>{if(cur!==n||write)return;const L=alike(n);if(L.length)e.innerHTML='<h4>Similar notes</h4>'+L.map(({o,c})=>`<button class="mr" data-n="${esc(o.id)}"><b dir="auto">${esc(name(o))}</b><small>${esc(c.slice(0,2).join(', '))}</small></button>`).join('')},260)}
+let SMN = -1,
+  SMD = null;
+const tok8 = (n) => {
+  if (n._kb !== n.b) {
+    n._kb = n.b;
+    const m = new Map();
+    for (const w of norm8(n.t + ' ' + n.b).match(/[\p{L}]{4,}/gu) || [])
+      if (!STOP.has(w) && !DULL.has(w)) m.set(w, (m.get(w) || 0) + 1);
+    n._kt = m;
+  }
+  return n._kt;
+};
+function alike(n, k = 4) {
+  if (SMN !== N.length) {
+    SMN = N.length;
+    SMD = new Map();
+    for (const o of N) for (const w of tok8(o).keys()) SMD.set(w, (SMD.get(w) || 0) + 1);
+  }
+  const idf = (w) => Math.log((N.length + 1) / ((SMD.get(w) || 0) + 1)),
+    A = tok8(n);
+  if (A.size < 3) return [];
+  const wt = (m, w) => (1 + Math.log(m.get(w))) * idf(w),
+    len = (m) => {
+      let s = 0;
+      for (const w of m.keys()) s += wt(m, w) ** 2;
+      return Math.sqrt(s) || 1;
+    },
+    la = len(A),
+    J = new Set(joined(n)),
+    R = [];
+  for (const o of N) {
+    if (o === n || o.lk || J.has(o)) continue;
+    const B = tok8(o);
+    if (B.size < 3) continue;
+    let s = 0;
+    const c = [];
+    const [S, G] = A.size < B.size ? [A, B] : [B, A];
+    for (const w of S.keys())
+      if (G.has(w) && SMD.get(w) < N.length * 0.2 + 2) {
+        const v = wt(A, w) * wt(B, w);
+        s += v;
+        c.push([v, w]);
+      }
+    if (c.length < 2) continue;
+    if (o._ln === undefined || o._lb !== o.b) {
+      o._ln = len(B);
+      o._lb = o.b;
+    }
+    s /= la * o._ln;
+    if (s > 0.09)
+      R.push({
+        o,
+        s,
+        c: c
+          .sort((a, b) => b[0] - a[0])
+          .slice(0, 3)
+          .map((x) => x[1]),
+      });
+  }
+  return R.sort((a, b) => b.s - a.s).slice(0, k);
+}
+let sit = 0;
+function similar(n) {
+  clearTimeout(sit);
+  const e = $('el8');
+  e.innerHTML = '';
+  if (write || n.lk) return;
+  sit = setTimeout(() => {
+    if (cur !== n || write) return;
+    const L = alike(n);
+    if (L.length)
+      e.innerHTML =
+        '<h4>Similar notes</h4>' +
+        L.map(
+          ({ o, c }) =>
+            `<button class="mr" data-n="${esc(o.id)}"><b dir="auto">${esc(name(o))}</b><small>${esc(c.slice(0, 2).join(', '))}</small></button>`,
+        ).join('');
+  }, 260);
+}
 /* On this day */
-function oldDay(){if(q||tag||fk||fy||ls('leaves-day')==='off')return'';const d=new Date,k=d.toDateString();if(ls('leaves-dayx')===k)return'';const Y=d.getFullYear(),ok=n=>!n.lk&&(n.b.trim().length>20||n.img)&&!/^\s*[-*] \[/m.test(n.b),near=n=>{const m=new Date(made(n));if(m.getFullYear()>=Y)return 99;return Math.abs(Math.round((new Date(Y,m.getMonth(),m.getDate())-new Date(Y,d.getMonth(),d.getDate()))/D))};let L=N.filter(n=>ok(n)&&near(n)===0),w='On this day';if(!L.length){L=N.filter(n=>ok(n)&&near(n)<=3);w='Around this day'}if(!L.length)return'';L.sort((a,b)=>made(b)-made(a));const n=L[(Math.floor(d/D)+dayi)%L.length],y=new Date(made(n)).getFullYear();
- return`<section class="otd" aria-label="${w}"><button class="otb" data-n="${esc(n.id)}">${n.img?`<img src="${esc(pic(n))}" alt="">`:''}<span><small>${w} in ${y}</small>${n.t?`<b dir="auto">${esc(n.t)}</b>`:''}<span dir="auto">${esc(snip(n)||name(n))}</span></span></button><span class="otx">${L.length>1?'<button class="ic" data-a="daynext" aria-label="Another one" title="Another one">'+XI.next+'</button>':''}<button class="ic" data-a="dayoff" aria-label="Hide for today" title="Hide for today">${ico('cross')}</button></span></section>`}
-let dayi=0;Object.assign(A,{daynext:()=>{dayi++;draw()},dayoff:()=>{ls('leaves-dayx',new Date().toDateString());draw();toast('Hidden until tomorrow. You can turn it off in Appearance.')}});
-$('look').addEventListener('change',e=>{if(e.target.id==='ldy'){ls('leaves-day',e.target.checked?null:'off');ls('leaves-dayx',null);draw()}});
+function oldDay() {
+  if (q || tag || fk || fy || ls('leaves-day') === 'off') return '';
+  const d = new Date(),
+    k = d.toDateString();
+  if (ls('leaves-dayx') === k) return '';
+  const Y = d.getFullYear(),
+    ok = (n) => !n.lk && (n.b.trim().length > 20 || n.img) && !/^\s*[-*] \[/m.test(n.b),
+    near = (n) => {
+      const m = new Date(made(n));
+      if (m.getFullYear() >= Y) return 99;
+      return Math.abs(
+        Math.round((new Date(Y, m.getMonth(), m.getDate()) - new Date(Y, d.getMonth(), d.getDate())) / D),
+      );
+    };
+  let L = N.filter((n) => ok(n) && near(n) === 0),
+    w = 'On this day';
+  if (!L.length) {
+    L = N.filter((n) => ok(n) && near(n) <= 3);
+    w = 'Around this day';
+  }
+  if (!L.length) return '';
+  L.sort((a, b) => made(b) - made(a));
+  const n = L[(Math.floor(d / D) + dayi) % L.length],
+    y = new Date(made(n)).getFullYear();
+  return `<section class="otd" aria-label="${w}"><button class="otb" data-n="${esc(n.id)}">${n.img ? `<img src="${esc(pic(n))}" alt="">` : ''}<span><small>${w} in ${y}</small>${n.t ? `<b dir="auto">${esc(n.t)}</b>` : ''}<span dir="auto">${esc(snip(n) || name(n))}</span></span></button><span class="otx">${L.length > 1 ? '<button class="ic" data-a="daynext" aria-label="Another one" title="Another one">' + XI.next + '</button>' : ''}<button class="ic" data-a="dayoff" aria-label="Hide for today" title="Hide for today">${ico('cross')}</button></span></section>`;
+}
+let dayi = 0;
+Object.assign(A, {
+  daynext: () => {
+    dayi++;
+    draw();
+  },
+  dayoff: () => {
+    ls('leaves-dayx', new Date().toDateString());
+    draw();
+    toast('Hidden until tomorrow. You can turn it off in Appearance.');
+  },
+});
+$('look').addEventListener('change', (e) => {
+  if (e.target.id === 'ldy') {
+    ls('leaves-day', e.target.checked ? null : 'off');
+    ls('leaves-dayx', null);
+    draw();
+  }
+});
 /* More than one photo in a note. The first stays in n.img, the others are listed in n.im. */
-const PU=new Map,PUL=new Set,meds=n=>[n.img,n.audio,...(n.im||[])].filter(x=>x&&!(x instanceof Blob)),shots=n=>[n.img,...(n.im||[])].filter(Boolean);
-const picOf=(n,d)=>{if(d===n.img)return pic(n);if(PU.has(d.n))return PU.get(d.n);if(!PUL.has(d.n)){PUL.add(d.n);blobIt(d).then(b=>{setTimeout(()=>PUL.delete(d.n),b?0:8000);if(!b)return;PU.set(d.n,URL.createObjectURL(b));if(cur===n&&$('ed').open&&!write)ed();if($('rd').open)rdDraw()})}return BLANK};
-const blobIt=async d=>{let b=await mGet(d.n).catch(()=>null);if(!b&&d.id&&navigator.onLine&&SY.folder)try{b=await(await api('files/'+d.id+'?alt=media')).blob();await mPut(d.n,b)}catch(e){}return b||null};
-async function shrink(f){try{const b=await createImageBitmap(f),k=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',.85))||f}catch(e){return f}}
-async function addShots(n,F){for(const f of F){const b=await shrink(f),d=new Date,p=x=>String(x).padStart(2,'0'),nm=`Photo ${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())} ${Math.random().toString(36).slice(2,6)}.${EXT[b.type]||'jpg'}`;await mPut(nm,b);if(!n.img){n.img={n:nm};n.url=URL.createObjectURL(b)}else{n.im=[...(n.im||[]),{n:nm}];PU.set(nm,URL.createObjectURL(b))}}n.at=Date.now()}
-$('file').multiple=true;$('file').onchange=async()=>{const F=[...$('file').files];$('file').value='';if(!F.length)return;const to=forNote;if(to){await addShots(to,F);save();if(cur===to){stamps();ed()}else draw()}else{const n={id:'n'+Date.now()+Math.random().toString(36).slice(2,6),t:'',b:'',g:tag?[tag]:[],at:Date.now(),made:Date.now()};await addShots(n,F);N.push(n);await saveNow();draw();open(n,false)}};
-let RDG='';const shotsHtml=n=>{const L=shots(n);return L.length?`<div class="shots ${L.length>1?'many':''}">${L.map((d,i)=>`<figure><button data-big="${i}" aria-label="Open photo ${i+1}"><img src="${esc(d instanceof Blob?pic(n):picOf(n,d))}" alt="Photo ${i+1} in this note"></button><figcaption>${SY.folder?`<button data-ocr="${i}" ${RDG?'disabled':''}>${RDG===n.id+i?'Reading it':'Copy its text'}</button>`:''}<button data-rp="${i}">Remove</button></figcaption></figure>`).join('')}</div>`:''};
-function dropShot(n,i){const im=n.img,l=n.im||[],u=n.url;if(i===0){n.img=l[0]||null;n.url=l[0]?PU.get(l[0].n)||null:null;n.im=l.length>1?l.slice(1):null}else n.im=l.length>1?l.filter((_,k)=>k!==i-1):null;touch();ed();toast('Photo removed',()=>{n.img=im;n.im=l.length?l:null;n.url=u;save();cur===n?ed():draw()})}
+const PU = new Map(),
+  PUL = new Set(),
+  meds = (n) => [n.img, n.audio, ...(n.im || [])].filter((x) => x && !(x instanceof Blob)),
+  shots = (n) => [n.img, ...(n.im || [])].filter(Boolean);
+const picOf = (n, d) => {
+  if (d === n.img) return pic(n);
+  if (PU.has(d.n)) return PU.get(d.n);
+  if (!PUL.has(d.n)) {
+    PUL.add(d.n);
+    blobIt(d).then((b) => {
+      setTimeout(() => PUL.delete(d.n), b ? 0 : 8000);
+      if (!b) return;
+      PU.set(d.n, URL.createObjectURL(b));
+      if (cur === n && $('ed').open && !write) ed();
+      if ($('rd').open) rdDraw();
+    });
+  }
+  return BLANK;
+};
+const blobIt = async (d) => {
+  let b = await mGet(d.n).catch(() => null);
+  if (!b && d.id && navigator.onLine && SY.folder)
+    try {
+      b = await (await api('files/' + d.id + '?alt=media')).blob();
+      await mPut(d.n, b);
+    } catch (e) {}
+  return b || null;
+};
+async function shrink(f) {
+  try {
+    const b = await createImageBitmap(f),
+      k = Math.min(1, 1600 / Math.max(b.width, b.height)),
+      c = document.createElement('canvas');
+    c.width = b.width * k;
+    c.height = b.height * k;
+    c.getContext('2d').drawImage(b, 0, 0, c.width, c.height);
+    return (await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.85))) || f;
+  } catch (e) {
+    return f;
+  }
+}
+async function addShots(n, F) {
+  for (const f of F) {
+    const b = await shrink(f),
+      d = new Date(),
+      p = (x) => String(x).padStart(2, '0'),
+      nm = `Photo ${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())} ${Math.random().toString(36).slice(2, 6)}.${EXT[b.type] || 'jpg'}`;
+    await mPut(nm, b);
+    if (!n.img) {
+      n.img = { n: nm };
+      n.url = URL.createObjectURL(b);
+    } else {
+      n.im = [...(n.im || []), { n: nm }];
+      PU.set(nm, URL.createObjectURL(b));
+    }
+  }
+  n.at = Date.now();
+}
+$('file').multiple = true;
+$('file').onchange = async () => {
+  const F = [...$('file').files];
+  $('file').value = '';
+  if (!F.length) return;
+  const to = forNote;
+  if (to) {
+    await addShots(to, F);
+    save();
+    if (cur === to) {
+      stamps();
+      ed();
+    } else draw();
+  } else {
+    const n = {
+      id: 'n' + Date.now() + Math.random().toString(36).slice(2, 6),
+      t: '',
+      b: '',
+      g: tag ? [tag] : [],
+      at: Date.now(),
+      made: Date.now(),
+    };
+    await addShots(n, F);
+    N.push(n);
+    await saveNow();
+    draw();
+    open(n, false);
+  }
+};
+let RDG = '';
+const shotsHtml = (n) => {
+  const L = shots(n);
+  return L.length
+    ? `<div class="shots ${L.length > 1 ? 'many' : ''}">${L.map((d, i) => `<figure><button data-big="${i}" aria-label="Open photo ${i + 1}"><img src="${esc(d instanceof Blob ? pic(n) : picOf(n, d))}" alt="Photo ${i + 1} in this note"></button><figcaption>${SY.folder ? `<button data-ocr="${i}" ${RDG ? 'disabled' : ''}>${RDG === n.id + i ? 'Reading it' : 'Copy its text'}</button>` : ''}<button data-rp="${i}">Remove</button></figcaption></figure>`).join('')}</div>`
+    : '';
+};
+function dropShot(n, i) {
+  const im = n.img,
+    l = n.im || [],
+    u = n.url;
+  if (i === 0) {
+    n.img = l[0] || null;
+    n.url = l[0] ? PU.get(l[0].n) || null : null;
+    n.im = l.length > 1 ? l.slice(1) : null;
+  } else n.im = l.length > 1 ? l.filter((_, k) => k !== i - 1) : null;
+  touch();
+  ed();
+  toast('Photo removed', () => {
+    n.img = im;
+    n.im = l.length ? l : null;
+    n.url = u;
+    save();
+    cur === n ? ed() : draw();
+  });
+}
 /* Google Drive reads the words in a photo when it turns it into a Google Doc */
-async function readShot(n,i){if(!canGo()){toast('This needs internet and your Google Drive.');return}const d=shots(n)[i];RDG=n.id+i;ed();let id='';try{const b=d instanceof Blob?d:await blobIt(d);if(!b)throw oops('nophoto');const r=await(await api('files?uploadType=multipart&fields=id',{method:'POST',...multi({name:'Text from a photo',mimeType:GDOC,parents:[await sub('Exports')]},b,b.type||'image/jpeg')})).json();id=r.id;const t=(await(await api(`files/${id}/export?mimeType=text/plain`)).text()).replace(/^\uFEFF/,'').replace(/\r/g,'').replace(/^[_\s]+/,'').replace(/[ \t]+$/gm,'').replace(/\n{3,}/g,'\n\n').trim();
- if(!t)toast('No text found in this photo.');else{const was=n.b;n.b=(n.b.trim()?n.b.replace(/\s+$/,'')+'\n\n':'')+t;n.at=Date.now();save();if(cur===n)$('ex').value=n.b;toast('Text added to the note',()=>{n.b=was;n.at=Date.now();save();if(cur===n){$('ex').value=was;ed()}else draw()})}}catch(e){toast(e.code==='nophoto'?"This photo isn't on this device yet.":'Google Drive could not read this photo. Try again in a moment.')}finally{if(id)api('files/'+id,{method:'PATCH',body:'{"trashed":true}',headers:{'Content-Type':'application/json'}},[404,403]).catch(()=>{});RDG='';if(cur===n)ed();else draw()}}
-let bigL=[],bigI=0;const bigDraw=()=>{$('pvi').src=bigL[bigI];$('pvn').textContent=bigL.length>1?`${bigI+1} of ${bigL.length}`:'';for(const k of['pvp','pvx'])$(k).hidden=bigL.length<2},bigGo=d=>{bigI=(bigI+d+bigL.length)%bigL.length;bigDraw()};
-$('em').addEventListener('click',e=>{const b=e.target.closest('[data-big],[data-ocr],[data-rp]');if(!b||!cur)return;e.stopPropagation();const n=cur,d=b.dataset;if(d.rp)dropShot(n,+d.rp);else if(d.ocr)readShot(n,+d.ocr);else{bigL=shots(n).map(x=>x instanceof Blob?pic(n):picOf(n,x));bigI=+d.big;bigDraw();$('pv').showModal()}});
-$('pv').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(b&&b.id==='pvp')bigGo(-1);else if(b&&b.id==='pvx')bigGo(1);else $('pv').close()});$('pv').addEventListener('keydown',e=>{if(e.key==='ArrowRight')bigGo(1);else if(e.key==='ArrowLeft')bigGo(-1)});
+async function readShot(n, i) {
+  if (!canGo()) {
+    toast('This needs internet and your Google Drive.');
+    return;
+  }
+  const d = shots(n)[i];
+  RDG = n.id + i;
+  ed();
+  let id = '';
+  try {
+    const b = d instanceof Blob ? d : await blobIt(d);
+    if (!b) throw oops('nophoto');
+    const r = await (
+      await api('files?uploadType=multipart&fields=id', {
+        method: 'POST',
+        ...multi(
+          { name: 'Text from a photo', mimeType: GDOC, parents: [await sub('Exports')] },
+          b,
+          b.type || 'image/jpeg',
+        ),
+      })
+    ).json();
+    id = r.id;
+    const t = (await (await api(`files/${id}/export?mimeType=text/plain`)).text())
+      .replace(/^\uFEFF/, '')
+      .replace(/\r/g, '')
+      .replace(/^[_\s]+/, '')
+      .replace(/[ \t]+$/gm, '')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+    if (!t) toast('No text found in this photo.');
+    else {
+      const was = n.b;
+      n.b = (n.b.trim() ? n.b.replace(/\s+$/, '') + '\n\n' : '') + t;
+      n.at = Date.now();
+      save();
+      if (cur === n) $('ex').value = n.b;
+      toast('Text added to the note', () => {
+        n.b = was;
+        n.at = Date.now();
+        save();
+        if (cur === n) {
+          $('ex').value = was;
+          ed();
+        } else draw();
+      });
+    }
+  } catch (e) {
+    toast(
+      e.code === 'nophoto'
+        ? "This photo isn't on this device yet."
+        : 'Google Drive could not read this photo. Try again in a moment.',
+    );
+  } finally {
+    if (id)
+      api(
+        'files/' + id,
+        { method: 'PATCH', body: '{"trashed":true}', headers: { 'Content-Type': 'application/json' } },
+        [404, 403],
+      ).catch(() => {});
+    RDG = '';
+    if (cur === n) ed();
+    else draw();
+  }
+}
+let bigL = [],
+  bigI = 0;
+const bigDraw = () => {
+    $('pvi').src = bigL[bigI];
+    $('pvn').textContent = bigL.length > 1 ? `${bigI + 1} of ${bigL.length}` : '';
+    for (const k of ['pvp', 'pvx']) $(k).hidden = bigL.length < 2;
+  },
+  bigGo = (d) => {
+    bigI = (bigI + d + bigL.length) % bigL.length;
+    bigDraw();
+  };
+$('em').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-big],[data-ocr],[data-rp]');
+  if (!b || !cur) return;
+  e.stopPropagation();
+  const n = cur,
+    d = b.dataset;
+  if (d.rp) dropShot(n, +d.rp);
+  else if (d.ocr) readShot(n, +d.ocr);
+  else {
+    bigL = shots(n).map((x) => (x instanceof Blob ? pic(n) : picOf(n, x)));
+    bigI = +d.big;
+    bigDraw();
+    $('pv').showModal();
+  }
+});
+$('pv').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const b = e.target.closest('button');
+  if (b && b.id === 'pvp') bigGo(-1);
+  else if (b && b.id === 'pvx') bigGo(1);
+  else $('pv').close();
+});
+$('pv').addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight') bigGo(1);
+  else if (e.key === 'ArrowLeft') bigGo(-1);
+});
 /* Export: Word files are made here on the device. Google Docs and PDF files are made by the person's own Drive from that same Word file. */
-const XT=(()=>{const t=new Uint32Array(256);for(let i=0;i<256;i++){let c=i;for(let k=0;k<8;k++)c=c&1?c>>>1^0xEDB88320:c>>>1;t[i]=c>>>0}return t})(),crc=b=>{let c=~0;for(let i=0;i<b.length;i++)c=XT[(c^b[i])&255]^c>>>8;return~c>>>0};
-async function zipUp(F,type='application/zip'){const E=new TextEncoder,out=[],dir=[];let at=0;const d=new Date,dt=(d.getFullYear()-1980)<<9|d.getMonth()+1<<5|d.getDate(),tm=d.getHours()<<11|d.getMinutes()<<5|d.getSeconds()>>1;
- for(const[name,v]of F){const nm=E.encode(name),raw=typeof v==='string'?E.encode(v):new Uint8Array(await v.arrayBuffer());let z=raw,how=0;if(typeof v==='string'&&raw.length>400&&window.CompressionStream)try{const c=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());if(c.length<raw.length){z=c;how=8}}catch(e){}
-  const h=new DataView(new ArrayBuffer(30)),k=crc(raw);h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x800,true);h.setUint16(8,how,true);h.setUint16(10,tm,true);h.setUint16(12,dt,true);h.setUint32(14,k,true);h.setUint32(18,z.length,true);h.setUint32(22,raw.length,true);h.setUint16(26,nm.length,true);out.push(h.buffer,nm,z);
-  const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x800,true);c.setUint16(10,how,true);c.setUint16(12,tm,true);c.setUint16(14,dt,true);c.setUint32(16,k,true);c.setUint32(20,z.length,true);c.setUint32(24,raw.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,at,true);dir.push(c.buffer,nm);at+=30+nm.length+z.length}
- const sz=dir.reduce((a,x)=>a+x.byteLength,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,F.length,true);e.setUint16(10,F.length,true);e.setUint32(12,sz,true);e.setUint32(16,at,true);return new Blob([...out,...dir,e.buffer],{type})}
-const DOCX='application/vnd.openxmlformats-officedocument.wordprocessingml.document',xm=s=>(s.toWellFormed?s.toWellFormed():s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),rtl=s=>{const m=s.match(/\p{L}/u);return!!m&&/[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/.test(m[0])};
-const blobOf=async(n,k)=>{const d=n[k];if(!d)return null;if(d instanceof Blob)return d;let b=await mGet(d.n).catch(()=>null);if(!b&&d.id&&navigator.onLine&&SY.folder)try{b=await(await api('files/'+d.id+'?alt=media')).blob();await mPut(d.n,b)}catch(e){}return b||null};
-async function photo(d){const b=d instanceof Blob?d:await blobIt(d);if(!b)return null;try{const m=await createImageBitmap(b),jp=b.type==='image/jpeg'||b.type==='image/png',k=Math.min(1,2000/Math.max(m.width,m.height));if(jp&&k===1)return{b,w:m.width,h:m.height,x:b.type==='image/png'?'png':'jpg'};const c=document.createElement('canvas');c.width=Math.round(m.width*k);c.height=Math.round(m.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(m,0,0,c.width,c.height);return{b:await new Promise(r=>c.toBlob(r,'image/jpeg',.88)),w:c.width,h:c.height,x:'jpg'}}catch(e){return null}}
-function runs(s,extra=''){const R=rtl(s)?'<w:rtl/>':'',one=(t,p='')=>t?`<w:r>${p||extra||R?`<w:rPr>${extra}${p}${R}</w:rPr>`:''}<w:t xml:space="preserve">${xm(t)}</w:t></w:r>`:'';let o='',i=0;for(const m of s.matchAll(/\*\*([^*]+)\*\*|\*([^*\s][^*]*)\*|`([^`]+)`|\[\[([^\]]+)\]\]/g)){o+=one(s.slice(i,m.index));o+=m[1]?one(m[1],'<w:b/><w:bCs/>'):m[2]?one(m[2],'<w:i/><w:iCs/>'):m[3]?one(m[3],'<w:rFonts w:ascii="Consolas" w:hAnsi="Consolas" w:cs="Consolas"/>'):one(m[4]);i=m.index+m[0].length}return o+one(s.slice(i))}
-const para=(s,style='',pp='',extra='')=>`<w:p><w:pPr>${style?`<w:pStyle w:val="${style}"/>`:''}${pp}${rtl(s)?'<w:bidi/>':''}</w:pPr>${runs(s,extra)}</w:p>`;
+const XT = (() => {
+    const t = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) c = c & 1 ? (c >>> 1) ^ 0xedb88320 : c >>> 1;
+      t[i] = c >>> 0;
+    }
+    return t;
+  })(),
+  crc = (b) => {
+    let c = ~0;
+    for (let i = 0; i < b.length; i++) c = XT[(c ^ b[i]) & 255] ^ (c >>> 8);
+    return ~c >>> 0;
+  };
+async function zipUp(F, type = 'application/zip') {
+  const E = new TextEncoder(),
+    out = [],
+    dir = [];
+  let at = 0;
+  const d = new Date(),
+    dt = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate(),
+    tm = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+  for (const [name, v] of F) {
+    const nm = E.encode(name),
+      raw = typeof v === 'string' ? E.encode(v) : new Uint8Array(await v.arrayBuffer());
+    let z = raw,
+      how = 0;
+    if (typeof v === 'string' && raw.length > 400 && window.CompressionStream)
+      try {
+        const c = new Uint8Array(
+          await new Response(
+            new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw')),
+          ).arrayBuffer(),
+        );
+        if (c.length < raw.length) {
+          z = c;
+          how = 8;
+        }
+      } catch (e) {}
+    const h = new DataView(new ArrayBuffer(30)),
+      k = crc(raw);
+    h.setUint32(0, 0x04034b50, true);
+    h.setUint16(4, 20, true);
+    h.setUint16(6, 0x800, true);
+    h.setUint16(8, how, true);
+    h.setUint16(10, tm, true);
+    h.setUint16(12, dt, true);
+    h.setUint32(14, k, true);
+    h.setUint32(18, z.length, true);
+    h.setUint32(22, raw.length, true);
+    h.setUint16(26, nm.length, true);
+    out.push(h.buffer, nm, z);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true);
+    c.setUint16(4, 20, true);
+    c.setUint16(6, 20, true);
+    c.setUint16(8, 0x800, true);
+    c.setUint16(10, how, true);
+    c.setUint16(12, tm, true);
+    c.setUint16(14, dt, true);
+    c.setUint32(16, k, true);
+    c.setUint32(20, z.length, true);
+    c.setUint32(24, raw.length, true);
+    c.setUint16(28, nm.length, true);
+    c.setUint32(42, at, true);
+    dir.push(c.buffer, nm);
+    at += 30 + nm.length + z.length;
+  }
+  const sz = dir.reduce((a, x) => a + x.byteLength, 0),
+    e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true);
+  e.setUint16(8, F.length, true);
+  e.setUint16(10, F.length, true);
+  e.setUint32(12, sz, true);
+  e.setUint32(16, at, true);
+  return new Blob([...out, ...dir, e.buffer], { type });
+}
+const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  xm = (s) =>
+    (s.toWellFormed ? s.toWellFormed() : s)
+      .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '')
+      .replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]),
+  rtl = (s) => {
+    const m = s.match(/\p{L}/u);
+    return !!m && /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/.test(m[0]);
+  };
+const blobOf = async (n, k) => {
+  const d = n[k];
+  if (!d) return null;
+  if (d instanceof Blob) return d;
+  let b = await mGet(d.n).catch(() => null);
+  if (!b && d.id && navigator.onLine && SY.folder)
+    try {
+      b = await (await api('files/' + d.id + '?alt=media')).blob();
+      await mPut(d.n, b);
+    } catch (e) {}
+  return b || null;
+};
+async function photo(d) {
+  const b = d instanceof Blob ? d : await blobIt(d);
+  if (!b) return null;
+  try {
+    const m = await createImageBitmap(b),
+      jp = b.type === 'image/jpeg' || b.type === 'image/png',
+      k = Math.min(1, 2000 / Math.max(m.width, m.height));
+    if (jp && k === 1) return { b, w: m.width, h: m.height, x: b.type === 'image/png' ? 'png' : 'jpg' };
+    const c = document.createElement('canvas');
+    c.width = Math.round(m.width * k);
+    c.height = Math.round(m.height * k);
+    const g = c.getContext('2d');
+    g.fillStyle = '#fff';
+    g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(m, 0, 0, c.width, c.height);
+    return {
+      b: await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.88)),
+      w: c.width,
+      h: c.height,
+      x: 'jpg',
+    };
+  } catch (e) {
+    return null;
+  }
+}
+function runs(s, extra = '') {
+  const R = rtl(s) ? '<w:rtl/>' : '',
+    one = (t, p = '') =>
+      t
+        ? `<w:r>${p || extra || R ? `<w:rPr>${extra}${p}${R}</w:rPr>` : ''}<w:t xml:space="preserve">${xm(t)}</w:t></w:r>`
+        : '';
+  let o = '',
+    i = 0;
+  for (const m of s.matchAll(/\*\*([^*]+)\*\*|\*([^*\s][^*]*)\*|`([^`]+)`|\[\[([^\]]+)\]\]/g)) {
+    o += one(s.slice(i, m.index));
+    o += m[1]
+      ? one(m[1], '<w:b/><w:bCs/>')
+      : m[2]
+        ? one(m[2], '<w:i/><w:iCs/>')
+        : m[3]
+          ? one(m[3], '<w:rFonts w:ascii="Consolas" w:hAnsi="Consolas" w:cs="Consolas"/>')
+          : one(m[4]);
+    i = m.index + m[0].length;
+  }
+  return o + one(s.slice(i));
+}
+const para = (s, style = '', pp = '', extra = '') =>
+  `<w:p><w:pPr>${style ? `<w:pStyle w:val="${style}"/>` : ''}${pp}${rtl(s) ? '<w:bidi/>' : ''}</w:pPr>${runs(s, extra)}</w:p>`;
 // Lines that follow each other stay together, as in a poem
-function bodyX(b,num){const o=[];let P=[],ol=0;const fp=()=>{if(!P.length)return;const s=P.join('\n');o.push(`<w:p>${rtl(s)?'<w:pPr><w:bidi/></w:pPr>':''}${P.map((l,i)=>(i?'<w:r><w:br/></w:r>':'')+runs(l)).join('')}</w:p>`);P=[]};
- for(const l of b.replace(/\s+$/,'').split('\n')){let m;const isO=/^\s*\d+[.)] /.test(l);if(!isO&&l.trim())ol=0;if(m=l.match(/^\s*[-*] \[([ xX])\] ?(.*)/)){fp();o.push(para((m[1]===' '?'\u2610 ':'\u2611 ')+m[2],'Tick'))}else if(m=l.match(/^\s*[-*] (.*)/)){fp();o.push(para(m[1],'Bul','<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>'))}else if(isO){fp();if(!ol)ol=num();o.push(para(l.replace(/^\s*\d+[.)] /,''),'Bul',`<w:numPr><w:ilvl w:val="0"/><w:numId w:val="${ol}"/></w:numPr>`))}
-  else if(m=l.match(/^(#{1,4}) (.*)/)){fp();o.push(para(m[2],m[1].length>1?'Heading3':'Heading2'))}else if(/^(---+|\*\*\*+)$/.test(l.trim())){fp();o.push('<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="BBBBBB"/></w:pBdr></w:pPr></w:p>')}else if(m=l.match(/^> ?(.*)/)){fp();o.push(para(m[1],'Quote'))}else if(!l.trim())fp();else P.push(l)}fp();return o.join('')}
-const metaOf=n=>[new Date(made(n)).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),...tagsOf(n).filter(t=>!yr(t))].join(', ');
-async function docx(L,{br=true,meta=true}={}){let nums=1,pics=0;const media=[],rel=[],num=()=>++nums,out=[];
- for(const[i,n]of L.entries()){const first=n.b.split('\n')[0].trim(),pb=i&&br?'<w:pageBreakBefore/>':'';if(n.t)out.push(para(n.t,'Heading1',pb));else if(pb)out.push(`<w:p><w:pPr>${pb}<w:spacing w:after="0" w:line="20" w:lineRule="exact"/></w:pPr></w:p>`);else if(i)out.push('<w:p><w:pPr><w:pStyle w:val="Gap"/></w:pPr></w:p>');if(meta)out.push(para(metaOf(n),'Meta'));
-  for(const d of shots(n)){const p=await photo(d);if(!p)continue;const id=++pics,k=Math.min(1,468/(p.w*.75),560/(p.h*.75)),W=Math.round(p.w*.75*k*12700),H2=Math.round(p.h*.75*k*12700),f=`image${id}.${p.x}`;media.push(['word/media/'+f,p.b]);rel.push(`<Relationship Id="rP${id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/${f}"/>`);
-   out.push(`<w:p><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${W}" cy="${H2}"/><wp:docPr id="${id}" name="Photo ${id}" descr="${xm(name(n)).slice(0,120)}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${id}" name="Photo ${id}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rP${id}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${W}" cy="${H2}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`)}
-  if(n.audio)out.push(para(`Voice recording, ${mmss(n.sec||0)}`,'Meta'));out.push(bodyX(n.b,num))}
- const NS='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"',X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',st=(id,nm,pp,rp,based='Normal')=>`<w:style w:type="paragraph"${id==='Normal'?' w:default="1"':''} w:styleId="${id}"><w:name w:val="${nm}"/>${id==='Normal'?'':`<w:basedOn w:val="${based}"/><w:next w:val="Normal"/>`}<w:qFormat/><w:pPr>${pp}</w:pPr><w:rPr>${rp}</w:rPr></w:style>`,sz=(n,b)=>`${b?'<w:b/><w:bCs/>':''}<w:sz w:val="${n}"/><w:szCs w:val="${n}"/>`,ab=(id,f,t,fn='')=>`<w:abstractNum w:abstractNumId="${id}"><w:multiLevelType w:val="singleLevel"/><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="${f}"/><w:lvlText w:val="${t}"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="500" w:hanging="300"/></w:pPr>${fn}</w:lvl></w:abstractNum>`;
- return zipUp([['[Content_Types].xml',X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpg" ContentType="image/jpeg"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/></Types>'],
-  ['_rels/.rels',X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="r1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
-  ['word/_rels/document.xml.rels',X+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rS" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rN" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/>${rel.join('')}</Relationships>`],
-  ['word/styles.xml',X+`<w:styles ${NS}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial" w:eastAsia="Arial"/>${sz(23)}</w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="160" w:line="300" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>${st('Normal','Normal','','')}${st('Heading1','heading 1','<w:keepNext/><w:spacing w:before="0" w:after="60"/><w:outlineLvl w:val="0"/>',sz(36,1))}${st('Heading2','heading 2','<w:keepNext/><w:spacing w:before="240" w:after="80"/><w:outlineLvl w:val="1"/>',sz(28,1))}${st('Heading3','heading 3','<w:keepNext/><w:spacing w:before="200" w:after="60"/><w:outlineLvl w:val="2"/>',sz(24,1))}${st('Meta','Note details','<w:spacing w:after="240"/>','<w:color w:val="666666"/>'+sz(19))}${st('Gap','Space between notes','<w:spacing w:before="360" w:after="0"/>','')}${st('Quote','Quote','<w:ind w:left="400"/>','<w:color w:val="444444"/>')}${st('Bul','List item','<w:spacing w:after="60"/>','')}${st('Tick','Tick item','<w:spacing w:after="60"/>','')}</w:styles>`],
-  ['word/numbering.xml',X+`<w:numbering ${NS}>${ab(0,'bullet','\u2022')}${ab(1,'decimal','%1.')}<w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>${Array.from({length:nums-1},(_,i)=>`<w:num w:numId="${i+2}"><w:abstractNumId w:val="1"/><w:lvlOverride w:ilvl="0"><w:startOverride w:val="1"/></w:lvlOverride></w:num>`).join('')}</w:numbering>`],
-  ['word/document.xml',X+`<w:document ${NS}><w:body>${out.join('')}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1270" w:bottom="1440" w:left="1270" w:header="700" w:footer="700" w:gutter="0"/></w:sectPr></w:body></w:document>`],...media],DOCX)}
+function bodyX(b, num) {
+  const o = [];
+  let P = [],
+    ol = 0;
+  const fp = () => {
+    if (!P.length) return;
+    const s = P.join('\n');
+    o.push(
+      `<w:p>${rtl(s) ? '<w:pPr><w:bidi/></w:pPr>' : ''}${P.map((l, i) => (i ? '<w:r><w:br/></w:r>' : '') + runs(l)).join('')}</w:p>`,
+    );
+    P = [];
+  };
+  for (const l of b.replace(/\s+$/, '').split('\n')) {
+    let m;
+    const isO = /^\s*\d+[.)] /.test(l);
+    if (!isO && l.trim()) ol = 0;
+    if ((m = l.match(/^\s*[-*] \[([ xX])\] ?(.*)/))) {
+      fp();
+      o.push(para((m[1] === ' ' ? '\u2610 ' : '\u2611 ') + m[2], 'Tick'));
+    } else if ((m = l.match(/^\s*[-*] (.*)/))) {
+      fp();
+      o.push(para(m[1], 'Bul', '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>'));
+    } else if (isO) {
+      fp();
+      if (!ol) ol = num();
+      o.push(
+        para(
+          l.replace(/^\s*\d+[.)] /, ''),
+          'Bul',
+          `<w:numPr><w:ilvl w:val="0"/><w:numId w:val="${ol}"/></w:numPr>`,
+        ),
+      );
+    } else if ((m = l.match(/^(#{1,4}) (.*)/))) {
+      fp();
+      o.push(para(m[2], m[1].length > 1 ? 'Heading3' : 'Heading2'));
+    } else if (/^(---+|\*\*\*+)$/.test(l.trim())) {
+      fp();
+      o.push(
+        '<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="BBBBBB"/></w:pBdr></w:pPr></w:p>',
+      );
+    } else if ((m = l.match(/^> ?(.*)/))) {
+      fp();
+      o.push(para(m[1], 'Quote'));
+    } else if (!l.trim()) fp();
+    else P.push(l);
+  }
+  fp();
+  return o.join('');
+}
+const metaOf = (n) =>
+  [
+    new Date(made(n)).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
+    ...tagsOf(n).filter((t) => !yr(t)),
+  ].join(', ');
+async function docx(L, { br = true, meta = true } = {}) {
+  let nums = 1,
+    pics = 0;
+  const media = [],
+    rel = [],
+    num = () => ++nums,
+    out = [];
+  for (const [i, n] of L.entries()) {
+    const first = n.b.split('\n')[0].trim(),
+      pb = i && br ? '<w:pageBreakBefore/>' : '';
+    if (n.t) out.push(para(n.t, 'Heading1', pb));
+    else if (pb)
+      out.push(`<w:p><w:pPr>${pb}<w:spacing w:after="0" w:line="20" w:lineRule="exact"/></w:pPr></w:p>`);
+    else if (i) out.push('<w:p><w:pPr><w:pStyle w:val="Gap"/></w:pPr></w:p>');
+    if (meta) out.push(para(metaOf(n), 'Meta'));
+    for (const d of shots(n)) {
+      const p = await photo(d);
+      if (!p) continue;
+      const id = ++pics,
+        k = Math.min(1, 468 / (p.w * 0.75), 560 / (p.h * 0.75)),
+        W = Math.round(p.w * 0.75 * k * 12700),
+        H2 = Math.round(p.h * 0.75 * k * 12700),
+        f = `image${id}.${p.x}`;
+      media.push(['word/media/' + f, p.b]);
+      rel.push(
+        `<Relationship Id="rP${id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/${f}"/>`,
+      );
+      out.push(
+        `<w:p><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${W}" cy="${H2}"/><wp:docPr id="${id}" name="Photo ${id}" descr="${xm(name(n)).slice(0, 120)}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${id}" name="Photo ${id}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rP${id}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${W}" cy="${H2}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`,
+      );
+    }
+    if (n.audio) out.push(para(`Voice recording, ${mmss(n.sec || 0)}`, 'Meta'));
+    out.push(bodyX(n.b, num));
+  }
+  const NS =
+      'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"',
+    X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',
+    st = (id, nm, pp, rp, based = 'Normal') =>
+      `<w:style w:type="paragraph"${id === 'Normal' ? ' w:default="1"' : ''} w:styleId="${id}"><w:name w:val="${nm}"/>${id === 'Normal' ? '' : `<w:basedOn w:val="${based}"/><w:next w:val="Normal"/>`}<w:qFormat/><w:pPr>${pp}</w:pPr><w:rPr>${rp}</w:rPr></w:style>`,
+    sz = (n, b) => `${b ? '<w:b/><w:bCs/>' : ''}<w:sz w:val="${n}"/><w:szCs w:val="${n}"/>`,
+    ab = (id, f, t, fn = '') =>
+      `<w:abstractNum w:abstractNumId="${id}"><w:multiLevelType w:val="singleLevel"/><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="${f}"/><w:lvlText w:val="${t}"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="500" w:hanging="300"/></w:pPr>${fn}</w:lvl></w:abstractNum>`;
+  return zipUp(
+    [
+      [
+        '[Content_Types].xml',
+        X +
+          '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpg" ContentType="image/jpeg"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/></Types>',
+      ],
+      [
+        '_rels/.rels',
+        X +
+          '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="r1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
+      ],
+      [
+        'word/_rels/document.xml.rels',
+        X +
+          `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rS" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rN" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/>${rel.join('')}</Relationships>`,
+      ],
+      [
+        'word/styles.xml',
+        X +
+          `<w:styles ${NS}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial" w:eastAsia="Arial"/>${sz(23)}</w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="160" w:line="300" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>${st('Normal', 'Normal', '', '')}${st('Heading1', 'heading 1', '<w:keepNext/><w:spacing w:before="0" w:after="60"/><w:outlineLvl w:val="0"/>', sz(36, 1))}${st('Heading2', 'heading 2', '<w:keepNext/><w:spacing w:before="240" w:after="80"/><w:outlineLvl w:val="1"/>', sz(28, 1))}${st('Heading3', 'heading 3', '<w:keepNext/><w:spacing w:before="200" w:after="60"/><w:outlineLvl w:val="2"/>', sz(24, 1))}${st('Meta', 'Note details', '<w:spacing w:after="240"/>', '<w:color w:val="666666"/>' + sz(19))}${st('Gap', 'Space between notes', '<w:spacing w:before="360" w:after="0"/>', '')}${st('Quote', 'Quote', '<w:ind w:left="400"/>', '<w:color w:val="444444"/>')}${st('Bul', 'List item', '<w:spacing w:after="60"/>', '')}${st('Tick', 'Tick item', '<w:spacing w:after="60"/>', '')}</w:styles>`,
+      ],
+      [
+        'word/numbering.xml',
+        X +
+          `<w:numbering ${NS}>${ab(0, 'bullet', '\u2022')}${ab(1, 'decimal', '%1.')}<w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>${Array.from({ length: nums - 1 }, (_, i) => `<w:num w:numId="${i + 2}"><w:abstractNumId w:val="1"/><w:lvlOverride w:ilvl="0"><w:startOverride w:val="1"/></w:lvlOverride></w:num>`).join('')}</w:numbering>`,
+      ],
+      [
+        'word/document.xml',
+        X +
+          `<w:document ${NS}><w:body>${out.join('')}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1270" w:bottom="1440" w:left="1270" w:header="700" w:footer="700" w:gutter="0"/></w:sectPr></w:body></w:document>`,
+      ],
+      ...media,
+    ],
+    DOCX,
+  );
+}
 // Google gives Docs their own ids, so this one asks for none
-async function mkdoc(nm,blob){const meta={name:nm,mimeType:GDOC,parents:[await sub('Exports')]};if(blob.size>4e6){const u=await api('files?uploadType=resumable&fields=id,webViewLink',{method:'POST',up:true,body:JSON.stringify(meta),headers:{'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':DOCX}}),at=u.headers.get('Location'),x=await fetch(at,{method:'PUT',body:blob,headers:{'Content-Type':DOCX}});if(!x.ok)throw oops('http'+x.status);return x.json()}return(await api('files?uploadType=multipart&fields=id,webViewLink',{method:'POST',...multi(meta,blob,DOCX)})).json()}
-async function pdfOf(nm,blob){const d=await mkdoc(nm,blob);try{return new Blob([await(await api(`files/${d.id}/export?mimeType=application/pdf`)).blob()],{type:'application/pdf'})}finally{await api('files/'+d.id,{method:'PATCH',body:'{"trashed":true}',headers:{'Content-Type':'application/json'}},[404,403]).catch(()=>{})}}
+async function mkdoc(nm, blob) {
+  const meta = { name: nm, mimeType: GDOC, parents: [await sub('Exports')] };
+  if (blob.size > 4e6) {
+    const u = await api('files?uploadType=resumable&fields=id,webViewLink', {
+        method: 'POST',
+        up: true,
+        body: JSON.stringify(meta),
+        headers: { 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': DOCX },
+      }),
+      at = u.headers.get('Location'),
+      x = await fetch(at, { method: 'PUT', body: blob, headers: { 'Content-Type': DOCX } });
+    if (!x.ok) throw oops('http' + x.status);
+    return x.json();
+  }
+  return (
+    await api('files?uploadType=multipart&fields=id,webViewLink', {
+      method: 'POST',
+      ...multi(meta, blob, DOCX),
+    })
+  ).json();
+}
+async function pdfOf(nm, blob) {
+  const d = await mkdoc(nm, blob);
+  try {
+    return new Blob([await (await api(`files/${d.id}/export?mimeType=application/pdf`)).blob()], {
+      type: 'application/pdf',
+    });
+  } finally {
+    await api(
+      'files/' + d.id,
+      { method: 'PATCH', body: '{"trashed":true}', headers: { 'Content-Type': 'application/json' } },
+      [404, 403],
+    ).catch(() => {});
+  }
+}
 /* The sheet */
-let XNM='',XP=[],XO={one:1,br:1,meta:1,...JSON.parse(ls('leaves-export')||'{}')},XB=0,XR=null;const titleOf=n=>san(n.t||name(n).slice(0,60))||'Note',xname=()=>XNM?san(XNM)||'Collection':XP.length===1?titleOf(XP[0]):`Leaves, ${XP.length} notes`,canGo=()=>!!SY.folder&&navigator.onLine&&!!SY.auth&&!!(SY.auth.rt||SY.at)&&!['auth','other','scope','help','secret'].includes(SY.err);
-function expDraw(msg){const m=XP.length>1,on=canGo(),row=(k,l,s,dis)=>`<button class="xr" data-x="${k}" ${dis?'disabled':''}>${XI[k]}<span><b>${l}</b><small>${s}</small></span></button>`,ck=(k,l)=>`<label class="xc"><input type="checkbox" data-xo="${k}" ${XO[k]?'checked':''}><span>${l}</span></label>`,no='Needs internet and your Google Drive';$('xh').textContent=m?`Export ${XP.length} notes`:'Export this note';
- $('xb').innerHTML=XB?`<div class="sys go" style="--dot:var(--c2)"><span role="status">${esc(msg||'Making it')}</span></div>`:XR?`<div class="sys" style="--dot:var(--c1)"><span role="status">${esc(XR.say)}</span></div><div class="syr">${XR.url?`<a class="nw" href="${esc(XR.url)}" target="_blank" rel="noopener">${esc(XR.go)}</a>`:''}${XR.file?`<button class="nw" data-x="save">Save again</button>${XR.can?'<button class="b" data-x="share">Share</button>':''}`:''}<button class="b" data-x="more">Export another way</button></div>`:
- `${msg?`<p role="alert" class="xe">${esc(msg)}</p>`:''}${m?`<div class="seg" role="group" aria-label="How many files"><button data-x="one" aria-pressed="${!!XO.one}">All in one file</button><button data-x="each" aria-pressed="${!XO.one}">A file for each</button></div>`:''}<div class="xl">${row('gdoc',m&&!XO.one?'Google Docs':'Google Doc',on?'Goes in the Exports folder in your notes folder':no,!on)}${row('word','Word','A .docx file')}${row('pdf','PDF',on?'Your Google Drive makes the file':'Opens printing, where you choose Save as PDF')}${row('print','Print','On paper, or save as PDF')}${row('zip','Markdown','A zip with photos and recordings, for backup or another app')}</div>${ck('meta','Show date and tags')}${m&&XO.one?ck('br','Start each note on a new page'):''}`}
-function expOpen(P,nm=''){const k0=P.length;P=P.filter(n=>!n.lk);if(!P.length){if(k0)toast('Locked notes are not exported. Take the lock off first.');return}XNM=P.length>1?nm:'';XP=P;XR=null;XB=0;expDraw();$('xp').showModal()}
-const give=(b,nm)=>{const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=nm;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)},uniq=()=>{const s=new Set;return x=>{let y=x,i=2;while(s.has(y.toLowerCase()))y=x+' '+i++;s.add(y.toLowerCase());return y}};
-async function printOut(){const m=XP.length>1,U=[];let h='';for(const[i,n]of XP.entries()){let im='';for(const d of shots(n)){const b=d instanceof Blob?d:await blobIt(d);if(b){const u=URL.createObjectURL(b);U.push(u);im+=`<img src="${u}" alt="">`}}h+=`<article class="${i&&(!XO.one||XO.br)?'pb':''}">${n.t?`<h1 dir="auto">${esc(n.t)}</h1>`:''}${XO.meta?`<p class="pm">${esc(metaOf(n))}</p>`:''}${im}<div class="md" dir="auto">${md(n.b)}</div></article>`}
- $('prn').innerHTML=h;await Promise.all([...$('prn').querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));$('xp').close();const t=document.title;document.title=xname();const done=()=>{document.title=t;$('prn').innerHTML='';U.forEach(u=>URL.revokeObjectURL(u));removeEventListener('afterprint',done)};addEventListener('afterprint',done);await nap(80);print()}
-async function expDo(k){if(k==='print'||k==='pdf'&&!canGo())return printOut();const P=XP,m=P.length>1,o={br:!!XO.br,meta:!!XO.meta},each=m&&!XO.one,step=i=>{const e=$('xb').querySelector('[role=status]');if(e&&XB)e.textContent=`Making ${i} of ${P.length}`};XB=1;expDraw();
- try{let R;if(k==='zip'){const F=[],u=uniq(),um=uniq();for(const[i,n]of P.entries()){if(i%20===0)step(i+1);const c={...n};for(const q of['img','audio']){const b=n[q]&&await blobOf(n,q);if(b){const nm=n[q].n||`${titleOf(n)}.${EXT[b.type.split(';')[0]]||'bin'}`,x=nm.lastIndexOf('.'),z=um(nm.slice(0,x))+nm.slice(x);F.push(['Media/'+z,b]);c[q]={n:z}}else if(n[q]&&n[q].n)c[q]={n:n[q].n}}if(n.im){c.im=[];for(const d of n.im){const b=await blobIt(d),x=d.n.lastIndexOf('.'),z=um(d.n.slice(0,x))+d.n.slice(x);if(b)F.push(['Media/'+z,b]);c.im.push({n:z})}}const fn=u(titleOf(n))+'.md';F.push([fn,toText(c,fn)])}R={file:await zipUp(F),nm:xname()+'.zip'}}
-  else if(!each){const w=await docx(P,o);if(k==='word')R={file:w,nm:xname()+'.docx'};else if(k==='pdf')R={file:await pdfOf(xname(),w),nm:xname()+'.pdf'};else{const d=await mkdoc(xname(),w);R={url:d.webViewLink||'https://docs.google.com/document/d/'+d.id+'/edit',go:'Open the Google Doc',say:'Your Google Doc is ready.'}}}
-  else{const u=uniq(),F=[];let i=0;if(k!=='word')await sub('Exports');await pool(P.map(n=>[n,u(titleOf(n))]),k==='word'?1:3,async([n,t])=>{step(++i);const w=await docx([n],o);if(k==='word')F.push([t+'.docx',w]);else if(k==='pdf')F.push([t+'.pdf',await pdfOf(t,w)]);else await mkdoc(t,w)});R=k==='gdoc'?{url:'https://drive.google.com/drive/folders/'+await sub('Exports'),go:'Open the folder',say:`${P.length} Google Docs are ready.`}:{file:await zipUp(F),nm:xname()+'.zip'}}
-  if(R.file){R.say=`${R.nm} is saved.`;const f=new File([R.file],R.nm,{type:R.file.type});R.f=f;try{R.can=!!navigator.canShare&&navigator.canShare({files:[f]})}catch(e){}give(R.file,R.nm)}XB=0;XR=R;if($('xp').open)expDraw();else toast(R.say)}
- catch(e){XB=0;const s=k==='pdf'&&/^http4/.test(e.code||'')?'Google could not make this PDF, it may be too long. Use Print and choose Save as PDF, or export fewer notes.':STOPS.includes(e.code)?'Google Drive did not answer. Check the Google Drive panel, or use Word or Print.':'That did not work. Your notes are fine. Try another way.';if($('xp').open)expDraw(s);else toast(s)}}
-$('xp').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-x]');if(e.target===$('xp')){$('xp').close();return}if(!b)return;const k=b.dataset.x;if(k==='x')$('xp').close();else if(k==='one'||k==='each'){XO.one=k==='one'?1:0;ls('leaves-export',JSON.stringify(XO));expDraw()}else if(k==='more'){XR=null;expDraw()}else if(k==='save')give(XR.file,XR.nm);else if(k==='share')navigator.share({files:[XR.f]}).catch(()=>{});else if(!XB)expDo(k)});
-$('xp').addEventListener('change',e=>{const k=e.target.dataset.xo;if(k){XO[k]=e.target.checked?1:0;ls('leaves-export',JSON.stringify(XO))}});A.export=()=>cur&&expOpen([cur]);
+let XNM = '',
+  XP = [],
+  XO = { one: 1, br: 1, meta: 1, ...JSON.parse(ls('leaves-export') || '{}') },
+  XB = 0,
+  XR = null;
+const titleOf = (n) => san(n.t || name(n).slice(0, 60)) || 'Note',
+  xname = () =>
+    XNM ? san(XNM) || 'Collection' : XP.length === 1 ? titleOf(XP[0]) : `Leaves, ${XP.length} notes`,
+  canGo = () =>
+    !!SY.folder &&
+    navigator.onLine &&
+    !!SY.auth &&
+    !!(SY.auth.rt || SY.at) &&
+    !['auth', 'other', 'scope', 'help', 'secret'].includes(SY.err);
+function expDraw(msg) {
+  const m = XP.length > 1,
+    on = canGo(),
+    row = (k, l, s, dis) =>
+      `<button class="xr" data-x="${k}" ${dis ? 'disabled' : ''}>${XI[k]}<span><b>${l}</b><small>${s}</small></span></button>`,
+    ck = (k, l) =>
+      `<label class="xc"><input type="checkbox" data-xo="${k}" ${XO[k] ? 'checked' : ''}><span>${l}</span></label>`,
+    no = 'Needs internet and your Google Drive';
+  $('xh').textContent = m ? `Export ${XP.length} notes` : 'Export this note';
+  $('xb').innerHTML = XB
+    ? `<div class="sys go" style="--dot:var(--c2)"><span role="status">${esc(msg || 'Making it')}</span></div>`
+    : XR
+      ? `<div class="sys" style="--dot:var(--c1)"><span role="status">${esc(XR.say)}</span></div><div class="syr">${XR.url ? `<a class="nw" href="${esc(XR.url)}" target="_blank" rel="noopener">${esc(XR.go)}</a>` : ''}${XR.file ? `<button class="nw" data-x="save">Save again</button>${XR.can ? '<button class="b" data-x="share">Share</button>' : ''}` : ''}<button class="b" data-x="more">Export another way</button></div>`
+      : `${msg ? `<p role="alert" class="xe">${esc(msg)}</p>` : ''}${m ? `<div class="seg" role="group" aria-label="How many files"><button data-x="one" aria-pressed="${!!XO.one}">All in one file</button><button data-x="each" aria-pressed="${!XO.one}">A file for each</button></div>` : ''}<div class="xl">${row('gdoc', m && !XO.one ? 'Google Docs' : 'Google Doc', on ? 'Goes in the Exports folder in your notes folder' : no, !on)}${row('word', 'Word', 'A .docx file')}${row('pdf', 'PDF', on ? 'Your Google Drive makes the file' : 'Opens printing, where you choose Save as PDF')}${row('print', 'Print', 'On paper, or save as PDF')}${row('zip', 'Markdown', 'A zip with photos and recordings, for backup or another app')}</div>${ck('meta', 'Show date and tags')}${m && XO.one ? ck('br', 'Start each note on a new page') : ''}`;
+}
+function expOpen(P, nm = '') {
+  const k0 = P.length;
+  P = P.filter((n) => !n.lk);
+  if (!P.length) {
+    if (k0) toast('Locked notes are not exported. Take the lock off first.');
+    return;
+  }
+  XNM = P.length > 1 ? nm : '';
+  XP = P;
+  XR = null;
+  XB = 0;
+  expDraw();
+  $('xp').showModal();
+}
+const give = (b, nm) => {
+    const u = URL.createObjectURL(b),
+      a = document.createElement('a');
+    a.href = u;
+    a.download = nm;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 6e4);
+  },
+  uniq = () => {
+    const s = new Set();
+    return (x) => {
+      let y = x,
+        i = 2;
+      while (s.has(y.toLowerCase())) y = x + ' ' + i++;
+      s.add(y.toLowerCase());
+      return y;
+    };
+  };
+async function printOut() {
+  const m = XP.length > 1,
+    U = [];
+  let h = '';
+  for (const [i, n] of XP.entries()) {
+    let im = '';
+    for (const d of shots(n)) {
+      const b = d instanceof Blob ? d : await blobIt(d);
+      if (b) {
+        const u = URL.createObjectURL(b);
+        U.push(u);
+        im += `<img src="${u}" alt="">`;
+      }
+    }
+    h += `<article class="${i && (!XO.one || XO.br) ? 'pb' : ''}">${n.t ? `<h1 dir="auto">${esc(n.t)}</h1>` : ''}${XO.meta ? `<p class="pm">${esc(metaOf(n))}</p>` : ''}${im}<div class="md" dir="auto">${md(n.b)}</div></article>`;
+  }
+  $('prn').innerHTML = h;
+  await Promise.all([...$('prn').querySelectorAll('img')].map((i) => i.decode().catch(() => {})));
+  $('xp').close();
+  const t = document.title;
+  document.title = xname();
+  const done = () => {
+    document.title = t;
+    $('prn').innerHTML = '';
+    U.forEach((u) => URL.revokeObjectURL(u));
+    removeEventListener('afterprint', done);
+  };
+  addEventListener('afterprint', done);
+  await nap(80);
+  print();
+}
+async function expDo(k) {
+  if (k === 'print' || (k === 'pdf' && !canGo())) return printOut();
+  const P = XP,
+    m = P.length > 1,
+    o = { br: !!XO.br, meta: !!XO.meta },
+    each = m && !XO.one,
+    step = (i) => {
+      const e = $('xb').querySelector('[role=status]');
+      if (e && XB) e.textContent = `Making ${i} of ${P.length}`;
+    };
+  XB = 1;
+  expDraw();
+  try {
+    let R;
+    if (k === 'zip') {
+      const F = [],
+        u = uniq(),
+        um = uniq();
+      for (const [i, n] of P.entries()) {
+        if (i % 20 === 0) step(i + 1);
+        const c = { ...n };
+        for (const q of ['img', 'audio']) {
+          const b = n[q] && (await blobOf(n, q));
+          if (b) {
+            const nm = n[q].n || `${titleOf(n)}.${EXT[b.type.split(';')[0]] || 'bin'}`,
+              x = nm.lastIndexOf('.'),
+              z = um(nm.slice(0, x)) + nm.slice(x);
+            F.push(['Media/' + z, b]);
+            c[q] = { n: z };
+          } else if (n[q] && n[q].n) c[q] = { n: n[q].n };
+        }
+        if (n.im) {
+          c.im = [];
+          for (const d of n.im) {
+            const b = await blobIt(d),
+              x = d.n.lastIndexOf('.'),
+              z = um(d.n.slice(0, x)) + d.n.slice(x);
+            if (b) F.push(['Media/' + z, b]);
+            c.im.push({ n: z });
+          }
+        }
+        const fn = u(titleOf(n)) + '.md';
+        F.push([fn, toText(c, fn)]);
+      }
+      R = { file: await zipUp(F), nm: xname() + '.zip' };
+    } else if (!each) {
+      const w = await docx(P, o);
+      if (k === 'word') R = { file: w, nm: xname() + '.docx' };
+      else if (k === 'pdf') R = { file: await pdfOf(xname(), w), nm: xname() + '.pdf' };
+      else {
+        const d = await mkdoc(xname(), w);
+        R = {
+          url: d.webViewLink || 'https://docs.google.com/document/d/' + d.id + '/edit',
+          go: 'Open the Google Doc',
+          say: 'Your Google Doc is ready.',
+        };
+      }
+    } else {
+      const u = uniq(),
+        F = [];
+      let i = 0;
+      if (k !== 'word') await sub('Exports');
+      await pool(
+        P.map((n) => [n, u(titleOf(n))]),
+        k === 'word' ? 1 : 3,
+        async ([n, t]) => {
+          step(++i);
+          const w = await docx([n], o);
+          if (k === 'word') F.push([t + '.docx', w]);
+          else if (k === 'pdf') F.push([t + '.pdf', await pdfOf(t, w)]);
+          else await mkdoc(t, w);
+        },
+      );
+      R =
+        k === 'gdoc'
+          ? {
+              url: 'https://drive.google.com/drive/folders/' + (await sub('Exports')),
+              go: 'Open the folder',
+              say: `${P.length} Google Docs are ready.`,
+            }
+          : { file: await zipUp(F), nm: xname() + '.zip' };
+    }
+    if (R.file) {
+      R.say = `${R.nm} is saved.`;
+      const f = new File([R.file], R.nm, { type: R.file.type });
+      R.f = f;
+      try {
+        R.can = !!navigator.canShare && navigator.canShare({ files: [f] });
+      } catch (e) {}
+      give(R.file, R.nm);
+    }
+    XB = 0;
+    XR = R;
+    if ($('xp').open) expDraw();
+    else toast(R.say);
+  } catch (e) {
+    XB = 0;
+    const s =
+      k === 'pdf' && /^http4/.test(e.code || '')
+        ? 'Google could not make this PDF, it may be too long. Use Print and choose Save as PDF, or export fewer notes.'
+        : STOPS.includes(e.code)
+          ? 'Google Drive did not answer. Check the Google Drive panel, or use Word or Print.'
+          : 'That did not work. Your notes are fine. Try another way.';
+    if ($('xp').open) expDraw(s);
+    else toast(s);
+  }
+}
+$('xp').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const b = e.target.closest('[data-x]');
+  if (e.target === $('xp')) {
+    $('xp').close();
+    return;
+  }
+  if (!b) return;
+  const k = b.dataset.x;
+  if (k === 'x') $('xp').close();
+  else if (k === 'one' || k === 'each') {
+    XO.one = k === 'one' ? 1 : 0;
+    ls('leaves-export', JSON.stringify(XO));
+    expDraw();
+  } else if (k === 'more') {
+    XR = null;
+    expDraw();
+  } else if (k === 'save') give(XR.file, XR.nm);
+  else if (k === 'share') navigator.share({ files: [XR.f] }).catch(() => {});
+  else if (!XB) expDo(k);
+});
+$('xp').addEventListener('change', (e) => {
+  const k = e.target.dataset.xo;
+  if (k) {
+    XO[k] = e.target.checked ? 1 : 0;
+    ls('leaves-export', JSON.stringify(XO));
+  }
+});
+A.export = () => cur && expOpen([cur]);
 /* Older versions. Drive keeps every save for about 30 days. Before each new round of writing the app asks it to keep the last one for good. */
-async function pinOld(n,f){if(SY.many||!f.headRevisionId||Date.now()-Date.parse(n.rv||0)<36e5)return;await api(`files/${n.f}/revisions/${f.headRevisionId}`,{method:'PATCH',body:'{"keepForever":true}',headers:{'Content-Type':'application/json'}},[400,403,404]).catch(()=>{})}
-let VN=null,VL=[],VC=null;const VT=new Map;
-function lineDiff(a,b){const A=a.split('\n'),B=b.split('\n');if(A.length*B.length>4e5)return B.map(x=>[' ',x]);const L=Array.from({length:A.length+1},()=>new Uint16Array(B.length+1));for(let i=A.length-1;i>=0;i--)for(let j=B.length-1;j>=0;j--)L[i][j]=A[i]===B[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);const o=[];let i=0,j=0;while(i<A.length||j<B.length){if(i<A.length&&j<B.length&&A[i]===B[j]){o.push([' ',A[i]]);i++;j++}else if(i<A.length&&(j>=B.length||L[i+1][j]>=L[i][j+1]))o.push(['-',A[i++]]);else o.push(['+',B[j++]])}return o}
-async function verOpen(n){if(!n)return;VN=n;VL=[];VC=null;$('vrb').innerHTML='<div class="sys go" style="--dot:var(--c2)"><span role="status">Looking for older versions</span></div>';$('vr').showModal();const say=t=>{$('vrb').innerHTML=`<p>${t}</p>`};
- if(!canGo())return say('Older versions are kept in your Google Drive. Connect it, or go online, to see them.');if(!n.f||n.x)return say('This note has no older versions yet. They appear once it has been saved to Drive and changed.');
- try{const R=((await(await api(`files/${n.f}/revisions?pageSize=1000&fields=revisions(id,md5Checksum,modifiedTime)`)).json()).revisions||[]).map(r=>({...r,t:Date.parse(r.modifiedTime)})).reverse(),seen=new Set([n.md5]);let last=Infinity;for(const r of R){if(seen.has(r.md5Checksum))continue;if(last-r.t<5*6e4&&r!==R[R.length-1])continue;seen.add(r.md5Checksum);last=r.t;VL.push(r)}if(VN!==n)return;if(!VL.length)return say('This note has no older versions yet.');verDraw()}catch(e){say('Google Drive did not answer. Try again in a moment.')}}
-const verText=async r=>{const k=VN.f+r.id;if(!VT.has(k))VT.set(k,await(await api(`files/${VN.f}/revisions/${r.id}?alt=media`)).text());return fromText(VT.get(k),VN.fn||'')};
-function verDraw(){const n=VN;if(!VC){$('vrb').innerHTML=`<p>Pick one to see what is different from now.</p><div class="vl8">${VL.slice(0,80).map((r,i)=>`<button class="mr" data-vi="${i}"><b>${full8(r.t)}</b><small>${ago(r.t)}</small></button>`).join('')}</div>`;return}
- const o=VC.o,df=lineDiff((o.t?o.t+'\n\n':'')+o.b,(n.t?n.t+'\n\n':'')+n.b);$('vrb').innerHTML=`<p>From ${full8(VC.r.t)}. Lines you have since <span class="vm">taken out</span> and <span class="vp8">added</span> are marked.</p><div class="vd" dir="auto">${df.map(([k,l])=>k===' '?`<div>${esc(l)||'&nbsp;'}</div>`:k==='-'?`<div class="vm">${esc(l)||'&nbsp;'}</div>`:`<div class="vp8">${esc(l)||'&nbsp;'}</div>`).join('')}</div><div class="syr"><button class="nw" data-vb="use">Bring this one back</button><button class="b" data-vb="copy">Keep it as a new note</button><button class="b" data-vb="list">Other versions</button></div>`;$('vrb').scrollTop=0}
-$('vr').addEventListener('click',async e=>{e.stopPropagation();const b=e.target.closest('button');if(e.target===$('vr')||b&&b.dataset.vx!==undefined){$('vr').close();return}if(!b)return;const d=b.dataset,n=VN;if(d.vi){b.disabled=true;try{const r=VL[+d.vi];VC={r,o:await verText(r)};verDraw()}catch(x){b.disabled=false;toast('That version could not be opened.')}}
- else if(d.vb==='list'){VC=null;verDraw()}else if(d.vb==='copy'){const o=VC.o;$('vr').close();N.push({id:'n'+Date.now()+Math.random().toString(36).slice(2,6),t:(o.t||name(n))+' (older)',b:o.b,g:[...o.g],at:Date.now(),made:o.made||made(n)});save();draw();toast('Saved as a new note')}
- else if(d.vb==='use'){const o=VC.o,was={t:n.t,b:n.b,g:n.g};n.t=o.t;n.b=o.b;n.g=o.g;n.at=Date.now();$('vr').close();const show=()=>{save();if(cur===n){$('et').value=n.t;$('ex').value=n.b;ed()}later();draw()};show();toast('The older version is back',()=>{Object.assign(n,was);n.at=Date.now();show()})}});
-A.versions=()=>verOpen(cur);
+async function pinOld(n, f) {
+  if (SY.many || !f.headRevisionId || Date.now() - Date.parse(n.rv || 0) < 36e5) return;
+  await api(
+    `files/${n.f}/revisions/${f.headRevisionId}`,
+    { method: 'PATCH', body: '{"keepForever":true}', headers: { 'Content-Type': 'application/json' } },
+    [400, 403, 404],
+  ).catch(() => {});
+}
+let VN = null,
+  VL = [],
+  VC = null;
+const VT = new Map();
+function lineDiff(a, b) {
+  const A = a.split('\n'),
+    B = b.split('\n');
+  if (A.length * B.length > 4e5) return B.map((x) => [' ', x]);
+  const L = Array.from({ length: A.length + 1 }, () => new Uint16Array(B.length + 1));
+  for (let i = A.length - 1; i >= 0; i--)
+    for (let j = B.length - 1; j >= 0; j--)
+      L[i][j] = A[i] === B[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const o = [];
+  let i = 0,
+    j = 0;
+  while (i < A.length || j < B.length) {
+    if (i < A.length && j < B.length && A[i] === B[j]) {
+      o.push([' ', A[i]]);
+      i++;
+      j++;
+    } else if (i < A.length && (j >= B.length || L[i + 1][j] >= L[i][j + 1])) o.push(['-', A[i++]]);
+    else o.push(['+', B[j++]]);
+  }
+  return o;
+}
+async function verOpen(n) {
+  if (!n) return;
+  VN = n;
+  VL = [];
+  VC = null;
+  $('vrb').innerHTML =
+    '<div class="sys go" style="--dot:var(--c2)"><span role="status">Looking for older versions</span></div>';
+  $('vr').showModal();
+  const say = (t) => {
+    $('vrb').innerHTML = `<p>${t}</p>`;
+  };
+  if (!canGo())
+    return say('Older versions are kept in your Google Drive. Connect it, or go online, to see them.');
+  if (!n.f || n.x)
+    return say(
+      'This note has no older versions yet. They appear once it has been saved to Drive and changed.',
+    );
+  try {
+    const R = (
+        (
+          await (
+            await api(`files/${n.f}/revisions?pageSize=1000&fields=revisions(id,md5Checksum,modifiedTime)`)
+          ).json()
+        ).revisions || []
+      )
+        .map((r) => ({ ...r, t: Date.parse(r.modifiedTime) }))
+        .reverse(),
+      seen = new Set([n.md5]);
+    let last = Infinity;
+    for (const r of R) {
+      if (seen.has(r.md5Checksum)) continue;
+      if (last - r.t < 5 * 6e4 && r !== R[R.length - 1]) continue;
+      seen.add(r.md5Checksum);
+      last = r.t;
+      VL.push(r);
+    }
+    if (VN !== n) return;
+    if (!VL.length) return say('This note has no older versions yet.');
+    verDraw();
+  } catch (e) {
+    say('Google Drive did not answer. Try again in a moment.');
+  }
+}
+const verText = async (r) => {
+  const k = VN.f + r.id;
+  if (!VT.has(k)) VT.set(k, await (await api(`files/${VN.f}/revisions/${r.id}?alt=media`)).text());
+  return fromText(VT.get(k), VN.fn || '');
+};
+function verDraw() {
+  const n = VN;
+  if (!VC) {
+    $('vrb').innerHTML = `<p>Pick one to see what is different from now.</p><div class="vl8">${VL.slice(0, 80)
+      .map(
+        (r, i) => `<button class="mr" data-vi="${i}"><b>${full8(r.t)}</b><small>${ago(r.t)}</small></button>`,
+      )
+      .join('')}</div>`;
+    return;
+  }
+  const o = VC.o,
+    df = lineDiff((o.t ? o.t + '\n\n' : '') + o.b, (n.t ? n.t + '\n\n' : '') + n.b);
+  $('vrb').innerHTML =
+    `<p>From ${full8(VC.r.t)}. Lines you have since <span class="vm">taken out</span> and <span class="vp8">added</span> are marked.</p><div class="vd" dir="auto">${df.map(([k, l]) => (k === ' ' ? `<div>${esc(l) || '&nbsp;'}</div>` : k === '-' ? `<div class="vm">${esc(l) || '&nbsp;'}</div>` : `<div class="vp8">${esc(l) || '&nbsp;'}</div>`)).join('')}</div><div class="syr"><button class="nw" data-vb="use">Bring this one back</button><button class="b" data-vb="copy">Keep it as a new note</button><button class="b" data-vb="list">Other versions</button></div>`;
+  $('vrb').scrollTop = 0;
+}
+$('vr').addEventListener('click', async (e) => {
+  e.stopPropagation();
+  const b = e.target.closest('button');
+  if (e.target === $('vr') || (b && b.dataset.vx !== undefined)) {
+    $('vr').close();
+    return;
+  }
+  if (!b) return;
+  const d = b.dataset,
+    n = VN;
+  if (d.vi) {
+    b.disabled = true;
+    try {
+      const r = VL[+d.vi];
+      VC = { r, o: await verText(r) };
+      verDraw();
+    } catch (x) {
+      b.disabled = false;
+      toast('That version could not be opened.');
+    }
+  } else if (d.vb === 'list') {
+    VC = null;
+    verDraw();
+  } else if (d.vb === 'copy') {
+    const o = VC.o;
+    $('vr').close();
+    N.push({
+      id: 'n' + Date.now() + Math.random().toString(36).slice(2, 6),
+      t: (o.t || name(n)) + ' (older)',
+      b: o.b,
+      g: [...o.g],
+      at: Date.now(),
+      made: o.made || made(n),
+    });
+    save();
+    draw();
+    toast('Saved as a new note');
+  } else if (d.vb === 'use') {
+    const o = VC.o,
+      was = { t: n.t, b: n.b, g: n.g };
+    n.t = o.t;
+    n.b = o.b;
+    n.g = o.g;
+    n.at = Date.now();
+    $('vr').close();
+    const show = () => {
+      save();
+      if (cur === n) {
+        $('et').value = n.t;
+        $('ex').value = n.b;
+        ed();
+      }
+      later();
+      draw();
+    };
+    show();
+    toast('The older version is back', () => {
+      Object.assign(n, was);
+      n.at = Date.now();
+      show();
+    });
+  }
+});
+A.versions = () => verOpen(cur);
 /* Collections: notes in an order you choose, kept in one small file in the notes folder */
-let COL=[],CI='',CDY=false,BR=null,BRv='';const COLF='Leaves collections.json';
-const byRef=()=>{const k=LV+'|'+N.length;if(BRv!==k){BRv=k;BR=new Map;for(const n of N){BR.set(n.id,n);if(n.nf)BR.set(n.nf,n);if(n.f)BR.set(n.f,n)}}return BR},refOf=n=>n.f||n.nf||n.id,colNotes=c=>{const m=byRef(),s=new Set;return c.items.map(i=>m.get(i.r)).filter(n=>n&&!s.has(n)&&s.add(n))},colLive=()=>COL.filter(c=>!c.del).sort((a,b)=>b.at-a.at),colGet=id=>COL.find(c=>c.id===id&&!c.del),colWords=L=>L.reduce((s,n)=>s+words(n),0),num8=x=>x.toLocaleString('en-US');
-const colSave=async c=>{if(c){c.at=Date.now()}CDY=true;await kvPut('cols',COL);chan&&chan.postMessage({cols:1});wantSync()},colSet=(c,L)=>{const m=byRef(),keep=c.items.filter(i=>!m.has(i.r));c.items=[...L.map(n=>({r:refOf(n),t:n.lk?'Locked note':name(n).slice(0,60)})),...keep]};
-const colFresh=()=>{const m=byRef();for(const c of COL)for(const i of c.items){const n=m.get(i.r);if(n&&n.f&&i.r!==n.f)i.r=n.f}};
+let COL = [],
+  CI = '',
+  CDY = false,
+  BR = null,
+  BRv = '';
+const COLF = 'Leaves collections.json';
+const byRef = () => {
+    const k = LV + '|' + N.length;
+    if (BRv !== k) {
+      BRv = k;
+      BR = new Map();
+      for (const n of N) {
+        BR.set(n.id, n);
+        if (n.nf) BR.set(n.nf, n);
+        if (n.f) BR.set(n.f, n);
+      }
+    }
+    return BR;
+  },
+  refOf = (n) => n.f || n.nf || n.id,
+  colNotes = (c) => {
+    const m = byRef(),
+      s = new Set();
+    return c.items.map((i) => m.get(i.r)).filter((n) => n && !s.has(n) && s.add(n));
+  },
+  colLive = () => COL.filter((c) => !c.del).sort((a, b) => b.at - a.at),
+  colGet = (id) => COL.find((c) => c.id === id && !c.del),
+  colWords = (L) => L.reduce((s, n) => s + words(n), 0),
+  num8 = (x) => x.toLocaleString('en-US');
+const colSave = async (c) => {
+    if (c) {
+      c.at = Date.now();
+    }
+    CDY = true;
+    await kvPut('cols', COL);
+    chan && chan.postMessage({ cols: 1 });
+    wantSync();
+  },
+  colSet = (c, L) => {
+    const m = byRef(),
+      keep = c.items.filter((i) => !m.has(i.r));
+    c.items = [...L.map((n) => ({ r: refOf(n), t: n.lk ? 'Locked note' : name(n).slice(0, 60) })), ...keep];
+  };
+const colFresh = () => {
+  const m = byRef();
+  for (const c of COL)
+    for (const i of c.items) {
+      const n = m.get(i.r);
+      if (n && n.f && i.r !== n.f) i.r = n.f;
+    }
+};
 // One small shared file: take what is new from it, then write what is new here
-async function shareFile(nm,key,get,merge,empty){const f=(await query(`'${SY.folder.id}' in parents and trashed=false and name='${nm}'`))[0],s=await kvGet(key)||{};let h=s.h;if(f&&f.md5Checksum!==s.md5){const t=await(await api(`files/${f.id}?alt=media`)).text();h=hsh(t);try{await merge(JSON.parse(t))}catch(e){if(e.code)throw e}}const mine=get();if(empty()&&!f)return;if(f&&hsh(mine)===h){await kvPut(key,{md5:f.md5Checksum,h});return}const b=new Blob([mine]),r=f?await(await api(`files/${f.id}?uploadType=multipart&fields=${FIE}`,{method:'PATCH',...multi({},b,'application/json')})).json():await mkfile({name:nm,parents:[SY.folder.id]},b,'application/json');await kvPut(key,{md5:r.md5Checksum,h:hsh(mine)})}
-const colSync=async()=>{CDY=false;colFresh();await shareFile(COLF,'colsM',()=>JSON.stringify({about:'Collections of the Leaves notes app. Each one lists notes by their Drive file.',secs:[...SEC].filter(s=>s.at).map(({id,name,tags,n,at,del})=>({id,name,tags:del?[]:tags,n,at,...(del?{del}:{})})).sort((a,b)=>a.id<b.id?-1:1),cols:COL.map(({id,name,at,del,items})=>({id,name,at,...(del?{del}:{}),items:del?[]:items})).sort((a,b)=>a.id<b.id?-1:1)},null,1),async o=>{await secMerge(o.secs);let ch=false;for(const c of o.cols||[]){if(!c||!c.id||!Array.isArray(c.items))continue;const m=COL.find(x=>x.id===c.id);if(!m){COL.push(c);ch=true}else if(c.at>m.at){Object.assign(m,c);if(!c.del)delete m.del;ch=true}}if(ch){await kvPut('cols',COL);if(view==='cols')draw()}},()=>!COL.length&&!SEC.length);await kvPut('cols',COL)};
-const colNew=nm=>{const c={id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:nm||'New collection',items:[],at:Date.now()};COL.push(c);return c};
-const gripI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="2.600"/></svg>';
-function cols(){const v=$('v'),c=CI&&colGet(CI);if(!c){CI='';const L=colLive().filter(c=>!q||norm8(c.name).includes(norm8(q)));v.innerHTML=`<div class="trh"><h2>Collections</h2><button class="nw" data-c8="new">New collection</button><p>Put notes in the order you want, read them as one piece, and export them together.</p></div>${L.length?`<div class="cgr">${L.map(c=>{const T=colNotes(c);return`<button class="cc8" data-c8="open" data-id="${esc(c.id)}"><b dir="auto">${esc(c.name)}</b><small>${T.length} ${T.length===1?'note':'notes'}, ${num8(colWords(T))} words</small><span>${T.slice(0,4).map(n=>`<i dir="auto">${esc(name(n))}</i>`).join('')||'<i>Nothing in it yet</i>'}</span></button>`}).join('')}</div>`:'<div class="none">No collections yet. A set of poems or the pieces of a story is a good first one.</div>'}`;return}
- const T=colNotes(c);v.innerHTML=`<div class="chd"><button class="ic" data-c8="back" aria-label="All collections">${ico('back')}</button><input id="cnm" value="${esc(c.name)}" aria-label="Name of the collection" dir="auto" maxlength="80" autocomplete="off"><button class="ic" data-c8="del" aria-label="Delete collection" title="Delete collection">${ico('bin')}</button></div><p class="cst">${T.length} ${T.length===1?'note':'notes'}, ${num8(colWords(T))} words</p><div class="syr cba"><button class="nw" data-c8="add">Add notes</button>${T.length?'<button class="b" data-c8="read">Read</button><button class="b" data-c8="out">Export</button>':''}</div><ol class="cls" id="cls">${T.map((n,i)=>`<li data-ci="${i}"><button class="grp" data-grip="${i}" aria-label="Move ${esc(name(n))}. Use the up and down arrow keys">${gripI}</button><button class="crw" data-c8="note" data-id="${esc(n.id)}"><b dir="auto">${n.lk?ico('lock8'):''}${esc(name(n))}</b><small dir="auto">${esc(n.lk?'Locked':snip(n).slice(0,90))}</small></button><small class="cwd">${words(n)}</small><button class="ic" data-c8="rm" data-id="${esc(n.id)}" aria-label="Take ${esc(name(n))} out">${ico('cross')}</button></li>`).join('')}</ol>${T.length?'':'<div class="none">Nothing in it yet. Press Add notes, or select notes anywhere and press Collect.</div>'}`}
-const colMove=(c,a,b)=>{const T=colNotes(c);if(b<0||b>=T.length||a===b)return false;const[x]=T.splice(a,1);T.splice(b,0,x);colSet(c,T);colSave(c);return true};
-$('v').addEventListener('click',e=>{const b=e.target.closest('[data-c8]');if(!b)return;e.stopPropagation();const k=b.dataset.c8,c=colGet(CI),n=b.dataset.id;if(k==='new'){const x=colNew();colSave(x);CI=x.id;draw();$('cnm').focus();$('cnm').select()}else if(k==='open'){CI=n;scrollTo(0,0);draw()}else if(k==='back'){CI='';draw()}else if(!c)return;else if(k==='del'){c.del=1;const it=c.items;colSave(c);CI='';draw();toast('Collection deleted. The notes stay.',()=>{delete c.del;c.items=it;colSave(c);CI=c.id;draw()})}
- else if(k==='add')pickOpen(c);else if(k==='read')rdOpen(c.name,colNotes(c));else if(k==='out')expOpen(colNotes(c),c.name);else if(k==='note'){const o=N.find(x=>x.id===n);if(o)open(o,false)}else if(k==='rm'){const was=c.items,o=N.find(x=>x.id===n);colSet(c,colNotes(c).filter(x=>x!==o));colSave(c);draw();toast('Taken out. The note stays.',()=>{c.items=was;colSave(c);draw()})}});
-$('v').addEventListener('input',e=>{if(e.target.id!=='cnm')return;const c=colGet(CI);if(c){c.name=e.target.value.trim()||'Collection';colSave(c)}});$('v').addEventListener('keydown',e=>{if(e.target.id==='cnm'&&e.key==='Enter'){e.preventDefault();e.target.blur();return}const g=e.target.closest('[data-grip]');if(g&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();const a=+g.dataset.grip,b=a+(e.key==='ArrowUp'?-1:1);if(colMove(colGet(CI),a,b)){draw();const x=$('cls').querySelector(`[data-grip="${b}"]`);x&&x.focus()}}});
+async function shareFile(nm, key, get, merge, empty) {
+  const f = (await query(`'${SY.folder.id}' in parents and trashed=false and name='${nm}'`))[0],
+    s = (await kvGet(key)) || {};
+  let h = s.h;
+  if (f && f.md5Checksum !== s.md5) {
+    const t = await (await api(`files/${f.id}?alt=media`)).text();
+    h = hsh(t);
+    try {
+      await merge(JSON.parse(t));
+    } catch (e) {
+      if (e.code) throw e;
+    }
+  }
+  const mine = get();
+  if (empty() && !f) return;
+  if (f && hsh(mine) === h) {
+    await kvPut(key, { md5: f.md5Checksum, h });
+    return;
+  }
+  const b = new Blob([mine]),
+    r = f
+      ? await (
+          await api(`files/${f.id}?uploadType=multipart&fields=${FIE}`, {
+            method: 'PATCH',
+            ...multi({}, b, 'application/json'),
+          })
+        ).json()
+      : await mkfile({ name: nm, parents: [SY.folder.id] }, b, 'application/json');
+  await kvPut(key, { md5: r.md5Checksum, h: hsh(mine) });
+}
+const colSync = async () => {
+  CDY = false;
+  colFresh();
+  await shareFile(
+    COLF,
+    'colsM',
+    () =>
+      JSON.stringify(
+        {
+          about: 'Collections of the Leaves notes app. Each one lists notes by their Drive file.',
+          secs: [...SEC]
+            .filter((s) => s.at)
+            .map(({ id, name, tags, n, at, del }) => ({
+              id,
+              name,
+              tags: del ? [] : tags,
+              n,
+              at,
+              ...(del ? { del } : {}),
+            }))
+            .sort((a, b) => (a.id < b.id ? -1 : 1)),
+          cols: COL.map(({ id, name, at, del, items }) => ({
+            id,
+            name,
+            at,
+            ...(del ? { del } : {}),
+            items: del ? [] : items,
+          })).sort((a, b) => (a.id < b.id ? -1 : 1)),
+        },
+        null,
+        1,
+      ),
+    async (o) => {
+      await secMerge(o.secs);
+      let ch = false;
+      for (const c of o.cols || []) {
+        if (!c || !c.id || !Array.isArray(c.items)) continue;
+        const m = COL.find((x) => x.id === c.id);
+        if (!m) {
+          COL.push(c);
+          ch = true;
+        } else if (c.at > m.at) {
+          Object.assign(m, c);
+          if (!c.del) delete m.del;
+          ch = true;
+        }
+      }
+      if (ch) {
+        await kvPut('cols', COL);
+        if (view === 'cols') draw();
+      }
+    },
+    () => !COL.length && !SEC.length,
+  );
+  await kvPut('cols', COL);
+};
+const colNew = (nm) => {
+  const c = {
+    id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+    name: nm || 'New collection',
+    items: [],
+    at: Date.now(),
+  };
+  COL.push(c);
+  return c;
+};
+const gripI =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="2.600"/></svg>';
+function cols() {
+  const v = $('v'),
+    c = CI && colGet(CI);
+  if (!c) {
+    CI = '';
+    const L = colLive().filter((c) => !q || norm8(c.name).includes(norm8(q)));
+    v.innerHTML = `<div class="trh"><h2>Collections</h2><button class="nw" data-c8="new">New collection</button><p>Put notes in the order you want, read them as one piece, and export them together.</p></div>${
+      L.length
+        ? `<div class="cgr">${L.map((c) => {
+            const T = colNotes(c);
+            return `<button class="cc8" data-c8="open" data-id="${esc(c.id)}"><b dir="auto">${esc(c.name)}</b><small>${T.length} ${T.length === 1 ? 'note' : 'notes'}, ${num8(colWords(T))} words</small><span>${
+              T.slice(0, 4)
+                .map((n) => `<i dir="auto">${esc(name(n))}</i>`)
+                .join('') || '<i>Nothing in it yet</i>'
+            }</span></button>`;
+          }).join('')}</div>`
+        : '<div class="none">No collections yet. A set of poems or the pieces of a story is a good first one.</div>'
+    }`;
+    return;
+  }
+  const T = colNotes(c);
+  v.innerHTML = `<div class="chd"><button class="ic" data-c8="back" aria-label="All collections">${ico('back')}</button><input id="cnm" value="${esc(c.name)}" aria-label="Name of the collection" dir="auto" maxlength="80" autocomplete="off"><button class="ic" data-c8="del" aria-label="Delete collection" title="Delete collection">${ico('bin')}</button></div><p class="cst">${T.length} ${T.length === 1 ? 'note' : 'notes'}, ${num8(colWords(T))} words</p><div class="syr cba"><button class="nw" data-c8="add">Add notes</button>${T.length ? '<button class="b" data-c8="read">Read</button><button class="b" data-c8="out">Export</button>' : ''}</div><ol class="cls" id="cls">${T.map((n, i) => `<li data-ci="${i}"><button class="grp" data-grip="${i}" aria-label="Move ${esc(name(n))}. Use the up and down arrow keys">${gripI}</button><button class="crw" data-c8="note" data-id="${esc(n.id)}"><b dir="auto">${n.lk ? ico('lock8') : ''}${esc(name(n))}</b><small dir="auto">${esc(n.lk ? 'Locked' : snip(n).slice(0, 90))}</small></button><small class="cwd">${words(n)}</small><button class="ic" data-c8="rm" data-id="${esc(n.id)}" aria-label="Take ${esc(name(n))} out">${ico('cross')}</button></li>`).join('')}</ol>${T.length ? '' : '<div class="none">Nothing in it yet. Press Add notes, or select notes anywhere and press Collect.</div>'}`;
+}
+const colMove = (c, a, b) => {
+  const T = colNotes(c);
+  if (b < 0 || b >= T.length || a === b) return false;
+  const [x] = T.splice(a, 1);
+  T.splice(b, 0, x);
+  colSet(c, T);
+  colSave(c);
+  return true;
+};
+$('v').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-c8]');
+  if (!b) return;
+  e.stopPropagation();
+  const k = b.dataset.c8,
+    c = colGet(CI),
+    n = b.dataset.id;
+  if (k === 'new') {
+    const x = colNew();
+    colSave(x);
+    CI = x.id;
+    draw();
+    $('cnm').focus();
+    $('cnm').select();
+  } else if (k === 'open') {
+    CI = n;
+    scrollTo(0, 0);
+    draw();
+  } else if (k === 'back') {
+    CI = '';
+    draw();
+  } else if (!c) return;
+  else if (k === 'del') {
+    c.del = 1;
+    const it = c.items;
+    colSave(c);
+    CI = '';
+    draw();
+    toast('Collection deleted. The notes stay.', () => {
+      delete c.del;
+      c.items = it;
+      colSave(c);
+      CI = c.id;
+      draw();
+    });
+  } else if (k === 'add') pickOpen(c);
+  else if (k === 'read') rdOpen(c.name, colNotes(c));
+  else if (k === 'out') expOpen(colNotes(c), c.name);
+  else if (k === 'note') {
+    const o = N.find((x) => x.id === n);
+    if (o) open(o, false);
+  } else if (k === 'rm') {
+    const was = c.items,
+      o = N.find((x) => x.id === n);
+    colSet(
+      c,
+      colNotes(c).filter((x) => x !== o),
+    );
+    colSave(c);
+    draw();
+    toast('Taken out. The note stays.', () => {
+      c.items = was;
+      colSave(c);
+      draw();
+    });
+  }
+});
+$('v').addEventListener('input', (e) => {
+  if (e.target.id !== 'cnm') return;
+  const c = colGet(CI);
+  if (c) {
+    c.name = e.target.value.trim() || 'Collection';
+    colSave(c);
+  }
+});
+$('v').addEventListener('keydown', (e) => {
+  if (e.target.id === 'cnm' && e.key === 'Enter') {
+    e.preventDefault();
+    e.target.blur();
+    return;
+  }
+  const g = e.target.closest('[data-grip]');
+  if (g && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+    e.preventDefault();
+    const a = +g.dataset.grip,
+      b = a + (e.key === 'ArrowUp' ? -1 : 1);
+    if (colMove(colGet(CI), a, b)) {
+      draw();
+      const x = $('cls').querySelector(`[data-grip="${b}"]`);
+      x && x.focus();
+    }
+  }
+});
 // Drag by the dots
-let DG=null;$('v').addEventListener('pointerdown',e=>{const g=e.target.closest('[data-grip]');if(!g||e.button)return;e.preventDefault();const li=g.closest('li'),L=[...$('cls').children],i=L.indexOf(li);DG={li,L,i,to:i,y:e.clientY+scrollY,cy:e.clientY,h:li.offsetHeight+8,mid:L.map(x=>x.offsetTop+x.offsetHeight/2),raf:0};li.classList.add('drg');try{g.setPointerCapture(e.pointerId)}catch(x){}const tick=()=>{if(!DG)return;const m=90,y=DG.cy;if(y<m)scrollBy(0,-(m-y)/7);else if(y>innerHeight-m-60)scrollBy(0,(y-(innerHeight-m-60))/7);dgMove();DG.raf=requestAnimationFrame(tick)};DG.raf=requestAnimationFrame(tick)});
-function dgMove(){const d=DG,dy=d.cy+scrollY-d.y,c=d.mid[d.i]+dy;d.li.style.transform=`translateY(${dy}px) scale(1.015)`;let to=0;d.mid.forEach((m,k)=>{if(k!==d.i&&c>m)to++});if(to!==d.to){d.to=to;d.L.forEach((x,k)=>{if(k!==d.i)x.style.transform=k>d.i&&k<=to?`translateY(${-d.h}px)`:k<d.i&&k>=to?`translateY(${d.h}px)`:''})}}
-addEventListener('pointermove',e=>{if(DG)DG.cy=e.clientY},{passive:true});const dgEnd=ok=>{if(!DG)return;const{i,to,raf}=DG;cancelAnimationFrame(raf);DG=null;if(ok&&to!==i)colMove(colGet(CI),i,to);draw()};addEventListener('pointerup',()=>dgEnd(true));addEventListener('pointercancel',()=>dgEnd(false));
+let DG = null;
+$('v').addEventListener('pointerdown', (e) => {
+  const g = e.target.closest('[data-grip]');
+  if (!g || e.button) return;
+  e.preventDefault();
+  const li = g.closest('li'),
+    L = [...$('cls').children],
+    i = L.indexOf(li);
+  DG = {
+    li,
+    L,
+    i,
+    to: i,
+    y: e.clientY + scrollY,
+    cy: e.clientY,
+    h: li.offsetHeight + 8,
+    mid: L.map((x) => x.offsetTop + x.offsetHeight / 2),
+    raf: 0,
+  };
+  li.classList.add('drg');
+  try {
+    g.setPointerCapture(e.pointerId);
+  } catch (x) {}
+  const tick = () => {
+    if (!DG) return;
+    const m = 90,
+      y = DG.cy;
+    if (y < m) scrollBy(0, -(m - y) / 7);
+    else if (y > innerHeight - m - 60) scrollBy(0, (y - (innerHeight - m - 60)) / 7);
+    dgMove();
+    DG.raf = requestAnimationFrame(tick);
+  };
+  DG.raf = requestAnimationFrame(tick);
+});
+function dgMove() {
+  const d = DG,
+    dy = d.cy + scrollY - d.y,
+    c = d.mid[d.i] + dy;
+  d.li.style.transform = `translateY(${dy}px) scale(1.015)`;
+  let to = 0;
+  d.mid.forEach((m, k) => {
+    if (k !== d.i && c > m) to++;
+  });
+  if (to !== d.to) {
+    d.to = to;
+    d.L.forEach((x, k) => {
+      if (k !== d.i)
+        x.style.transform =
+          k > d.i && k <= to ? `translateY(${-d.h}px)` : k < d.i && k >= to ? `translateY(${d.h}px)` : '';
+    });
+  }
+}
+addEventListener(
+  'pointermove',
+  (e) => {
+    if (DG) DG.cy = e.clientY;
+  },
+  { passive: true },
+);
+const dgEnd = (ok) => {
+  if (!DG) return;
+  const { i, to, raf } = DG;
+  cancelAnimationFrame(raf);
+  DG = null;
+  if (ok && to !== i) colMove(colGet(CI), i, to);
+  draw();
+};
+addEventListener('pointerup', () => dgEnd(true));
+addEventListener('pointercancel', () => dgEnd(false));
 /* Pick notes for a collection */
-let PK=null,PKS=new Set;function pickOpen(c){PK=c;PKS=new Set(colNotes(c).map(n=>n.id));$('cph').textContent='Add to '+c.name;$('cpi').value='';pickDraw();$('cp').showModal()}
-function pickDraw(){const v=$('cpi').value.trim(),sq0=[TM,fixq],L=(v?seek8(N.slice(),v):N.slice().sort((a,b)=>b.at-a.at)).slice(0,80);[TM,fixq]=sq0;$('cpl').innerHTML=L.map(n=>`<button class="pkr" data-pk="${esc(n.id)}" aria-pressed="${PKS.has(n.id)}"><i>${tickIco}</i><span><b dir="auto">${esc(name(n))}</b><small dir="auto">${esc(n.lk?'Locked':snip(n).slice(0,80)||tagsOf(n).join(', '))}</small></span></button>`).join('')||'<p>Nothing found.</p>'}
-$('cpi').oninput=pickDraw;$('cp').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(b&&b.dataset.pk){const i=b.dataset.pk;PKS.has(i)?PKS.delete(i):PKS.add(i);b.setAttribute('aria-pressed',PKS.has(i))}else if(e.target===$('cp')||b)$('cp').close()});
-$('cp').addEventListener('close',()=>{const c=PK;PK=null;if(!c)return;const T=colNotes(c),keep=T.filter(n=>PKS.has(n.id)),m=new Set(T.map(n=>n.id)),ad=[...PKS].filter(i=>!m.has(i)).map(i=>N.find(n=>n.id===i)).filter(Boolean);if(keep.length!==T.length||ad.length){colSet(c,[...keep,...ad]);colSave(c);draw()}});
+let PK = null,
+  PKS = new Set();
+function pickOpen(c) {
+  PK = c;
+  PKS = new Set(colNotes(c).map((n) => n.id));
+  $('cph').textContent = 'Add to ' + c.name;
+  $('cpi').value = '';
+  pickDraw();
+  $('cp').showModal();
+}
+function pickDraw() {
+  const v = $('cpi').value.trim(),
+    sq0 = [TM, fixq],
+    L = (v ? seek8(N.slice(), v) : N.slice().sort((a, b) => b.at - a.at)).slice(0, 80);
+  [TM, fixq] = sq0;
+  $('cpl').innerHTML =
+    L.map(
+      (n) =>
+        `<button class="pkr" data-pk="${esc(n.id)}" aria-pressed="${PKS.has(n.id)}"><i>${tickIco}</i><span><b dir="auto">${esc(name(n))}</b><small dir="auto">${esc(n.lk ? 'Locked' : snip(n).slice(0, 80) || tagsOf(n).join(', '))}</small></span></button>`,
+    ).join('') || '<p>Nothing found.</p>';
+}
+$('cpi').oninput = pickDraw;
+$('cp').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const b = e.target.closest('button');
+  if (b && b.dataset.pk) {
+    const i = b.dataset.pk;
+    PKS.has(i) ? PKS.delete(i) : PKS.add(i);
+    b.setAttribute('aria-pressed', PKS.has(i));
+  } else if (e.target === $('cp') || b) $('cp').close();
+});
+$('cp').addEventListener('close', () => {
+  const c = PK;
+  PK = null;
+  if (!c) return;
+  const T = colNotes(c),
+    keep = T.filter((n) => PKS.has(n.id)),
+    m = new Set(T.map((n) => n.id)),
+    ad = [...PKS]
+      .filter((i) => !m.has(i))
+      .map((i) => N.find((n) => n.id === i))
+      .filter(Boolean);
+  if (keep.length !== T.length || ad.length) {
+    colSet(c, [...keep, ...ad]);
+    colSave(c);
+    draw();
+  }
+});
 /* Put chosen notes in a collection */
-let CTO=[];const ctoDraw=()=>{$('coc').innerHTML=colLive().map(c=>{const m=new Set(colNotes(c)),k=CTO.filter(n=>m.has(n)).length;return`<button class="mr" data-co="${esc(c.id)}"><b dir="auto">${esc(c.name)}</b><small>${k===CTO.length?'already in it':colNotes(c).length+' notes'}</small></button>`}).join('')};
-function collect(P){if(!P.length)return;CTO=P;$('coh').textContent=P.length===1?'Add this note to':`Add ${P.length} notes to`;$('coi').value='';ctoDraw();$('co').showModal();if(!colLive().length)$('coi').focus()}
-function ctoDo(c){const T=colNotes(c),s=new Set(T),ad=CTO.filter(n=>!s.has(n)),was=c.items;$('co').close();selEnd();if(ad.length){colSet(c,[...T,...ad]);colSave(c)}draw();if(cur)ed();toast(ad.length?`Added to ${c.name}`:`Already in ${c.name}`,ad.length?()=>{c.items=was;colSave(c);draw()}:undefined)}
-$('co').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(e.target===$('co')||b&&b.dataset.cox!==undefined)$('co').close();else if(b&&b.dataset.co)ctoDo(colGet(b.dataset.co));else if(b&&b.id==='con'){const v=$('coi').value.trim();if(!v){$('coi').focus();return}ctoDo(colNew(v))}});$('coi').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('con').click()}};
+let CTO = [];
+const ctoDraw = () => {
+  $('coc').innerHTML = colLive()
+    .map((c) => {
+      const m = new Set(colNotes(c)),
+        k = CTO.filter((n) => m.has(n)).length;
+      return `<button class="mr" data-co="${esc(c.id)}"><b dir="auto">${esc(c.name)}</b><small>${k === CTO.length ? 'already in it' : colNotes(c).length + ' notes'}</small></button>`;
+    })
+    .join('');
+};
+function collect(P) {
+  if (!P.length) return;
+  CTO = P;
+  $('coh').textContent = P.length === 1 ? 'Add this note to' : `Add ${P.length} notes to`;
+  $('coi').value = '';
+  ctoDraw();
+  $('co').showModal();
+  if (!colLive().length) $('coi').focus();
+}
+function ctoDo(c) {
+  const T = colNotes(c),
+    s = new Set(T),
+    ad = CTO.filter((n) => !s.has(n)),
+    was = c.items;
+  $('co').close();
+  selEnd();
+  if (ad.length) {
+    colSet(c, [...T, ...ad]);
+    colSave(c);
+  }
+  draw();
+  if (cur) ed();
+  toast(
+    ad.length ? `Added to ${c.name}` : `Already in ${c.name}`,
+    ad.length
+      ? () => {
+          c.items = was;
+          colSave(c);
+          draw();
+        }
+      : undefined,
+  );
+}
+$('co').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const b = e.target.closest('button');
+  if (e.target === $('co') || (b && b.dataset.cox !== undefined)) $('co').close();
+  else if (b && b.dataset.co) ctoDo(colGet(b.dataset.co));
+  else if (b && b.id === 'con') {
+    const v = $('coi').value.trim();
+    if (!v) {
+      $('coi').focus();
+      return;
+    }
+    ctoDo(colNew(v));
+  }
+});
+$('coi').onkeydown = (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    $('con').click();
+  }
+};
 /* Read them as one piece */
-let RDL=[],RDT='';function rdOpen(t,L){RDT=t;RDL=L;rdDraw();$('rd').showModal();$('rdb').scrollTop=0;rdBar()}
-function rdDraw(){$('rdt').textContent=RDT;$('rdb').innerHTML=RDL.map(n=>n.lk?`<article><p class="smp">A locked note is here.</p></article>`:`<article data-rn="${esc(n.id)}">${n.t?`<h2 dir="auto">${esc(n.t)}</h2>`:''}${shots(n).map(d=>`<img src="${esc(d instanceof Blob?pic(n):picOf(n,d))}" alt="">`).join('')}<div class="md" dir="auto">${md(n.b)}</div></article>`).join('')}
-const rdBar=()=>{const e=$('rdb'),m=e.scrollHeight-e.clientHeight,p=m>0?e.scrollTop/m:1;$('rdp').style.transform=`scaleX(${p})`;const w=colWords(RDL);$('rdw').textContent=`${num8(w)} words, about ${Math.max(1,Math.round(w/220))} min`};$('rdb').addEventListener('scroll',rdBar,{passive:true});
-$('rd').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(b&&b.dataset.rd==='x')$('rd').close();else if(b&&b.dataset.rd==='out'){$('rd').close();expOpen(RDL,RDT)}});
-const inCols=n=>{const L=colLive().filter(c=>colNotes(c).includes(n));return L.length?'<h4>In collections</h4><div class="chips">'+L.map(c=>`<button class="chip" data-ic="${esc(c.id)}" style="min-height:40px">${esc(c.name)}</button>`).join('')+'</div>':''};
-$('el').addEventListener('click',e=>{const b=e.target.closest('[data-ic]');if(b){e.stopPropagation();const id=b.dataset.ic;$('ed').close();CI=id;view==='cols'?draw():go('cols')}});
-Object.assign(A,{cols:()=>{selEnd();CI='';view==='cols'?draw():go('cols')},collect:()=>collect([cur])});
+let RDL = [],
+  RDT = '';
+function rdOpen(t, L) {
+  RDT = t;
+  RDL = L;
+  rdDraw();
+  $('rd').showModal();
+  $('rdb').scrollTop = 0;
+  rdBar();
+}
+function rdDraw() {
+  $('rdt').textContent = RDT;
+  $('rdb').innerHTML = RDL.map((n) =>
+    n.lk
+      ? `<article><p class="smp">A locked note is here.</p></article>`
+      : `<article data-rn="${esc(n.id)}">${n.t ? `<h2 dir="auto">${esc(n.t)}</h2>` : ''}${shots(n)
+          .map((d) => `<img src="${esc(d instanceof Blob ? pic(n) : picOf(n, d))}" alt="">`)
+          .join('')}<div class="md" dir="auto">${md(n.b)}</div></article>`,
+  ).join('');
+}
+const rdBar = () => {
+  const e = $('rdb'),
+    m = e.scrollHeight - e.clientHeight,
+    p = m > 0 ? e.scrollTop / m : 1;
+  $('rdp').style.transform = `scaleX(${p})`;
+  const w = colWords(RDL);
+  $('rdw').textContent = `${num8(w)} words, about ${Math.max(1, Math.round(w / 220))} min`;
+};
+$('rdb').addEventListener('scroll', rdBar, { passive: true });
+$('rd').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const b = e.target.closest('button');
+  if (b && b.dataset.rd === 'x') $('rd').close();
+  else if (b && b.dataset.rd === 'out') {
+    $('rd').close();
+    expOpen(RDL, RDT);
+  }
+});
+const inCols = (n) => {
+  const L = colLive().filter((c) => colNotes(c).includes(n));
+  return L.length
+    ? '<h4>In collections</h4><div class="chips">' +
+        L.map(
+          (c) =>
+            `<button class="chip" data-ic="${esc(c.id)}" style="min-height:40px">${esc(c.name)}</button>`,
+        ).join('') +
+        '</div>'
+    : '';
+};
+$('el').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-ic]');
+  if (b) {
+    e.stopPropagation();
+    const id = b.dataset.ic;
+    $('ed').close();
+    CI = id;
+    view === 'cols' ? draw() : go('cols');
+  }
+});
+Object.assign(A, {
+  cols: () => {
+    selEnd();
+    CI = '';
+    view === 'cols' ? draw() : go('cols');
+  },
+  collect: () => collect([cur]),
+});
 /* Locked notes. The text, title and tags are encrypted on this device before anything is stored or sent.
    A random key does that. The password only opens the key, so it can be changed without touching the notes. */
-let KEYS=[],BIO=null,LN=null,LX=null,LTH=null,ltm=0,lat=0,lhid=0,LBUSY=false;const KEYF='Leaves lock.json',DK=new Map,TE=new TextEncoder,TDC=new TextDecoder,b64e=u=>{let s='';u=new Uint8Array(u);for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)},b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),rb=n=>crypto.getRandomValues(new Uint8Array(n)),aes=r=>crypto.subtle.importKey('raw',r,'AES-GCM',false,['encrypt','decrypt']);
-const passKey=async(p,salt,it)=>crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:it},await crypto.subtle.importKey('raw',TE.encode(p.normalize('NFKC')),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']),enc8=async(k,d)=>{const iv=rb(12);return b64e(iv)+'.'+b64e(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,d))},dec8=async(k,s)=>{const[a,b]=s.split('.');return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(a)},k,b64d(b)))};
-const hold8=async(kid,raw)=>DK.set(kid,{raw,key:await aes(raw)}),wrap8=async(p,raw)=>{const salt=rb(16),it=600000;return{salt:b64e(salt),it,w:await enc8(await passKey(p,salt,it),raw),at:Date.now()}},keySave=async()=>{await kvPut('lock',KEYS);await kvPut('lockM');wantSync()};
-const seal=async o=>{const[kid,d]=[...DK][0];return kid+'.'+await enc8(d.key,TE.encode(JSON.stringify(o)))},unseal=async s=>{const i=s.indexOf('.'),d=DK.get(s.slice(0,i));if(!d)throw Error('locked');return JSON.parse(TDC.decode(await dec8(d.key,s.slice(i+1))))};
-const openKid=n=>DK.has((n.en||'').split('.')[0]);
-async function tryPass(p){let ok=false;for(const k of KEYS)try{await hold8(k.kid,await dec8(await passKey(p,b64d(k.salt),k.it),k.w));ok=true}catch(e){}return ok}
-async function showTitles(){for(const n of N.concat(BIN))if(n.lk&&openKid(n)&&n._le!==n.en)try{const o=await unseal(n.en);n._lt=o.t||o.b.trim().split('\n')[0].slice(0,60)||'Empty note';n._le=n.en}catch(e){}if(!cur||docked())draw()}
-const stay=()=>{lat=Date.now();clearTimeout(ltm);if(DK.size)ltm=setTimeout(()=>Date.now()-lat>=295e3?lockNow():stay(),3e5)};
-async function lockNow(){clearTimeout(ltm);if($('lk').open&&LX)await lkSave();LX=null;DK.clear();for(const n of N.concat(BIN)){delete n._lt;delete n._le}if($('lk').open)$('lk').close();draw()}
-document.addEventListener('visibilitychange',()=>{if(document.hidden){lhid=Date.now();if(LX)lkSave()}else if(DK.size&&Date.now()-lhid>6e4)lockNow()});for(const k of['pointerdown','keydown'])document.addEventListener(k,()=>{if(DK.size)lat=Date.now()},{passive:true,capture:true});
-const lockSync=()=>shareFile(KEYF,'lockM',()=>JSON.stringify({about:'Opens the locked notes of the Leaves app, together with your password. Do not delete this file: without it locked notes can not be opened.',keys:[...KEYS].sort((a,b)=>a.kid<b.kid?-1:1)},null,1),async o=>{let ch=false;for(const k of o.keys||[]){if(!k||!k.kid||!k.w)continue;const m=KEYS.find(x=>x.kid===k.kid);if(!m){KEYS.push(k);ch=true}else if(k.at>m.at){Object.assign(m,k);ch=true}}if(ch)await kvPut('lock',KEYS)},()=>!KEYS.length);
+let KEYS = [],
+  BIO = null,
+  LN = null,
+  LX = null,
+  LTH = null,
+  ltm = 0,
+  lat = 0,
+  lhid = 0,
+  LBUSY = false;
+const KEYF = 'Leaves lock.json',
+  DK = new Map(),
+  TE = new TextEncoder(),
+  TDC = new TextDecoder(),
+  b64e = (u) => {
+    let s = '';
+    u = new Uint8Array(u);
+    for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768));
+    return btoa(s);
+  },
+  b64d = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)),
+  rb = (n) => crypto.getRandomValues(new Uint8Array(n)),
+  aes = (r) => crypto.subtle.importKey('raw', r, 'AES-GCM', false, ['encrypt', 'decrypt']);
+const passKey = async (p, salt, it) =>
+    crypto.subtle.deriveKey(
+      { name: 'PBKDF2', hash: 'SHA-256', salt, iterations: it },
+      await crypto.subtle.importKey('raw', TE.encode(p.normalize('NFKC')), 'PBKDF2', false, ['deriveKey']),
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['encrypt', 'decrypt'],
+    ),
+  enc8 = async (k, d) => {
+    const iv = rb(12);
+    return b64e(iv) + '.' + b64e(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, d));
+  },
+  dec8 = async (k, s) => {
+    const [a, b] = s.split('.');
+    return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(a) }, k, b64d(b)));
+  };
+const hold8 = async (kid, raw) => DK.set(kid, { raw, key: await aes(raw) }),
+  wrap8 = async (p, raw) => {
+    const salt = rb(16),
+      it = 600000;
+    return { salt: b64e(salt), it, w: await enc8(await passKey(p, salt, it), raw), at: Date.now() };
+  },
+  keySave = async () => {
+    await kvPut('lock', KEYS);
+    await kvPut('lockM');
+    wantSync();
+  };
+const seal = async (o) => {
+    const [kid, d] = [...DK][0];
+    return kid + '.' + (await enc8(d.key, TE.encode(JSON.stringify(o))));
+  },
+  unseal = async (s) => {
+    const i = s.indexOf('.'),
+      d = DK.get(s.slice(0, i));
+    if (!d) throw Error('locked');
+    return JSON.parse(TDC.decode(await dec8(d.key, s.slice(i + 1))));
+  };
+const openKid = (n) => DK.has((n.en || '').split('.')[0]);
+async function tryPass(p) {
+  let ok = false;
+  for (const k of KEYS)
+    try {
+      await hold8(k.kid, await dec8(await passKey(p, b64d(k.salt), k.it), k.w));
+      ok = true;
+    } catch (e) {}
+  return ok;
+}
+async function showTitles() {
+  for (const n of N.concat(BIN))
+    if (n.lk && openKid(n) && n._le !== n.en)
+      try {
+        const o = await unseal(n.en);
+        n._lt = o.t || o.b.trim().split('\n')[0].slice(0, 60) || 'Empty note';
+        n._le = n.en;
+      } catch (e) {}
+  if (!cur || docked()) draw();
+}
+const stay = () => {
+  lat = Date.now();
+  clearTimeout(ltm);
+  if (DK.size) ltm = setTimeout(() => (Date.now() - lat >= 295e3 ? lockNow() : stay()), 3e5);
+};
+async function lockNow() {
+  clearTimeout(ltm);
+  if ($('lk').open && LX) await lkSave();
+  LX = null;
+  DK.clear();
+  for (const n of N.concat(BIN)) {
+    delete n._lt;
+    delete n._le;
+  }
+  if ($('lk').open) $('lk').close();
+  draw();
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    lhid = Date.now();
+    if (LX) lkSave();
+  } else if (DK.size && Date.now() - lhid > 6e4) lockNow();
+});
+for (const k of ['pointerdown', 'keydown'])
+  document.addEventListener(
+    k,
+    () => {
+      if (DK.size) lat = Date.now();
+    },
+    { passive: true, capture: true },
+  );
+const lockSync = () =>
+  shareFile(
+    KEYF,
+    'lockM',
+    () =>
+      JSON.stringify(
+        {
+          about:
+            'Opens the locked notes of the Leaves app, together with your password. Do not delete this file: without it locked notes can not be opened.',
+          keys: [...KEYS].sort((a, b) => (a.kid < b.kid ? -1 : 1)),
+        },
+        null,
+        1,
+      ),
+    async (o) => {
+      let ch = false;
+      for (const k of o.keys || []) {
+        if (!k || !k.kid || !k.w) continue;
+        const m = KEYS.find((x) => x.kid === k.kid);
+        if (!m) {
+          KEYS.push(k);
+          ch = true;
+        } else if (k.at > m.at) {
+          Object.assign(m, k);
+          ch = true;
+        }
+      }
+      if (ch) await kvPut('lock', KEYS);
+    },
+    () => !KEYS.length,
+  );
 /* The sheet */
-const lkHead=(t,x='')=>{$('lkh').textContent=t;$('lkx2').innerHTML=x};
-const pwIn=(id,l,a)=>`<label for="${id}"><h3>${l}</h3></label><input id="${id}" class="fin" type="password" autocomplete="${a}" autocapitalize="off" spellcheck="false">`;
-function needKey(then,n){LTH=then;if(DK.size&&(!n||!n.lk||openKid(n))){stay();const f=LTH;LTH=null;return f()}if(KEYS.length){lkHead('Locked notes');$('lkb').innerHTML=`${pwIn('lkp','Password','current-password')}<p id="lkm" role="alert"></p><div class="syr"><button class="nw" data-lk="open">Unlock</button>${BIO?'<button class="b" data-lk="bio">Use fingerprint or face</button>':''}</div>`}
- else{lkHead('Lock private notes');$('lkb').innerHTML=`<p>A locked note is scrambled before it is saved, here and in your Drive. Only your password opens it again.</p><p><b>Nobody can reset this password.</b> If you forget it, your locked notes are lost.</p>${pwIn('lkp','Choose a password','new-password')}${pwIn('lkq','Type it once more','new-password')}<p id="lkm" role="alert"></p><div class="syr"><button class="nw" data-lk="make">Set password</button></div>`}
- if(!$('lk').open)$('lk').showModal();setTimeout(()=>$('lkp')&&$('lkp').focus(),60);if(KEYS.length&&BIO)bioOpen()}
-const lkOn=async()=>{stay();const f=LTH;LTH=null;await showTitles();if(f)await f();else $('lk').close()},lkMsg=t=>{if($('lkm'))$('lkm').textContent=t};
-async function lkMake(){const p=$('lkp').value,q2=$('lkq').value;if(p.length<8)return lkMsg('Use at least 8 characters. A few words together are easy to remember and hard to guess.');if(p!==q2)return lkMsg('The two do not match.');if(SY.folder&&navigator.onLine)try{await lockSync()}catch(e){}if(KEYS.length){needKey(LTH);return lkMsg('You already set a password on another device. Use that one.')}const raw=rb(32),kid=b64u(rb(6));KEYS.push({kid,...await wrap8(p,raw)});await keySave();await hold8(kid,raw);await lkOn()}
+const lkHead = (t, x = '') => {
+  $('lkh').textContent = t;
+  $('lkx2').innerHTML = x;
+};
+const pwIn = (id, l, a) =>
+  `<label for="${id}"><h3>${l}</h3></label><input id="${id}" class="fin" type="password" autocomplete="${a}" autocapitalize="off" spellcheck="false">`;
+function needKey(then, n) {
+  LTH = then;
+  if (DK.size && (!n || !n.lk || openKid(n))) {
+    stay();
+    const f = LTH;
+    LTH = null;
+    return f();
+  }
+  if (KEYS.length) {
+    lkHead('Locked notes');
+    $('lkb').innerHTML =
+      `${pwIn('lkp', 'Password', 'current-password')}<p id="lkm" role="alert"></p><div class="syr"><button class="nw" data-lk="open">Unlock</button>${BIO ? '<button class="b" data-lk="bio">Use fingerprint or face</button>' : ''}</div>`;
+  } else {
+    lkHead('Lock private notes');
+    $('lkb').innerHTML =
+      `<p>A locked note is scrambled before it is saved, here and in your Drive. Only your password opens it again.</p><p><b>Nobody can reset this password.</b> If you forget it, your locked notes are lost.</p>${pwIn('lkp', 'Choose a password', 'new-password')}${pwIn('lkq', 'Type it once more', 'new-password')}<p id="lkm" role="alert"></p><div class="syr"><button class="nw" data-lk="make">Set password</button></div>`;
+  }
+  if (!$('lk').open) $('lk').showModal();
+  setTimeout(() => $('lkp') && $('lkp').focus(), 60);
+  if (KEYS.length && BIO) bioOpen();
+}
+const lkOn = async () => {
+    stay();
+    const f = LTH;
+    LTH = null;
+    await showTitles();
+    if (f) await f();
+    else $('lk').close();
+  },
+  lkMsg = (t) => {
+    if ($('lkm')) $('lkm').textContent = t;
+  };
+async function lkMake() {
+  const p = $('lkp').value,
+    q2 = $('lkq').value;
+  if (p.length < 8)
+    return lkMsg('Use at least 8 characters. A few words together are easy to remember and hard to guess.');
+  if (p !== q2) return lkMsg('The two do not match.');
+  if (SY.folder && navigator.onLine)
+    try {
+      await lockSync();
+    } catch (e) {}
+  if (KEYS.length) {
+    needKey(LTH);
+    return lkMsg('You already set a password on another device. Use that one.');
+  }
+  const raw = rb(32),
+    kid = b64u(rb(6));
+  KEYS.push({ kid, ...(await wrap8(p, raw)) });
+  await keySave();
+  await hold8(kid, raw);
+  await lkOn();
+}
 /* Fingerprint or face: the phone's own check gives a secret that opens the key on this device only */
-const bioCan=async()=>{try{return!!window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()}catch(e){return false}},prfOf=c=>{const r=c&&c.getClientExtensionResults().prf;return r&&r.results&&r.results.first?new Uint8Array(r.results.first):null},bioGet=(cid8,salt)=>navigator.credentials.get({publicKey:{challenge:rb(32),allowCredentials:[{type:'public-key',id:cid8}],userVerification:'required',extensions:{prf:{eval:{first:salt}}}}});
-async function bioAdd(){try{const salt=rb(32),c=await navigator.credentials.create({publicKey:{challenge:rb(32),rp:{name:'Leaves'},user:{id:rb(16),name:'Leaves locked notes',displayName:'Leaves locked notes'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},extensions:{prf:{eval:{first:salt}}}}});let s=prfOf(c);if(!s)s=prfOf(await bioGet(c.rawId,salt));if(!s){toast('This device can not do that yet. Your password still works.');return}const k=await aes(s),K=[];for(const[kid,d]of DK)K.push([kid,await enc8(k,d.raw)]);BIO={cid:b64e(c.rawId),salt:b64e(salt),K};await kvPut('bio',BIO);toast('Fingerprint or face opens your locked notes on this device now.')}catch(e){toast('That was not set up. Your password still works.')}lkFoot()}
-async function bioOpen(){try{const s=prfOf(await bioGet(b64d(BIO.cid),b64d(BIO.salt)));if(!s)throw Error();const k=await aes(s);for(const[kid,w]of BIO.K)await hold8(kid,await dec8(k,w));await lkOn()}catch(e){lkMsg('Type your password instead.')}}
+const bioCan = async () => {
+    try {
+      return (
+        !!window.PublicKeyCredential &&
+        (await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())
+      );
+    } catch (e) {
+      return false;
+    }
+  },
+  prfOf = (c) => {
+    const r = c && c.getClientExtensionResults().prf;
+    return r && r.results && r.results.first ? new Uint8Array(r.results.first) : null;
+  },
+  bioGet = (cid8, salt) =>
+    navigator.credentials.get({
+      publicKey: {
+        challenge: rb(32),
+        allowCredentials: [{ type: 'public-key', id: cid8 }],
+        userVerification: 'required',
+        extensions: { prf: { eval: { first: salt } } },
+      },
+    });
+async function bioAdd() {
+  try {
+    const salt = rb(32),
+      c = await navigator.credentials.create({
+        publicKey: {
+          challenge: rb(32),
+          rp: { name: 'Leaves' },
+          user: { id: rb(16), name: 'Leaves locked notes', displayName: 'Leaves locked notes' },
+          pubKeyCredParams: [
+            { type: 'public-key', alg: -7 },
+            { type: 'public-key', alg: -257 },
+          ],
+          authenticatorSelection: {
+            authenticatorAttachment: 'platform',
+            userVerification: 'required',
+            residentKey: 'preferred',
+          },
+          extensions: { prf: { eval: { first: salt } } },
+        },
+      });
+    let s = prfOf(c);
+    if (!s) s = prfOf(await bioGet(c.rawId, salt));
+    if (!s) {
+      toast('This device can not do that yet. Your password still works.');
+      return;
+    }
+    const k = await aes(s),
+      K = [];
+    for (const [kid, d] of DK) K.push([kid, await enc8(k, d.raw)]);
+    BIO = { cid: b64e(c.rawId), salt: b64e(salt), K };
+    await kvPut('bio', BIO);
+    toast('Fingerprint or face opens your locked notes on this device now.');
+  } catch (e) {
+    toast('That was not set up. Your password still works.');
+  }
+  lkFoot();
+}
+async function bioOpen() {
+  try {
+    const s = prfOf(await bioGet(b64d(BIO.cid), b64d(BIO.salt)));
+    if (!s) throw Error();
+    const k = await aes(s);
+    for (const [kid, w] of BIO.K) await hold8(kid, await dec8(k, w));
+    await lkOn();
+  } catch (e) {
+    lkMsg('Type your password instead.');
+  }
+}
 /* One locked note */
-const lockOpen=n=>needKey(async()=>{LN=n;try{LX=await unseal(n.en)}catch(e){lkHead('Locked note');$('lkb').innerHTML='<p>This note was locked with another password that this device does not know.</p>';if(!$('lk').open)$('lk').showModal();return}LX._=JSON.stringify([LX.t,LX.b]);lkHead('Locked note','<button class="b" data-lk="now">Lock now</button>');$('lkb').innerHTML=`<input id="lkt" placeholder="Title" aria-label="Title" dir="auto" autocomplete="off"><textarea id="lkw" aria-label="Note text" dir="auto" placeholder="Write" spellcheck="true"></textarea>${shots(n).length||n.audio?'<p class="smp">Only the words are locked. The photos and recordings of this note can still be seen in your Drive.</p>'+shots(n).map(d=>`<img src="${esc(d instanceof Blob?pic(n):picOf(n,d))}" alt="">`).join('')+(n.audio?`<audio controls src="${esc(snd(n))}"></audio>`:''):''}<div id="lkf"></div>`;$('lkt').value=LX.t;$('lkw').value=LX.b;$('lkt').oninput=$('lkw').oninput=()=>{LX.t=$('lkt').value;LX.b=$('lkw').value;grow8();clearTimeout(LX.w8);LX.w8=setTimeout(lkSave,900)};lkFoot();if(!$('lk').open)$('lk').showModal();grow8()},n);
-const grow8=()=>{const e=$('lkw');if(e){const y=$('lkb').scrollTop;e.style.height='auto';e.style.height=Math.max(180,e.scrollHeight+4)+'px';$('lkb').scrollTop=y}};
-async function lkFoot(){if(!$('lkf'))return;const c=await bioCan();if($('lkf'))$('lkf').innerHTML=`<div class="syr"><button class="b" data-lk="off">Take the lock off</button><button class="b" data-lk="bin">Move to Trash</button><button class="b" data-lk="pass">Change password</button>${BIO?'<button class="b" data-lk="nobio">Stop using fingerprint</button>':c?'<button class="b" data-lk="addbio">Open with fingerprint or face</button>':''}</div>`}
-async function lkSave(){const n=LN,o=LX;if(!n||!o)return;clearTimeout(o.w8);const j=JSON.stringify([o.t,o.b]);if(j===o._||!DK.size)return;o._=j;const{t,b,g,fm}=o;n.en=await seal({t,b,g,fm});n._lt=t||b.trim().split('\n')[0].slice(0,60)||'Empty note';n._le=n.en;n.at=Date.now();await saveNow()}
-$('lk').addEventListener('close',async()=>{LTH=null;if(LX){await lkSave();LX=LN=null;draw()}$('lkb').innerHTML=''});
+const lockOpen = (n) =>
+  needKey(async () => {
+    LN = n;
+    try {
+      LX = await unseal(n.en);
+    } catch (e) {
+      lkHead('Locked note');
+      $('lkb').innerHTML =
+        '<p>This note was locked with another password that this device does not know.</p>';
+      if (!$('lk').open) $('lk').showModal();
+      return;
+    }
+    LX._ = JSON.stringify([LX.t, LX.b]);
+    lkHead('Locked note', '<button class="b" data-lk="now">Lock now</button>');
+    $('lkb').innerHTML =
+      `<input id="lkt" placeholder="Title" aria-label="Title" dir="auto" autocomplete="off"><textarea id="lkw" aria-label="Note text" dir="auto" placeholder="Write" spellcheck="true"></textarea>${
+        shots(n).length || n.audio
+          ? '<p class="smp">Only the words are locked. The photos and recordings of this note can still be seen in your Drive.</p>' +
+            shots(n)
+              .map((d) => `<img src="${esc(d instanceof Blob ? pic(n) : picOf(n, d))}" alt="">`)
+              .join('') +
+            (n.audio ? `<audio controls src="${esc(snd(n))}"></audio>` : '')
+          : ''
+      }<div id="lkf"></div>`;
+    $('lkt').value = LX.t;
+    $('lkw').value = LX.b;
+    $('lkt').oninput = $('lkw').oninput = () => {
+      LX.t = $('lkt').value;
+      LX.b = $('lkw').value;
+      grow8();
+      clearTimeout(LX.w8);
+      LX.w8 = setTimeout(lkSave, 900);
+    };
+    lkFoot();
+    if (!$('lk').open) $('lk').showModal();
+    grow8();
+  }, n);
+const grow8 = () => {
+  const e = $('lkw');
+  if (e) {
+    const y = $('lkb').scrollTop;
+    e.style.height = 'auto';
+    e.style.height = Math.max(180, e.scrollHeight + 4) + 'px';
+    $('lkb').scrollTop = y;
+  }
+};
+async function lkFoot() {
+  if (!$('lkf')) return;
+  const c = await bioCan();
+  if ($('lkf'))
+    $('lkf').innerHTML =
+      `<div class="syr"><button class="b" data-lk="off">Take the lock off</button><button class="b" data-lk="bin">Move to Trash</button><button class="b" data-lk="pass">Change password</button>${BIO ? '<button class="b" data-lk="nobio">Stop using fingerprint</button>' : c ? '<button class="b" data-lk="addbio">Open with fingerprint or face</button>' : ''}</div>`;
+}
+async function lkSave() {
+  const n = LN,
+    o = LX;
+  if (!n || !o) return;
+  clearTimeout(o.w8);
+  const j = JSON.stringify([o.t, o.b]);
+  if (j === o._ || !DK.size) return;
+  o._ = j;
+  const { t, b, g, fm } = o;
+  n.en = await seal({ t, b, g, fm });
+  n._lt = t || b.trim().split('\n')[0].slice(0, 60) || 'Empty note';
+  n._le = n.en;
+  n.at = Date.now();
+  await saveNow();
+}
+$('lk').addEventListener('close', async () => {
+  LTH = null;
+  if (LX) {
+    await lkSave();
+    LX = LN = null;
+    draw();
+  }
+  $('lkb').innerHTML = '';
+});
 /* Put a lock on. The old file has the words in all its versions, so it is replaced by a new one and removed completely. */
-function lockIt(n){if(!n)return;if(n.x){toast('This one is still a Google Doc. Change something in it first, then lock it.');return}if(!n.b.trim()&&!n.t){toast('Write something first.');return}
- const doit=()=>{lkHead('Lock this note?');$('lkb').innerHTML=`<p>Its title, text and tags are scrambled. ${SY.folder?'The old file in your Drive, with all its older versions, is deleted for good and replaced by the locked one.':''}</p><p>You can still open it here with your password. Search, the map and exports leave it out.</p>${shots(n).length||n.audio?'<p>Its photos and recordings are not locked and stay readable in your Drive.</p>':''}<p class="smp">Copies you have elsewhere, such as in Google Keep, Obsidian or an export, are not changed.</p><div class="syr"><button class="nw" data-lk="doit">Lock it</button><button class="b" data-lk="x">Cancel</button></div>`;LN=n;LX=null;if(!$('lk').open)$('lk').showModal()};needKey(doit)}
-async function lockDo(n){while(SY.run)await nap(80);if(cur===n){cur=null;undock();$('ed').close()}n.en=await seal({t:n.t,b:n.b,g:n.g,fm:n.fm||''});const lt=name(n);if(n.f||n.nf)n.of=[...(n.of||[]),n.f||n.nf];n.f=n.nf=n.fn=n.ft=n.md5=n.rv=n.ck=n.sf=null;n.sx='';n.lk=1;n.t='';n.b='';n.g=[];n.fm='';n.at=Date.now();n._lt=lt;n._le=n.en;for(const c of COL)for(const i of c.items)if((n.of||[]).includes(i.r)){i.r=n.id;i.t='Locked note'}LN=null;$('lk').close();await saveNow();try{localStorage.removeItem('leaves-jot')}catch(e){}await goneWipe(true);CDY=true;await kvPut('cols',COL);draw();toast('Locked')}
-async function lockOff(){const n=LN,o=LX;while(SY.run)await nap(80);n.t=o.t;n.b=o.b;n.g=o.g||[];n.fm=o.fm||'';delete n.lk;delete n.en;delete n._lt;delete n._le;n.fn=n.ft=null;n.at=Date.now();LX=LN=null;$('lk').close();await saveNow();draw();toast('The lock is off')}
-const goneWipe=all=>tx('kv','readwrite',s=>{const r=s.getAllKeys();r.onsuccess=()=>r.result.filter(k=>String(k).startsWith('gone:')).forEach(k=>{if(all)s.delete(k);else{const g=s.get(k);g.onsuccess=()=>{if(!(g.result&&g.result.gone>Date.now()-MON))s.delete(k)}}})}).catch(()=>{});
+function lockIt(n) {
+  if (!n) return;
+  if (n.x) {
+    toast('This one is still a Google Doc. Change something in it first, then lock it.');
+    return;
+  }
+  if (!n.b.trim() && !n.t) {
+    toast('Write something first.');
+    return;
+  }
+  const doit = () => {
+    lkHead('Lock this note?');
+    $('lkb').innerHTML =
+      `<p>Its title, text and tags are scrambled. ${SY.folder ? 'The old file in your Drive, with all its older versions, is deleted for good and replaced by the locked one.' : ''}</p><p>You can still open it here with your password. Search, the map and exports leave it out.</p>${shots(n).length || n.audio ? '<p>Its photos and recordings are not locked and stay readable in your Drive.</p>' : ''}<p class="smp">Copies you have elsewhere, such as in Google Keep, Obsidian or an export, are not changed.</p><div class="syr"><button class="nw" data-lk="doit">Lock it</button><button class="b" data-lk="x">Cancel</button></div>`;
+    LN = n;
+    LX = null;
+    if (!$('lk').open) $('lk').showModal();
+  };
+  needKey(doit);
+}
+async function lockDo(n) {
+  while (SY.run) await nap(80);
+  if (cur === n) {
+    cur = null;
+    undock();
+    $('ed').close();
+  }
+  n.en = await seal({ t: n.t, b: n.b, g: n.g, fm: n.fm || '' });
+  const lt = name(n);
+  if (n.f || n.nf) n.of = [...(n.of || []), n.f || n.nf];
+  n.f = n.nf = n.fn = n.ft = n.md5 = n.rv = n.ck = n.sf = null;
+  n.sx = '';
+  n.lk = 1;
+  n.t = '';
+  n.b = '';
+  n.g = [];
+  n.fm = '';
+  n.at = Date.now();
+  n._lt = lt;
+  n._le = n.en;
+  for (const c of COL)
+    for (const i of c.items)
+      if ((n.of || []).includes(i.r)) {
+        i.r = n.id;
+        i.t = 'Locked note';
+      }
+  LN = null;
+  $('lk').close();
+  await saveNow();
+  try {
+    localStorage.removeItem('leaves-jot');
+  } catch (e) {}
+  await goneWipe(true);
+  CDY = true;
+  await kvPut('cols', COL);
+  draw();
+  toast('Locked');
+}
+async function lockOff() {
+  const n = LN,
+    o = LX;
+  while (SY.run) await nap(80);
+  n.t = o.t;
+  n.b = o.b;
+  n.g = o.g || [];
+  n.fm = o.fm || '';
+  delete n.lk;
+  delete n.en;
+  delete n._lt;
+  delete n._le;
+  n.fn = n.ft = null;
+  n.at = Date.now();
+  LX = LN = null;
+  $('lk').close();
+  await saveNow();
+  draw();
+  toast('The lock is off');
+}
+const goneWipe = (all) =>
+  tx('kv', 'readwrite', (s) => {
+    const r = s.getAllKeys();
+    r.onsuccess = () =>
+      r.result
+        .filter((k) => String(k).startsWith('gone:'))
+        .forEach((k) => {
+          if (all) s.delete(k);
+          else {
+            const g = s.get(k);
+            g.onsuccess = () => {
+              if (!(g.result && g.result.gone > Date.now() - MON)) s.delete(k);
+            };
+          }
+        });
+  }).catch(() => {});
 // Old readable files go only after the locked one is safely in Drive
-async function dropOld(){for(const n of N.concat(BIN))if(n.of&&n.of.length&&n.f&&!due(n)){for(const id of n.of.slice()){const r=await api('files/'+id,{method:'DELETE'},[404,403]);if(r.status===403)await api('files/'+id,{method:'PATCH',body:'{"trashed":true}',headers:{'Content-Type':'application/json'}},[404,403]);DONE.set(id,Date.now());n.of=n.of.filter(x=>x!==id)}if(!n.of.length)n.of=null}}
-function passDraw(){lkHead('Change password');$('lkb').innerHTML=`${pwIn('lkp','New password','new-password')}${pwIn('lkq','Type it once more','new-password')}<p id="lkm" role="alert"></p><div class="syr"><button class="nw" data-lk="pass2">Change it</button><button class="b" data-lk="x">Cancel</button></div>`;$('lkp').focus()}
-$('lk').addEventListener('click',async e=>{e.stopPropagation();const b=e.target.closest('button');if(e.target===$('lk')||b&&b.dataset.lk==='x'){$('lk').close();return}if(!b||LBUSY)return;const k=b.dataset.lk;LBUSY=true;try{if(k==='open'){lkMsg('Opening');if(await tryPass($('lkp').value))await lkOn();else{lkMsg('That password is not right.');$('lkp').select()}}else if(k==='make')await lkMake();else if(k==='bio')await bioOpen();else if(k==='now')await lockNow();else if(k==='doit')await lockDo(LN);else if(k==='off')await lockOff();else if(k==='bin'){const n=LN;await lkSave();LX=LN=null;$('lk').close();toBin([n])}else if(k==='pass'){await lkSave();LX=LN=null;passDraw()}
- else if(k==='pass2'){const p=$('lkp').value;if(p.length<8)lkMsg('Use at least 8 characters.');else if(p!==$('lkq').value)lkMsg('The two do not match.');else{for(const m of KEYS)if(DK.has(m.kid))Object.assign(m,await wrap8(p,DK.get(m.kid).raw));await keySave();$('lk').close();toast('Password changed')}}else if(k==='addbio')await bioAdd();else if(k==='nobio'){BIO=null;await kvPut('bio');lkFoot()}}finally{LBUSY=false}});
-$('lk').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.type==='password'){e.preventDefault();const n=e.target.id==='lkp'&&$('lkq');if(n)n.focus();else $('lkb').querySelector('.nw').click()}});
-A.lockit=()=>lockIt(cur);
+async function dropOld() {
+  for (const n of N.concat(BIN))
+    if (n.of && n.of.length && n.f && !due(n)) {
+      for (const id of n.of.slice()) {
+        const r = await api('files/' + id, { method: 'DELETE' }, [404, 403]);
+        if (r.status === 403)
+          await api(
+            'files/' + id,
+            { method: 'PATCH', body: '{"trashed":true}', headers: { 'Content-Type': 'application/json' } },
+            [404, 403],
+          );
+        DONE.set(id, Date.now());
+        n.of = n.of.filter((x) => x !== id);
+      }
+      if (!n.of.length) n.of = null;
+    }
+}
+function passDraw() {
+  lkHead('Change password');
+  $('lkb').innerHTML =
+    `${pwIn('lkp', 'New password', 'new-password')}${pwIn('lkq', 'Type it once more', 'new-password')}<p id="lkm" role="alert"></p><div class="syr"><button class="nw" data-lk="pass2">Change it</button><button class="b" data-lk="x">Cancel</button></div>`;
+  $('lkp').focus();
+}
+$('lk').addEventListener('click', async (e) => {
+  e.stopPropagation();
+  const b = e.target.closest('button');
+  if (e.target === $('lk') || (b && b.dataset.lk === 'x')) {
+    $('lk').close();
+    return;
+  }
+  if (!b || LBUSY) return;
+  const k = b.dataset.lk;
+  LBUSY = true;
+  try {
+    if (k === 'open') {
+      lkMsg('Opening');
+      if (await tryPass($('lkp').value)) await lkOn();
+      else {
+        lkMsg('That password is not right.');
+        $('lkp').select();
+      }
+    } else if (k === 'make') await lkMake();
+    else if (k === 'bio') await bioOpen();
+    else if (k === 'now') await lockNow();
+    else if (k === 'doit') await lockDo(LN);
+    else if (k === 'off') await lockOff();
+    else if (k === 'bin') {
+      const n = LN;
+      await lkSave();
+      LX = LN = null;
+      $('lk').close();
+      toBin([n]);
+    } else if (k === 'pass') {
+      await lkSave();
+      LX = LN = null;
+      passDraw();
+    } else if (k === 'pass2') {
+      const p = $('lkp').value;
+      if (p.length < 8) lkMsg('Use at least 8 characters.');
+      else if (p !== $('lkq').value) lkMsg('The two do not match.');
+      else {
+        for (const m of KEYS) if (DK.has(m.kid)) Object.assign(m, await wrap8(p, DK.get(m.kid).raw));
+        await keySave();
+        $('lk').close();
+        toast('Password changed');
+      }
+    } else if (k === 'addbio') await bioAdd();
+    else if (k === 'nobio') {
+      BIO = null;
+      await kvPut('bio');
+      lkFoot();
+    }
+  } finally {
+    LBUSY = false;
+  }
+});
+$('lk').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.target.type === 'password') {
+    e.preventDefault();
+    const n = e.target.id === 'lkp' && $('lkq');
+    if (n) n.focus();
+    else $('lkb').querySelector('.nw').click();
+  }
+});
+A.lockit = () => lockIt(cur);
 /* The small menu in an open note */
-$('mo8b').addEventListener('click',e=>{e.stopPropagation();const m=$('mo8');m.hidden=!m.hidden;$('mo8b').setAttribute('aria-expanded',!m.hidden);if(!m.hidden)m.querySelector('button').focus()});const moShut=()=>{if(!$('mo8').hidden){$('mo8').hidden=true;$('mo8b').setAttribute('aria-expanded','false')}};document.addEventListener('click',moShut);$('ed').addEventListener('close',moShut);$('ed').addEventListener('cancel',e=>{if(!$('mo8').hidden){e.preventDefault();moShut();$('mo8b').focus()}});$('mo8').addEventListener('keydown',e=>{const L=[...$('mo8').children],i=L.indexOf(document.activeElement);if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();L[(i+(e.key==='ArrowDown'?1:-1)+L.length)%L.length].focus()}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();moShut();$('mo8b').focus()}});
+$('mo8b').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const m = $('mo8');
+  m.hidden = !m.hidden;
+  $('mo8b').setAttribute('aria-expanded', !m.hidden);
+  if (!m.hidden) m.querySelector('button').focus();
+});
+const moShut = () => {
+  if (!$('mo8').hidden) {
+    $('mo8').hidden = true;
+    $('mo8b').setAttribute('aria-expanded', 'false');
+  }
+};
+document.addEventListener('click', moShut);
+$('ed').addEventListener('close', moShut);
+$('ed').addEventListener('cancel', (e) => {
+  if (!$('mo8').hidden) {
+    e.preventDefault();
+    moShut();
+    $('mo8b').focus();
+  }
+});
+$('mo8').addEventListener('keydown', (e) => {
+  const L = [...$('mo8').children],
+    i = L.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    L[(i + (e.key === 'ArrowDown' ? 1 : -1) + L.length) % L.length].focus();
+  } else if (e.key === 'Escape') {
+    e.preventDefault();
+    e.stopPropagation();
+    moShut();
+    $('mo8b').focus();
+  }
+});
 /* The sidebar in sections that open and close */
-let FO={org:1,kind:1,topic:1,year:0,all:0,az:0,...JSON.parse(ls('leaves-fold')||'{}')};const TOPN=10;
-const foldH=(k,l,c,x='',into='')=>`<div class="fh" ${into?`data-in="${into}"`:''}><button data-fold="${k}" aria-expanded="${!!FO[k]}">${l}${FO[k]?'':`<span>${c}</span>`}</button>${x}</div>`;
-function sideNav(){const item=(a,l,c,on)=>`<button data-a="${a}" ${on?'aria-current="page"':''}>${l}<span>${c}</span></button>`,I=[['tidy','To sort',N.filter(isLoose).length,view==='index'&&loose],['cols','Collections',colLive().length,view==='cols'],['trash','Trash',shown().length,view==='trash']];return foldH('org','Organise',I[0][2]?I[0][2]+' to sort':'')+I.filter(i=>FO.org||i[3]).map(i=>item(...i)).join('')}
-function sideTags(at){if(!at.length)return'';const row=([t,c],s)=>`<button draggable="true" ${typeof s==='string'?`data-in="${s}"`:''} data-t="${esc(t)}" aria-pressed="${tag===t}" style="--c:var(--c${hue(t)})"><i></i><em dir="auto">${esc(t)}</em><span>${c}</span></button>`,S8=secLive(),IN=new Set(S8.flatMap(s=>s.tags)),fr=at.filter(x=>!IN.has(x[0])),K=fr.filter(x=>KND.has(x[0])),Y=fr.filter(x=>yr(x[0])),P=fr.filter(x=>!KND.has(x[0])&&!yr(x[0]));if(FO.az)P.sort((a,b)=>a[0].localeCompare(b[0]));
- const sec=(k,l,L,max,x)=>{if(!L.length)return'';let S=FO[k]?L:L.filter(r=>r[0]===tag),more='';if(FO[k]&&max&&L.length>max+2){if(!FO.all)S=L.filter((r,i)=>i<max||r[0]===tag);more=`<button class="fmo" data-fall>${FO.all?'Show fewer':`Show all ${L.length}`}</button>`}return foldH(k,l,L.length,FO[k]?x:'','x')+S.map(r=>row(r,'x')).join('')+more},mine=S8.map(s=>{const k='u'+s.id;if(FO[k]===undefined)FO[k]=1;const L=at.filter(x=>s.tags.includes(x[0]));return foldH(k,esc(s.name),L.length,`<button class="fed" data-sec="${esc(s.id)}" aria-label="Edit ${esc(s.name)}">Edit</button>`,s.id)+(FO[k]?L.length?L:[]:L.filter(r=>r[0]===tag)).map(r=>row(r,s.id)).join('')+(FO[k]&&!L.length?`<p class="fem">Drag tags here, or press Edit.</p>`:'')}).join('');
- return mine+sec('kind','Kinds',K)+sec('topic',K.length?'Topics':'Tags',P,TOPN,P.length>3?`<button class="fso" data-faz aria-label="Order of topics: ${FO.az?'A to Z':'most used first'}. Press to change">${FO.az?'A to Z':'Most used'}</button>`:'')+sec('year','Years',Y)+'<button class="fnew" data-sec="">New section</button>'}
-document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('[data-fold],[data-fall],[data-faz]');if(!b)return;e.stopPropagation();const d=b.dataset,s=d.fold?`[data-fold=${d.fold}]`:d.fall!==undefined?'[data-fall]':'[data-faz]';if(d.fold)FO[d.fold]=FO[d.fold]?0:1;else if(d.fall!==undefined)FO.all=FO.all?0:1;else FO.az=FO.az?0:1;ls('leaves-fold',JSON.stringify(FO));chrome();marks();const x=document.querySelector('nav '+s);x&&x.focus({preventScroll:true})});
+let FO = { org: 1, kind: 1, topic: 1, year: 0, all: 0, az: 0, ...JSON.parse(ls('leaves-fold') || '{}') };
+const TOPN = 10;
+const foldH = (k, l, c, x = '', into = '') =>
+  `<div class="fh" ${into ? `data-in="${into}"` : ''}><button data-fold="${k}" aria-expanded="${!!FO[k]}">${l}${FO[k] ? '' : `<span>${c}</span>`}</button>${x}</div>`;
+function sideNav() {
+  const item = (a, l, c, on) =>
+      `<button data-a="${a}" ${on ? 'aria-current="page"' : ''}>${l}<span>${c}</span></button>`,
+    I = [
+      ['tidy', 'To sort', N.filter(isLoose).length, view === 'index' && loose],
+      ['cols', 'Collections', colLive().length, view === 'cols'],
+      ['trash', 'Trash', shown().length, view === 'trash'],
+    ];
+  return (
+    foldH('org', 'Organise', I[0][2] ? I[0][2] + ' to sort' : '') +
+    I.filter((i) => FO.org || i[3])
+      .map((i) => item(...i))
+      .join('')
+  );
+}
+function sideTags(at) {
+  if (!at.length) return '';
+  const row = ([t, c], s) =>
+      `<button draggable="true" ${typeof s === 'string' ? `data-in="${s}"` : ''} data-t="${esc(t)}" aria-pressed="${tag === t}" style="--c:var(--c${hue(t)})"><i></i><em dir="auto">${esc(t)}</em><span>${c}</span></button>`,
+    S8 = secLive(),
+    IN = new Set(S8.flatMap((s) => s.tags)),
+    fr = at.filter((x) => !IN.has(x[0])),
+    K = fr.filter((x) => KND.has(x[0])),
+    Y = fr.filter((x) => yr(x[0])),
+    P = fr.filter((x) => !KND.has(x[0]) && !yr(x[0]));
+  if (FO.az) P.sort((a, b) => a[0].localeCompare(b[0]));
+  const sec = (k, l, L, max, x) => {
+      if (!L.length) return '';
+      let S = FO[k] ? L : L.filter((r) => r[0] === tag),
+        more = '';
+      if (FO[k] && max && L.length > max + 2) {
+        if (!FO.all) S = L.filter((r, i) => i < max || r[0] === tag);
+        more = `<button class="fmo" data-fall>${FO.all ? 'Show fewer' : `Show all ${L.length}`}</button>`;
+      }
+      return foldH(k, l, L.length, FO[k] ? x : '', 'x') + S.map((r) => row(r, 'x')).join('') + more;
+    },
+    mine = S8.map((s) => {
+      const k = 'u' + s.id;
+      if (FO[k] === undefined) FO[k] = 1;
+      const L = at.filter((x) => s.tags.includes(x[0]));
+      return (
+        foldH(
+          k,
+          esc(s.name),
+          L.length,
+          `<button class="fed" data-sec="${esc(s.id)}" aria-label="Edit ${esc(s.name)}">Edit</button>`,
+          s.id,
+        ) +
+        (FO[k] ? (L.length ? L : []) : L.filter((r) => r[0] === tag)).map((r) => row(r, s.id)).join('') +
+        (FO[k] && !L.length ? `<p class="fem">Drag tags here, or press Edit.</p>` : '')
+      );
+    }).join('');
+  return (
+    mine +
+    sec('kind', 'Kinds', K) +
+    sec(
+      'topic',
+      K.length ? 'Topics' : 'Tags',
+      P,
+      TOPN,
+      P.length > 3
+        ? `<button class="fso" data-faz aria-label="Order of topics: ${FO.az ? 'A to Z' : 'most used first'}. Press to change">${FO.az ? 'A to Z' : 'Most used'}</button>`
+        : '',
+    ) +
+    sec('year', 'Years', Y) +
+    '<button class="fnew" data-sec="">New section</button>'
+  );
+}
+document.querySelector('nav').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-fold],[data-fall],[data-faz]');
+  if (!b) return;
+  e.stopPropagation();
+  const d = b.dataset,
+    s = d.fold ? `[data-fold=${d.fold}]` : d.fall !== undefined ? '[data-fall]' : '[data-faz]';
+  if (d.fold) FO[d.fold] = FO[d.fold] ? 0 : 1;
+  else if (d.fall !== undefined) FO.all = FO.all ? 0 : 1;
+  else FO.az = FO.az ? 0 : 1;
+  ls('leaves-fold', JSON.stringify(FO));
+  chrome();
+  marks();
+  const x = document.querySelector('nav ' + s);
+  x && x.focus({ preventScroll: true });
+});
 /* Your own sections: a name and the tags you put under it. Kept in the collections file, so every device has them. */
-let SEC=[],SED=null;const secLive=()=>SEC.filter(s=>!s.del).sort((a,b)=>a.n-b.n),secOf=t=>secLive().find(s=>s.tags.includes(t)),secGet=id=>SEC.find(s=>s.id===id&&!s.del),secSave=async(...S)=>{for(const s of S)s.at=Date.now();CDY=true;draw();await kvPut('secs',SEC);chan&&chan.postMessage({cols:1});wantSync()};
-const secPut=(s,t)=>{const o=secOf(t),C=[];if(o===s)return;if(o){o.tags=o.tags.filter(x=>x!==t);C.push(o)}if(s){s.tags=[...s.tags,t];C.push(s)}if(C.length)secSave(...C)};
-const secMerge=async L=>{let ch=false;for(const c of L||[]){if(!c||!c.id||!Array.isArray(c.tags))continue;const m=SEC.find(x=>x.id===c.id);if(!m){SEC.push(c);ch=true}else if(c.at>m.at){Object.assign(m,c);if(!c.del)delete m.del;ch=true}}if(ch){await kvPut('secs',SEC);draw()}};
-function secOpen(id){SED=id?secGet(id):null;const N1=!SED;if(N1){SED={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:'',tags:[],n:Math.max(0,...SEC.map(s=>s.n||0))+1,at:0};SEC.push(SED)}$('sch').textContent=N1?'New section':'Edit section';$('scn').value=SED.name;$('sci').value='';secDraw();$('sc8').showModal();if(N1)$('scn').focus()}
-function secDraw(){const w=tagf($('sci').value),live=secLive(),i=live.indexOf(SED),at=allTags().filter(x=>!yr(x[0])||w),L=[...at.filter(x=>SED.tags.includes(x[0])),...at.filter(x=>!SED.tags.includes(x[0]))].filter(x=>!w||x[0].includes(w));$('scc').innerHTML=L.slice(0,w?80:60).map(([t,c])=>{const on=SED.tags.includes(t),o=!on&&secOf(t);return`<button class="chip" data-st="${esc(t)}" aria-pressed="${on}" style="${col(t)}">${esc(t)}<small>${o?'in '+esc(o.name||'another section'):c}</small></button>`}).join('')||'<p>No tag like that.</p>';$('scb').innerHTML=`${live.length>1&&SED.at?`<button class="b" data-sx="up" ${i<1?'disabled':''}>Move up</button><button class="b" data-sx="down" ${i>live.length-2?'disabled':''}>Move down</button>`:''}${SED.at?'<button class="b" data-sx="del">Delete section</button>':''}`}
-$('sci').oninput=()=>secDraw();$('scn').oninput=()=>{SED.name=$('scn').value.trim()};$('scn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('sci').focus()}};
-$('sc8').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(e.target===$('sc8')||b&&b.dataset.sx==='ok'){$('sc8').close();return}if(!b)return;const t=b.dataset.st,x=b.dataset.sx;if(t!==undefined){const on=SED.tags.includes(t);if(on)SED.tags=SED.tags.filter(y=>y!==t);else{const o=secOf(t);if(o){o.tags=o.tags.filter(y=>y!==t);o.at=Date.now()}SED.tags=[...SED.tags,t]}SED.ed=1;const y=$('scc').scrollTop;b.setAttribute('aria-pressed',!on);b.querySelector('small').textContent=allTags().find(z=>z[0]===t)[1];$('scc').scrollTop=y}
- else if(x==='up'||x==='down'){const L=secLive(),i=L.indexOf(SED),o=L[i+(x==='up'?-1:1)];if(o){[o.n,SED.n]=[SED.n,o.n];secSave(o,SED);secDraw()}}else if(x==='del'){const s=SED;SED=null;s.del=1;$('sc8').close();secSave(s);toast('Section deleted. The tags and notes stay.',()=>{delete s.del;secSave(s)})}});
-$('sc8').addEventListener('close',()=>{const s=SED;SED=null;if(!s)return;if(!s.name&&!s.tags.length&&!s.at){SEC=SEC.filter(x=>x!==s);return}s.name=s.name||'Section';delete s.ed;secSave(s)});
+let SEC = [],
+  SED = null;
+const secLive = () => SEC.filter((s) => !s.del).sort((a, b) => a.n - b.n),
+  secOf = (t) => secLive().find((s) => s.tags.includes(t)),
+  secGet = (id) => SEC.find((s) => s.id === id && !s.del),
+  secSave = async (...S) => {
+    for (const s of S) s.at = Date.now();
+    CDY = true;
+    draw();
+    await kvPut('secs', SEC);
+    chan && chan.postMessage({ cols: 1 });
+    wantSync();
+  };
+const secPut = (s, t) => {
+  const o = secOf(t),
+    C = [];
+  if (o === s) return;
+  if (o) {
+    o.tags = o.tags.filter((x) => x !== t);
+    C.push(o);
+  }
+  if (s) {
+    s.tags = [...s.tags, t];
+    C.push(s);
+  }
+  if (C.length) secSave(...C);
+};
+const secMerge = async (L) => {
+  let ch = false;
+  for (const c of L || []) {
+    if (!c || !c.id || !Array.isArray(c.tags)) continue;
+    const m = SEC.find((x) => x.id === c.id);
+    if (!m) {
+      SEC.push(c);
+      ch = true;
+    } else if (c.at > m.at) {
+      Object.assign(m, c);
+      if (!c.del) delete m.del;
+      ch = true;
+    }
+  }
+  if (ch) {
+    await kvPut('secs', SEC);
+    draw();
+  }
+};
+function secOpen(id) {
+  SED = id ? secGet(id) : null;
+  const N1 = !SED;
+  if (N1) {
+    SED = {
+      id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+      name: '',
+      tags: [],
+      n: Math.max(0, ...SEC.map((s) => s.n || 0)) + 1,
+      at: 0,
+    };
+    SEC.push(SED);
+  }
+  $('sch').textContent = N1 ? 'New section' : 'Edit section';
+  $('scn').value = SED.name;
+  $('sci').value = '';
+  secDraw();
+  $('sc8').showModal();
+  if (N1) $('scn').focus();
+}
+function secDraw() {
+  const w = tagf($('sci').value),
+    live = secLive(),
+    i = live.indexOf(SED),
+    at = allTags().filter((x) => !yr(x[0]) || w),
+    L = [...at.filter((x) => SED.tags.includes(x[0])), ...at.filter((x) => !SED.tags.includes(x[0]))].filter(
+      (x) => !w || x[0].includes(w),
+    );
+  $('scc').innerHTML =
+    L.slice(0, w ? 80 : 60)
+      .map(([t, c]) => {
+        const on = SED.tags.includes(t),
+          o = !on && secOf(t);
+        return `<button class="chip" data-st="${esc(t)}" aria-pressed="${on}" style="${col(t)}">${esc(t)}<small>${o ? 'in ' + esc(o.name || 'another section') : c}</small></button>`;
+      })
+      .join('') || '<p>No tag like that.</p>';
+  $('scb').innerHTML =
+    `${live.length > 1 && SED.at ? `<button class="b" data-sx="up" ${i < 1 ? 'disabled' : ''}>Move up</button><button class="b" data-sx="down" ${i > live.length - 2 ? 'disabled' : ''}>Move down</button>` : ''}${SED.at ? '<button class="b" data-sx="del">Delete section</button>' : ''}`;
+}
+$('sci').oninput = () => secDraw();
+$('scn').oninput = () => {
+  SED.name = $('scn').value.trim();
+};
+$('scn').onkeydown = (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    $('sci').focus();
+  }
+};
+$('sc8').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const b = e.target.closest('button');
+  if (e.target === $('sc8') || (b && b.dataset.sx === 'ok')) {
+    $('sc8').close();
+    return;
+  }
+  if (!b) return;
+  const t = b.dataset.st,
+    x = b.dataset.sx;
+  if (t !== undefined) {
+    const on = SED.tags.includes(t);
+    if (on) SED.tags = SED.tags.filter((y) => y !== t);
+    else {
+      const o = secOf(t);
+      if (o) {
+        o.tags = o.tags.filter((y) => y !== t);
+        o.at = Date.now();
+      }
+      SED.tags = [...SED.tags, t];
+    }
+    SED.ed = 1;
+    const y = $('scc').scrollTop;
+    b.setAttribute('aria-pressed', !on);
+    b.querySelector('small').textContent = allTags().find((z) => z[0] === t)[1];
+    $('scc').scrollTop = y;
+  } else if (x === 'up' || x === 'down') {
+    const L = secLive(),
+      i = L.indexOf(SED),
+      o = L[i + (x === 'up' ? -1 : 1)];
+    if (o) {
+      [o.n, SED.n] = [SED.n, o.n];
+      secSave(o, SED);
+      secDraw();
+    }
+  } else if (x === 'del') {
+    const s = SED;
+    SED = null;
+    s.del = 1;
+    $('sc8').close();
+    secSave(s);
+    toast('Section deleted. The tags and notes stay.', () => {
+      delete s.del;
+      secSave(s);
+    });
+  }
+});
+$('sc8').addEventListener('close', () => {
+  const s = SED;
+  SED = null;
+  if (!s) return;
+  if (!s.name && !s.tags.length && !s.at) {
+    SEC = SEC.filter((x) => x !== s);
+    return;
+  }
+  s.name = s.name || 'Section';
+  delete s.ed;
+  secSave(s);
+});
 /* With a mouse: drag a tag onto a section */
-let DT='';const nav8=document.querySelector('nav'),dropOf=e=>{const x=e.target.closest&&e.target.closest('[data-in]');return x&&x.dataset.in},dropLit=k=>nav8.querySelectorAll('.fh[data-in]').forEach(h=>h.classList.toggle('dov',h.dataset.in===k&&!!k));
-nav8.addEventListener('dragstart',e=>{const b=e.target.closest('[data-t]');if(!b)return;DT=b.dataset.t;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',DT);setTimeout(()=>DT&&nav8.classList.add('dgn'),0)});nav8.addEventListener('dragover',e=>{const k=DT&&dropOf(e);if(k&&!(k==='x'&&!secOf(DT))){e.preventDefault();dropLit(k)}else dropLit('')});nav8.addEventListener('drop',e=>{const k=DT&&dropOf(e);if(!k)return;e.preventDefault();const t=DT;dragOff();secPut(k==='x'?null:secGet(k),t)});const dragOff=()=>{DT='';nav8.classList.remove('dgn');dropLit('')};nav8.addEventListener('dragend',dragOff);
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sec]');if(b){e.stopPropagation();e.preventDefault();secOpen(b.dataset.sec)}},true);
+let DT = '';
+const nav8 = document.querySelector('nav'),
+  dropOf = (e) => {
+    const x = e.target.closest && e.target.closest('[data-in]');
+    return x && x.dataset.in;
+  },
+  dropLit = (k) =>
+    nav8
+      .querySelectorAll('.fh[data-in]')
+      .forEach((h) => h.classList.toggle('dov', h.dataset.in === k && !!k));
+nav8.addEventListener('dragstart', (e) => {
+  const b = e.target.closest('[data-t]');
+  if (!b) return;
+  DT = b.dataset.t;
+  e.dataTransfer.effectAllowed = 'move';
+  e.dataTransfer.setData('text/plain', DT);
+  setTimeout(() => DT && nav8.classList.add('dgn'), 0);
+});
+nav8.addEventListener('dragover', (e) => {
+  const k = DT && dropOf(e);
+  if (k && !(k === 'x' && !secOf(DT))) {
+    e.preventDefault();
+    dropLit(k);
+  } else dropLit('');
+});
+nav8.addEventListener('drop', (e) => {
+  const k = DT && dropOf(e);
+  if (!k) return;
+  e.preventDefault();
+  const t = DT;
+  dragOff();
+  secPut(k === 'x' ? null : secGet(k), t);
+});
+const dragOff = () => {
+  DT = '';
+  nav8.classList.remove('dgn');
+  dropLit('');
+};
+nav8.addEventListener('dragend', dragOff);
+document.addEventListener(
+  'click',
+  (e) => {
+    const b = e.target.closest && e.target.closest('[data-sec]');
+    if (b) {
+      e.stopPropagation();
+      e.preventDefault();
+      secOpen(b.dataset.sec);
+    }
+  },
+  true,
+);
 /* The same sections on the Index page */
-function pockets(G){const S=secLive(),P=(L,big)=>`<div class="pkg">${L.map(([t,ns],i)=>pocket(t,ns,big&&i===0&&ns.length>2)).join('')}</div>`,add=`<button class="tb8 sadd" data-sec="">${XI.plus}New section</button>`;if(!S.length)return P(G,true)+(G.length>3?add:'');const m=new Map(G),used=new Set;let h='';for(const s of S){const L=s.tags.filter(t=>m.has(t)).map(t=>[t,m.get(t)]).sort((a,b)=>b[1].length-a[1].length);s.tags.forEach(t=>used.add(t));h+=`<div class="ish"><h3 dir="auto">${esc(s.name)}</h3><button class="tb8" data-sec="${esc(s.id)}" aria-label="Edit ${esc(s.name)}">Edit</button></div>${L.length?P(L):'<p class="smp">No notes match in this section.</p>'}`}const R=G.filter(g=>!used.has(g[0]));return h+(R.length?`<div class="ish"><h3>Everything else</h3></div>${P(R)}`:'')+add}
+function pockets(G) {
+  const S = secLive(),
+    P = (L, big) =>
+      `<div class="pkg">${L.map(([t, ns], i) => pocket(t, ns, big && i === 0 && ns.length > 2)).join('')}</div>`,
+    add = `<button class="tb8 sadd" data-sec="">${XI.plus}New section</button>`;
+  if (!S.length) return P(G, true) + (G.length > 3 ? add : '');
+  const m = new Map(G),
+    used = new Set();
+  let h = '';
+  for (const s of S) {
+    const L = s.tags
+      .filter((t) => m.has(t))
+      .map((t) => [t, m.get(t)])
+      .sort((a, b) => b[1].length - a[1].length);
+    s.tags.forEach((t) => used.add(t));
+    h += `<div class="ish"><h3 dir="auto">${esc(s.name)}</h3><button class="tb8" data-sec="${esc(s.id)}" aria-label="Edit ${esc(s.name)}">Edit</button></div>${L.length ? P(L) : '<p class="smp">No notes match in this section.</p>'}`;
+  }
+  const R = G.filter((g) => !used.has(g[0]));
+  return h + (R.length ? `<div class="ish"><h3>Everything else</h3></div>${P(R)}` : '') + add;
+}
 /* What the person sees of the sync */
-const waiting=()=>SY.folder?N.reduce((c,n)=>c+(n!==cur&&(due(n)||n.back)?1:0),0)+DEL.size+BIN.filter(b=>!b.bs||b.kill).length:0;
-function syState(){const w=waiting();if(SY.err==='secret'&&canHelp())SY.err='auth';if(!cid()&&!canHelp())return['Not set up yet','var(--c0)','This copy of the app has no Google Client ID yet.'];if(!SY.auth||!SY.auth.rt&&!SY.at)return['Connect Google Drive','var(--c0)',N.length?'Your notes are only on this device for now.':''];if(!SY.folder)return['Choose a folder','var(--c0)','Pick where your notes should live.'];
- const E1={auth:['Sign in again','var(--c3)','Google asked you to sign in again. Nothing is lost, your notes are waiting here.'],help:['Sign-in helper needs fixing','var(--c3)','Your notes are safe on this device. The person who set up this app needs to check the helper.'],secret:['One more key needed','var(--c3)','Google wants the client secret too.'],other:['Wrong Google account','var(--c3)','This folder belongs to another account.'],nofold:['Folder not found','var(--c3)','Your notes folder was moved to the trash or deleted. Nothing here was changed. Restore it in Drive, or choose another folder.'],full:['Your Drive is full','var(--c3)','New notes stay safe on this device until there is room.'],off:['Drive is not switched on','var(--c3)','Turn on the Google Drive API in your Google project, then try again.'],scope:['Drive access was not ticked','var(--c3)','Sign in again and tick the box for Google Drive.']}[SY.err];if(E1)return E1;
- if(!navigator.onLine)return[w?`Offline, ${w} waiting`:'Offline','var(--c0)',w?'They go to Drive when you are back online.':'Everything so far is in Drive.'];
- if(SY.run)return[SY.total>20?`Reading ${SY.got} of ${SY.total}`:'Syncing','var(--c2)','',1];if(SY.err)return[w?`${w} waiting`:'Trying again','var(--c0)',"Drive didn't answer. The app keeps trying."];if(SY.bad)return[`${SY.bad} couldn't sync`,'var(--c3)','Drive refused these notes. They are safe on this device.'];if(w)return[`${w} waiting`,'var(--c0)','They go to Drive in a moment.'];return['In Drive','var(--c1)',SY.last?'Checked '+(ago(SY.last)==='now'?'just now':ago(SY.last)+' ago')+'.':'']}
-let pst=0;function paintSync(){clearTimeout(pst);pst=setTimeout(()=>{const[a,c,b,go]=syState();for(const id of['dr1','dr2']){const e=$(id);e.style.setProperty('--dot',c);e.classList.toggle('go',!!go);if(id==='dr1')e.textContent=a;else e.setAttribute('aria-label','Google Drive: '+a)}if($('sy').open&&!fd&&!KY&&!typing())syDraw();if($('ed').open&&cur)$('es').textContent=wst8(cur)},60)}
-const wst8=n=>words(n)+(words(n)===1?' word':' words')+', '+(SY.folder&&!due(n)?'in Drive':'saved here');
-let fd=null,ip=null,KY=false,IM='';const typing=()=>{const a=document.activeElement;return a&&a.tagName==='INPUT'&&$('syb').contains(a)&&a.value};addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;if($('sy').open&&!fd&&!KY&&!typing())syDraw()});
-const folderIco='<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',homed=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-function syDraw(){const[a,c,b,go]=syState(),B=(k,l,p)=>`<button class="${p?'nw':'b'}" data-y="${k}">${l}</button>`,au=SY.auth||{};let h=`<div class="sys ${go?'go':''}" style="--dot:${c}"><span>${esc(a)}${b?`<small>${esc(b)}</small>`:''}</span></div>`;
- const own=au.cid?`<p class="own">Using your own Client ID.</p>`:'',kb=B('key',au.cid?'Change Client ID':'Use my own Client ID')+(au.cid&&BID?B('keyb','Go back to the built-in one'):'');
- if(!cid()&&!canHelp())h+=`<p>You can already write here. The notes stay on this device until Drive is connected.</p><div class="syr">${kb}</div>`;
- else if(SY.err==='secret'||SY.need)h+=`<label for="ysec"><h3>Client secret</h3></label><p>Paste it from the Google page where you made the key. It stays on this device only.</p><input id="ysec" class="fin" type="password" autocomplete="off" spellcheck="false"><div class="syr">${B('sec','Save and sign in',1)}${kb}</div>`;
- else if(!au.rt&&!SY.at||['auth','other','scope','help'].includes(SY.err))h+=`<p>You sign in on Google's own page. The app never sees your password, and your notes go straight from this device to your Drive. You stay signed in on this device.</p>${canHelp()?'<p>Google may say it has not checked this app. Press Advanced, then the link to continue.</p>':''}${own}<div class="syr">${B('in',SY.folder?'Sign in again':'Sign in with Google',1)}${canHelp()?'':B('sec1','Add a client secret')}${kb}</div>`;
- else if(!SY.folder)h+=`<div class="syr">${B('pick','Choose a folder',1)}</div>`;
- else h+=`<dl class="kv"><dt>Folder</dt><dd>${esc(SY.folder.name)}</dd><dt>Account</dt><dd>${esc(au.email||'')}</dd>${au.cid?'<dt>Client ID</dt><dd>Your own</dd>':''}<dt>Notes</dt><dd>${N.filter(real).length}</dd></dl><div class="syr">${SY.err==='nofold'?'':B('now','Sync now',1)}${B('pick','Change folder')}${B('out','Sign out')}</div>`;
- h+=`<h3>Bring in notes</h3><p>Choose a zip of Markdown notes, or text files from your device. Notes you already have are skipped.</p><input id="yin" type="file" accept=".zip,.md,.markdown,.txt" multiple hidden>${B('bring',IM||'Choose files')}`;h+=groqUI(B);if(ip)h+=`<h3>Install the app</h3><p>It gets its own icon and opens without internet.</p>${B('inst','Install')}`;else if(!homed&&/iPad|iPhone|Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)h+='<h3>Put it on your Home Screen</h3><p>In Safari, tap Share, then Add to Home Screen. Always open it from that icon.</p>';$('syb').innerHTML=h}
-function keyDraw(msg){KY=true;const o=SY.auth&&SY.auth.cid||'';$('syb').innerHTML=`<p>For someone with a different Google account. It is free, and it is only used on this device.</p><ol class="kst"><li>On <a href="https://console.cloud.google.com/auth/overview/personal" target="_blank" rel="noopener">Google's setup page</a>, make a client of the type Web application.</li><li>Add this under Authorized JavaScript origins:<span class="cpy"><code>${esc(location.origin)}</code><button class="b" data-cp="${esc(location.origin)}">Copy</button></span></li><li>Add this under Authorized redirect URIs:<span class="cpy"><code>${esc(HOME)}</code><button class="b" data-cp="${esc(HOME)}">Copy</button></span></li><li>Turn on the <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener">Google Drive API</a> in the same project.</li></ol><label for="ycid"><h3>Client ID</h3></label><input id="ycid" class="fin" value="${esc(o)}" placeholder="Ends in .apps.googleusercontent.com" autocomplete="off" autocapitalize="off" spellcheck="false"><label for="yks"><h3>Client secret</h3></label><input id="yks" class="fin" type="password" autocomplete="off" spellcheck="false"${o?' placeholder="Leave empty to keep the saved one"':''}><p id="kmsg" role="alert">${esc(msg||'')}</p><div class="syr"><button class="nw" data-y="keys">Save and sign in</button><button class="b" data-y="keyx">Cancel</button></div>`}
-async function fdDraw(){const at=fd.path[fd.path.length-1];$('syb').innerHTML=`<p>Choose one folder. The app only looks inside this one, and everything you add there shows up as notes.</p><div class="crumb">${fd.path.map((p,i)=>`<button data-c="${i}">${esc(p.name)}</button>`).join('<span>/</span>')}</div><div class="fdl" id="fdl"><p>Looking</p></div><h3>Or make a new one here</h3><input id="fnew" class="fin" value="Leaves" aria-label="New folder name" maxlength="60"><div class="syr">${fd.path.length>1?`<button class="nw" data-y="use">Use ${esc(at.name)}</button>`:''}<button class="${fd.path.length>1?'b':'nw'}" data-y="mk">Create and use</button><button class="b" data-y="bk">Cancel</button></div>`;
- try{const l=(await query(`'${at.id}' in parents and trashed=false and mimeType='${FOLD}'`,'&orderBy=name_natural')).filter(f=>f.name[0]!=='.');if(fd&&fd.path[fd.path.length-1]===at)$('fdl').innerHTML=l.length?l.map(f=>`<button data-fo="${esc(f.id)}">${folderIco}<span dir="auto">${esc(f.name)}</span></button>`).join(''):'<p>No folders in here.</p>'}catch(e){SY.err=e.code;fd=null;syDraw()}}
-async function useFolder(f,how){if(SY.folder&&SY.folder.id!==f.id&&N.some(n=>n.f||n.sf)&&!how){$('syb').innerHTML=`<h3>What about the ${N.filter(real).length} notes you have now?</h3><p>They stay in ${esc(SY.folder.name)} on Drive either way.</p><div class="syr"><button class="nw" data-how="leave">Leave them there</button><button class="b" data-how="copy">Copy them to ${esc(f.name)}</button><button class="b" data-y="bk">Cancel</button></div>`;fd.to=f;return}
- if(how==='leave'){const w=N.filter(due);if(w.length&&(SY.err||!navigator.onLine)){toast('Some notes have not reached Drive yet. Sync them first.');return}while(SY.run)await nap(100);if(N.some(due)||BIN.some(b=>!b.bs||b.kill))await push();BIN=[];await saveBin();COL=[];await kvPut('cols');for(const n of N)if(n.f||n.sf)QUIET.add(n.f||n.sf);N=N.filter(n=>!(n.f||n.sf));await saveNow();QUIET.clear()}else if(SY.folder&&SY.folder.id!==f.id){for(const n of N)for(const d of meds(n))if(d.id)await blobIt(d);while(SY.run)await nap(100);BIN=BIN.filter(b=>!b.bs&&!b.kill);for(const n of N.concat(BIN)){delete n.back;for(const k of['f','nf','fn','ft','md5','rv','od','sf'])n[k]=null;n.x=0;n.sx='';for(const k of['img','audio'])if(n[k])n[k]={n:n[k].n};if(n.im)n.im=n.im.map(d=>({n:d.n}))}await saveBin()}DEL.clear();DONE.clear();SY.folder={id:f.id,name:f.name};SY.media=SY.orig=SY.trash=SY.exps=null;SY.mid=null;SY.err='';SY.first=true;fd=null;await kvPut('folder',SY.folder);await kvPut('set');await kvPut('colsM');await kvPut('lockM');await kvPut('del');syDraw();draw();sync()}
-$('sy').addEventListener('click',async e=>{e.stopPropagation();if(e.target===$('sy')){$('sy').close();return}const b=e.target.closest('button');if(!b)return;const y=b.dataset.y;if(b.dataset.cp){try{await navigator.clipboard.writeText(b.dataset.cp);b.textContent='Copied'}catch(x){getSelection().selectAllChildren(b.previousElementSibling)}return}
- if(b.dataset.how){b.disabled=true;useFolder(fd.to,b.dataset.how)}else if(b.dataset.fo){fd.path.push({id:b.dataset.fo,name:b.textContent.trim()});fdDraw()}else if(b.dataset.c){fd.path.length=+b.dataset.c+1;fdDraw()}
- else if(y==='x')$('sy').close();else if(y==='in')signIn();else if(y==='sec1'){SY.need=1;syDraw();$('ysec').focus()}
- else if(y==='sec'){const v=$('ysec').value.trim();if(!v)return;SY.auth={...SY.auth,secret:v};SY.need=0;SY.err='';await kvPut('auth',SY.auth);signIn()}
- else if(y==='key')keyDraw();else if(y==='keyx'){KY=false;syDraw()}
- else if(y==='keys'){const id=$('ycid').value.trim(),sec=$('yks').value.trim();if(!/^[\w-]+\.apps\.googleusercontent\.com$/.test(id)){$('kmsg').textContent=/^GOCSPX/.test(id)?'That is the Client secret. It goes in the second box.':'That is not a Client ID. It ends in .apps.googleusercontent.com.';$('ycid').focus();return}b.disabled=true;await useKey(id,sec);KY=false;if(SY.auth.rt){syDraw();paintSync();sync()}else signIn()}
- else if(y==='keyb'){b.disabled=true;await useKey('');syDraw();paintSync();sync()}
- else if(['gon','goff','gall'].includes(y))groqDo(y,b);else if(y==='bring'){if(!IM)$('yin').click()}
- else if(y==='pick'){if(!navigator.onLine){toast('You need internet to choose a folder.');return}fd={path:[{id:'root',name:'My Drive'}]};fdDraw()}else if(y==='bk'){fd=null;syDraw()}else if(y==='use'){b.disabled=true;useFolder(fd.path[fd.path.length-1])}
- else if(y==='mk'){const nm=$('fnew').value.trim();if(!nm)return;b.disabled=true;try{useFolder(await mkdir(nm,fd.path[fd.path.length-1].id))}catch(x){SY.err=x.code;fd=null;syDraw()}}
- else if(y==='now')sync();else if(y==='out'){const r=SY.auth.rt||SY.at;SY.auth={...SY.auth,rt:null};SY.at='';SY.err='auth';await kvPut('auth',SY.auth);fetch('https://oauth2.googleapis.com/revoke',{method:'POST',body:new URLSearchParams({token:r})}).catch(()=>{});syDraw();paintSync()}
- else if(y==='inst'){const p=ip;ip=null;p.prompt();await p.userChoice.catch(()=>{});syDraw()}});
-$('sy').addEventListener('change',async e=>{if(e.target.id!=='yin'||!e.target.files.length)return;const F=[...e.target.files];IM='Reading them';syDraw();try{const r=await bringIn(F);toast(r.n?`${r.n} ${r.n===1?'note':'notes'} added`+(r.same?`, ${r.same} you already had`:''):r.same?'You already have all of these.':'No notes found in there.')}catch(x){toast(x.message==='zip'?'That zip could not be opened. Nothing was changed.':'Something went wrong. Notes that were read are kept.')}IM='';if(!fd&&!KY)syDraw()});
-$('sy').addEventListener('close',()=>{fd=null;KY=false});A.totext=()=>wantText(cur,{ask:1});A.drive=()=>{fd=null;KY=false;syDraw();$('sy').showModal()};
+const waiting = () =>
+  SY.folder
+    ? N.reduce((c, n) => c + (n !== cur && (due(n) || n.back) ? 1 : 0), 0) +
+      DEL.size +
+      BIN.filter((b) => !b.bs || b.kill).length
+    : 0;
+function syState() {
+  const w = waiting();
+  if (SY.err === 'secret' && canHelp()) SY.err = 'auth';
+  if (!cid() && !canHelp())
+    return ['Not set up yet', 'var(--c0)', 'This copy of the app has no Google Client ID yet.'];
+  if (!SY.auth || (!SY.auth.rt && !SY.at))
+    return [
+      'Connect Google Drive',
+      'var(--c0)',
+      N.length ? 'Your notes are only on this device for now.' : '',
+    ];
+  if (!SY.folder) return ['Choose a folder', 'var(--c0)', 'Pick where your notes should live.'];
+  const E1 = {
+    auth: [
+      'Sign in again',
+      'var(--c3)',
+      'Google asked you to sign in again. Nothing is lost, your notes are waiting here.',
+    ],
+    help: [
+      'Sign-in helper needs fixing',
+      'var(--c3)',
+      'Your notes are safe on this device. The person who set up this app needs to check the helper.',
+    ],
+    secret: ['One more key needed', 'var(--c3)', 'Google wants the client secret too.'],
+    other: ['Wrong Google account', 'var(--c3)', 'This folder belongs to another account.'],
+    nofold: [
+      'Folder not found',
+      'var(--c3)',
+      'Your notes folder was moved to the trash or deleted. Nothing here was changed. Restore it in Drive, or choose another folder.',
+    ],
+    full: ['Your Drive is full', 'var(--c3)', 'New notes stay safe on this device until there is room.'],
+    off: [
+      'Drive is not switched on',
+      'var(--c3)',
+      'Turn on the Google Drive API in your Google project, then try again.',
+    ],
+    scope: ['Drive access was not ticked', 'var(--c3)', 'Sign in again and tick the box for Google Drive.'],
+  }[SY.err];
+  if (E1) return E1;
+  if (!navigator.onLine)
+    return [
+      w ? `Offline, ${w} waiting` : 'Offline',
+      'var(--c0)',
+      w ? 'They go to Drive when you are back online.' : 'Everything so far is in Drive.',
+    ];
+  if (SY.run) return [SY.total > 20 ? `Reading ${SY.got} of ${SY.total}` : 'Syncing', 'var(--c2)', '', 1];
+  if (SY.err)
+    return [w ? `${w} waiting` : 'Trying again', 'var(--c0)', "Drive didn't answer. The app keeps trying."];
+  if (SY.bad)
+    return [
+      `${SY.bad} couldn't sync`,
+      'var(--c3)',
+      'Drive refused these notes. They are safe on this device.',
+    ];
+  if (w) return [`${w} waiting`, 'var(--c0)', 'They go to Drive in a moment.'];
+  return [
+    'In Drive',
+    'var(--c1)',
+    SY.last ? 'Checked ' + (ago(SY.last) === 'now' ? 'just now' : ago(SY.last) + ' ago') + '.' : '',
+  ];
+}
+let pst = 0;
+function paintSync() {
+  clearTimeout(pst);
+  pst = setTimeout(() => {
+    const [a, c, b, go] = syState();
+    for (const id of ['dr1', 'dr2']) {
+      const e = $(id);
+      e.style.setProperty('--dot', c);
+      e.classList.toggle('go', !!go);
+      if (id === 'dr1') e.textContent = a;
+      else e.setAttribute('aria-label', 'Google Drive: ' + a);
+    }
+    if ($('sy').open && !fd && !KY && !typing()) syDraw();
+    if ($('ed').open && cur) $('es').textContent = wst8(cur);
+  }, 60);
+}
+const wst8 = (n) =>
+  words(n) +
+  (words(n) === 1 ? ' word' : ' words') +
+  ', ' +
+  (SY.folder && !due(n) ? 'in Drive' : 'saved here');
+let fd = null,
+  ip = null,
+  KY = false,
+  IM = '';
+const typing = () => {
+  const a = document.activeElement;
+  return a && a.tagName === 'INPUT' && $('syb').contains(a) && a.value;
+};
+addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  ip = e;
+  if ($('sy').open && !fd && !KY && !typing()) syDraw();
+});
+const folderIco =
+    '<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+  homed = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+function syDraw() {
+  const [a, c, b, go] = syState(),
+    B = (k, l, p) => `<button class="${p ? 'nw' : 'b'}" data-y="${k}">${l}</button>`,
+    au = SY.auth || {};
+  let h = `<div class="sys ${go ? 'go' : ''}" style="--dot:${c}"><span>${esc(a)}${b ? `<small>${esc(b)}</small>` : ''}</span></div>`;
+  const own = au.cid ? `<p class="own">Using your own Client ID.</p>` : '',
+    kb =
+      B('key', au.cid ? 'Change Client ID' : 'Use my own Client ID') +
+      (au.cid && BID ? B('keyb', 'Go back to the built-in one') : '');
+  if (!cid() && !canHelp())
+    h += `<p>You can already write here. The notes stay on this device until Drive is connected.</p><div class="syr">${kb}</div>`;
+  else if (SY.err === 'secret' || SY.need)
+    h += `<label for="ysec"><h3>Client secret</h3></label><p>Paste it from the Google page where you made the key. It stays on this device only.</p><input id="ysec" class="fin" type="password" autocomplete="off" spellcheck="false"><div class="syr">${B('sec', 'Save and sign in', 1)}${kb}</div>`;
+  else if ((!au.rt && !SY.at) || ['auth', 'other', 'scope', 'help'].includes(SY.err))
+    h += `<p>You sign in on Google's own page. The app never sees your password, and your notes go straight from this device to your Drive. You stay signed in on this device.</p>${canHelp() ? '<p>Google may say it has not checked this app. Press Advanced, then the link to continue.</p>' : ''}${own}<div class="syr">${B('in', SY.folder ? 'Sign in again' : 'Sign in with Google', 1)}${canHelp() ? '' : B('sec1', 'Add a client secret')}${kb}</div>`;
+  else if (!SY.folder) h += `<div class="syr">${B('pick', 'Choose a folder', 1)}</div>`;
+  else
+    h += `<dl class="kv"><dt>Folder</dt><dd>${esc(SY.folder.name)}</dd><dt>Account</dt><dd>${esc(au.email || '')}</dd>${au.cid ? '<dt>Client ID</dt><dd>Your own</dd>' : ''}<dt>Notes</dt><dd>${N.filter(real).length}</dd></dl><div class="syr">${SY.err === 'nofold' ? '' : B('now', 'Sync now', 1)}${B('pick', 'Change folder')}${B('out', 'Sign out')}</div>`;
+  h += `<h3>Bring in notes</h3><p>Choose a zip of Markdown notes, or text files from your device. Notes you already have are skipped.</p><input id="yin" type="file" accept=".zip,.md,.markdown,.txt" multiple hidden>${B('bring', IM || 'Choose files')}`;
+  h += groqUI(B);
+  if (ip)
+    h += `<h3>Install the app</h3><p>It gets its own icon and opens without internet.</p>${B('inst', 'Install')}`;
+  else if (!homed && /iPad|iPhone|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
+    h +=
+      '<h3>Put it on your Home Screen</h3><p>In Safari, tap Share, then Add to Home Screen. Always open it from that icon.</p>';
+  $('syb').innerHTML = h;
+}
+function keyDraw(msg) {
+  KY = true;
+  const o = (SY.auth && SY.auth.cid) || '';
+  $('syb').innerHTML =
+    `<p>For someone with a different Google account. It is free, and it is only used on this device.</p><ol class="kst"><li>On <a href="https://console.cloud.google.com/auth/overview/personal" target="_blank" rel="noopener">Google's setup page</a>, make a client of the type Web application.</li><li>Add this under Authorized JavaScript origins:<span class="cpy"><code>${esc(location.origin)}</code><button class="b" data-cp="${esc(location.origin)}">Copy</button></span></li><li>Add this under Authorized redirect URIs:<span class="cpy"><code>${esc(HOME)}</code><button class="b" data-cp="${esc(HOME)}">Copy</button></span></li><li>Turn on the <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener">Google Drive API</a> in the same project.</li></ol><label for="ycid"><h3>Client ID</h3></label><input id="ycid" class="fin" value="${esc(o)}" placeholder="Ends in .apps.googleusercontent.com" autocomplete="off" autocapitalize="off" spellcheck="false"><label for="yks"><h3>Client secret</h3></label><input id="yks" class="fin" type="password" autocomplete="off" spellcheck="false"${o ? ' placeholder="Leave empty to keep the saved one"' : ''}><p id="kmsg" role="alert">${esc(msg || '')}</p><div class="syr"><button class="nw" data-y="keys">Save and sign in</button><button class="b" data-y="keyx">Cancel</button></div>`;
+}
+async function fdDraw() {
+  const at = fd.path[fd.path.length - 1];
+  $('syb').innerHTML =
+    `<p>Choose one folder. The app only looks inside this one, and everything you add there shows up as notes.</p><div class="crumb">${fd.path.map((p, i) => `<button data-c="${i}">${esc(p.name)}</button>`).join('<span>/</span>')}</div><div class="fdl" id="fdl"><p>Looking</p></div><h3>Or make a new one here</h3><input id="fnew" class="fin" value="Leaves" aria-label="New folder name" maxlength="60"><div class="syr">${fd.path.length > 1 ? `<button class="nw" data-y="use">Use ${esc(at.name)}</button>` : ''}<button class="${fd.path.length > 1 ? 'b' : 'nw'}" data-y="mk">Create and use</button><button class="b" data-y="bk">Cancel</button></div>`;
+  try {
+    const l = (
+      await query(`'${at.id}' in parents and trashed=false and mimeType='${FOLD}'`, '&orderBy=name_natural')
+    ).filter((f) => f.name[0] !== '.');
+    if (fd && fd.path[fd.path.length - 1] === at)
+      $('fdl').innerHTML = l.length
+        ? l
+            .map(
+              (f) =>
+                `<button data-fo="${esc(f.id)}">${folderIco}<span dir="auto">${esc(f.name)}</span></button>`,
+            )
+            .join('')
+        : '<p>No folders in here.</p>';
+  } catch (e) {
+    SY.err = e.code;
+    fd = null;
+    syDraw();
+  }
+}
+async function useFolder(f, how) {
+  if (SY.folder && SY.folder.id !== f.id && N.some((n) => n.f || n.sf) && !how) {
+    $('syb').innerHTML =
+      `<h3>What about the ${N.filter(real).length} notes you have now?</h3><p>They stay in ${esc(SY.folder.name)} on Drive either way.</p><div class="syr"><button class="nw" data-how="leave">Leave them there</button><button class="b" data-how="copy">Copy them to ${esc(f.name)}</button><button class="b" data-y="bk">Cancel</button></div>`;
+    fd.to = f;
+    return;
+  }
+  if (how === 'leave') {
+    const w = N.filter(due);
+    if (w.length && (SY.err || !navigator.onLine)) {
+      toast('Some notes have not reached Drive yet. Sync them first.');
+      return;
+    }
+    while (SY.run) await nap(100);
+    if (N.some(due) || BIN.some((b) => !b.bs || b.kill)) await push();
+    BIN = [];
+    await saveBin();
+    COL = [];
+    await kvPut('cols');
+    for (const n of N) if (n.f || n.sf) QUIET.add(n.f || n.sf);
+    N = N.filter((n) => !(n.f || n.sf));
+    await saveNow();
+    QUIET.clear();
+  } else if (SY.folder && SY.folder.id !== f.id) {
+    for (const n of N) for (const d of meds(n)) if (d.id) await blobIt(d);
+    while (SY.run) await nap(100);
+    BIN = BIN.filter((b) => !b.bs && !b.kill);
+    for (const n of N.concat(BIN)) {
+      delete n.back;
+      for (const k of ['f', 'nf', 'fn', 'ft', 'md5', 'rv', 'od', 'sf']) n[k] = null;
+      n.x = 0;
+      n.sx = '';
+      for (const k of ['img', 'audio']) if (n[k]) n[k] = { n: n[k].n };
+      if (n.im) n.im = n.im.map((d) => ({ n: d.n }));
+    }
+    await saveBin();
+  }
+  DEL.clear();
+  DONE.clear();
+  SY.folder = { id: f.id, name: f.name };
+  SY.media = SY.orig = SY.trash = SY.exps = null;
+  SY.mid = null;
+  SY.err = '';
+  SY.first = true;
+  fd = null;
+  await kvPut('folder', SY.folder);
+  await kvPut('set');
+  await kvPut('colsM');
+  await kvPut('lockM');
+  await kvPut('del');
+  syDraw();
+  draw();
+  sync();
+}
+$('sy').addEventListener('click', async (e) => {
+  e.stopPropagation();
+  if (e.target === $('sy')) {
+    $('sy').close();
+    return;
+  }
+  const b = e.target.closest('button');
+  if (!b) return;
+  const y = b.dataset.y;
+  if (b.dataset.cp) {
+    try {
+      await navigator.clipboard.writeText(b.dataset.cp);
+      b.textContent = 'Copied';
+    } catch (x) {
+      getSelection().selectAllChildren(b.previousElementSibling);
+    }
+    return;
+  }
+  if (b.dataset.how) {
+    b.disabled = true;
+    useFolder(fd.to, b.dataset.how);
+  } else if (b.dataset.fo) {
+    fd.path.push({ id: b.dataset.fo, name: b.textContent.trim() });
+    fdDraw();
+  } else if (b.dataset.c) {
+    fd.path.length = +b.dataset.c + 1;
+    fdDraw();
+  } else if (y === 'x') $('sy').close();
+  else if (y === 'in') signIn();
+  else if (y === 'sec1') {
+    SY.need = 1;
+    syDraw();
+    $('ysec').focus();
+  } else if (y === 'sec') {
+    const v = $('ysec').value.trim();
+    if (!v) return;
+    SY.auth = { ...SY.auth, secret: v };
+    SY.need = 0;
+    SY.err = '';
+    await kvPut('auth', SY.auth);
+    signIn();
+  } else if (y === 'key') keyDraw();
+  else if (y === 'keyx') {
+    KY = false;
+    syDraw();
+  } else if (y === 'keys') {
+    const id = $('ycid').value.trim(),
+      sec = $('yks').value.trim();
+    if (!/^[\w-]+\.apps\.googleusercontent\.com$/.test(id)) {
+      $('kmsg').textContent = /^GOCSPX/.test(id)
+        ? 'That is the Client secret. It goes in the second box.'
+        : 'That is not a Client ID. It ends in .apps.googleusercontent.com.';
+      $('ycid').focus();
+      return;
+    }
+    b.disabled = true;
+    await useKey(id, sec);
+    KY = false;
+    if (SY.auth.rt) {
+      syDraw();
+      paintSync();
+      sync();
+    } else signIn();
+  } else if (y === 'keyb') {
+    b.disabled = true;
+    await useKey('');
+    syDraw();
+    paintSync();
+    sync();
+  } else if (['gon', 'goff', 'gall'].includes(y)) groqDo(y, b);
+  else if (y === 'bring') {
+    if (!IM) $('yin').click();
+  } else if (y === 'pick') {
+    if (!navigator.onLine) {
+      toast('You need internet to choose a folder.');
+      return;
+    }
+    fd = { path: [{ id: 'root', name: 'My Drive' }] };
+    fdDraw();
+  } else if (y === 'bk') {
+    fd = null;
+    syDraw();
+  } else if (y === 'use') {
+    b.disabled = true;
+    useFolder(fd.path[fd.path.length - 1]);
+  } else if (y === 'mk') {
+    const nm = $('fnew').value.trim();
+    if (!nm) return;
+    b.disabled = true;
+    try {
+      useFolder(await mkdir(nm, fd.path[fd.path.length - 1].id));
+    } catch (x) {
+      SY.err = x.code;
+      fd = null;
+      syDraw();
+    }
+  } else if (y === 'now') sync();
+  else if (y === 'out') {
+    const r = SY.auth.rt || SY.at;
+    SY.auth = { ...SY.auth, rt: null };
+    SY.at = '';
+    SY.err = 'auth';
+    await kvPut('auth', SY.auth);
+    fetch('https://oauth2.googleapis.com/revoke', {
+      method: 'POST',
+      body: new URLSearchParams({ token: r }),
+    }).catch(() => {});
+    syDraw();
+    paintSync();
+  } else if (y === 'inst') {
+    const p = ip;
+    ip = null;
+    p.prompt();
+    await p.userChoice.catch(() => {});
+    syDraw();
+  }
+});
+$('sy').addEventListener('change', async (e) => {
+  if (e.target.id !== 'yin' || !e.target.files.length) return;
+  const F = [...e.target.files];
+  IM = 'Reading them';
+  syDraw();
+  try {
+    const r = await bringIn(F);
+    toast(
+      r.n
+        ? `${r.n} ${r.n === 1 ? 'note' : 'notes'} added` + (r.same ? `, ${r.same} you already had` : '')
+        : r.same
+          ? 'You already have all of these.'
+          : 'No notes found in there.',
+    );
+  } catch (x) {
+    toast(
+      x.message === 'zip'
+        ? 'That zip could not be opened. Nothing was changed.'
+        : 'Something went wrong. Notes that were read are kept.',
+    );
+  }
+  IM = '';
+  if (!fd && !KY) syDraw();
+});
+$('sy').addEventListener('close', () => {
+  fd = null;
+  KY = false;
+});
+A.totext = () => wantText(cur, { ask: 1 });
+A.drive = () => {
+  fd = null;
+  KY = false;
+  syDraw();
+  $('sy').showModal();
+};
 /* Voice notes into text with Groq (Whisper). The key stays on this device. */
-let GK='',TQ=[],tbusy=false,tnote='';const GURL='https://api.groq.com/openai/v1/audio/transcriptions';
-const plainOld=b=>!b.trim()||/^\W*Transcription failed\W*$/i.test(b.trim());
-async function soundOf(n){const a=n.audio;if(a instanceof Blob)return a;let b=await mGet(a.n);if(!b&&a.id&&navigator.onLine&&SY.folder){b=await(await api('files/'+a.id+'?alt=media')).blob();await mPut(a.n,b)}return b}
-async function groq(blob){const ty=blob.type.split(';')[0],ex={'audio/mp4':'m4a','video/mp4':'mp4','audio/mpeg':'mp3','audio/ogg':'ogg','audio/wav':'wav','audio/x-m4a':'m4a','audio/aac':'m4a'}[ty]||'webm',f=new FormData;f.append('file',new File([blob],'voice.'+ex,{type:ty||'audio/webm'}));f.append('model','whisper-large-v3');f.append('response_format','json');f.append('temperature','0');let r;try{r=await fetch(GURL,{method:'POST',headers:{Authorization:'Bearer '+GK},body:f})}catch(e){throw oops('net')}
- if(r.ok)return((await r.json()).text||'').trim();const j=await r.json().catch(()=>({}));throw oops(r.status===401||r.status===403?'key':r.status===429?'busy':r.status>=500?'net':'bad',(j.error||{}).message)}
-const tqSave=()=>kvPut('trq',TQ.length?TQ:undefined).catch(()=>{});
+let GK = '',
+  TQ = [],
+  tbusy = false,
+  tnote = '';
+const GURL = 'https://api.groq.com/openai/v1/audio/transcriptions';
+const plainOld = (b) => !b.trim() || /^\W*Transcription failed\W*$/i.test(b.trim());
+async function soundOf(n) {
+  const a = n.audio;
+  if (a instanceof Blob) return a;
+  let b = await mGet(a.n);
+  if (!b && a.id && navigator.onLine && SY.folder) {
+    b = await (await api('files/' + a.id + '?alt=media')).blob();
+    await mPut(a.n, b);
+  }
+  return b;
+}
+async function groq(blob) {
+  const ty = blob.type.split(';')[0],
+    ex =
+      {
+        'audio/mp4': 'm4a',
+        'video/mp4': 'mp4',
+        'audio/mpeg': 'mp3',
+        'audio/ogg': 'ogg',
+        'audio/wav': 'wav',
+        'audio/x-m4a': 'm4a',
+        'audio/aac': 'm4a',
+      }[ty] || 'webm',
+    f = new FormData();
+  f.append('file', new File([blob], 'voice.' + ex, { type: ty || 'audio/webm' }));
+  f.append('model', 'whisper-large-v3');
+  f.append('response_format', 'json');
+  f.append('temperature', '0');
+  let r;
+  try {
+    r = await fetch(GURL, { method: 'POST', headers: { Authorization: 'Bearer ' + GK }, body: f });
+  } catch (e) {
+    throw oops('net');
+  }
+  if (r.ok) return ((await r.json()).text || '').trim();
+  const j = await r.json().catch(() => ({}));
+  throw oops(
+    r.status === 401 || r.status === 403
+      ? 'key'
+      : r.status === 429
+        ? 'busy'
+        : r.status >= 500
+          ? 'net'
+          : 'bad',
+    (j.error || {}).message,
+  );
+}
+const tqSave = () => kvPut('trq', TQ.length ? TQ : undefined).catch(() => {});
 /* o.draft: words the browser guessed while you talked, replaced if you have not touched them */
-function wantText(n,o={}){if(!GK||!n.audio||TQ.some(x=>x.id===n.id))return;TQ.push({id:n.id,draft:o.draft||'',ask:!!o.ask});tqSave();if(cur===n&&$('ed').open&&!write)ed();textRun()}
-async function textRun(){if(tbusy||!GK||!TQ.length)return;if(!navigator.onLine){return}tbusy=true;try{while(TQ.length&&GK){const q=TQ[0],n=N.find(x=>x.id===q.id);if(!n||!n.audio){TQ.shift();tqSave();continue}
-  try{const b=await soundOf(n);if(!b){TQ.shift();tqSave();if(q.ask)toast("This recording isn't on this device yet.");continue}if(b.size>25e6)throw oops('big');const s=await groq(b);TQ.shift();tqSave();
-   if(!s){if(q.ask)toast('No words were heard in this recording.')}else{const old=n.b;if(!old.includes(s)){n.b=plainOld(old)||q.draft&&old.trim()===q.draft.trim()?s:old.replace(/\s+$/,'')+'\n\n'+s;n.at=Date.now();save()}
-    if(vn===n){const was=brief(old);$('vx').textContent=n.b;if(!$('vn').value.trim()||$('vn').value===was)$('vn').value=brief(n.b);vgDraw()}if(cur===n&&$('ed').open){refresh();if(!write)ed()}draw();if(q.ask)toast('Turned into text')}
-  }catch(e){if(e.code==='key'){tnote='Groq did not accept the key. Check it and paste it again.';toast(tnote);break}if(e.code==='busy'||e.code==='net'||e.code==='auth'){tnote=e.code==='busy'?"Groq's free limit is reached for now. The rest follow later.":'';clearTimeout(textRun.t);textRun.t=setTimeout(textRun,e.code==='busy'?3e5:6e4);break}
-   TQ.shift();tqSave();toast(e.code==='big'?'This recording is too long for the free plan.':'Groq could not read this recording. It is still saved.')}
- }}finally{tbusy=false;if(vn&&!TQ.some(x=>x.id===vn.id))$('vs').removeAttribute('data-wait');if(cur&&$('ed').open&&!write)ed();if($('sy').open&&!fd&&!KY&&!typing())syDraw()}}
-addEventListener('online',()=>setTimeout(textRun,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)textRun()});
-const untold=()=>N.filter(n=>n.audio&&plainOld(n.b)&&!TQ.some(x=>x.id===n.id));
-function groqUI(B){const u=untold().length;return'<h3>Voice notes into text</h3>'+(GK?`<p>On. New recordings are written down by Groq.${TQ.length?` ${TQ.length} waiting.`:''}${tnote?' '+esc(tnote):''}</p><div class="syr">${u?B('gall',`Write down ${u} older ${u===1?'recording':'recordings'}`):''}${B('goff','Remove the key')}</div>`:`<p>Groq writes down what you say, free up to its daily limit. Make a key on <a href="https://console.groq.com/keys" target="_blank" rel="noopener">its keys page</a> and paste it here. The key stays on this device. Your recordings are sent to Groq.</p><input id="gkey" class="fin" type="password" placeholder="Starts with gsk_" aria-label="Groq key" autocomplete="off" spellcheck="false"><div class="syr">${B('gon','Turn on')}</div>`)}
-async function groqDo(y,b){if(y==='gon'){const k=$('gkey').value.trim();if(!/^gsk_\w{20,}$/.test(k)){toast('That is not a Groq key. It starts with gsk_.');return}b.disabled=true;let ok=true;try{const r=await fetch('https://api.groq.com/openai/v1/models',{headers:{Authorization:'Bearer '+k}});ok=r.status!==401&&r.status!==403}catch(e){}if(!ok){toast('Groq did not accept that key.');b.disabled=false;return}GK=k;tnote='';await kvPut('groq',k);document.activeElement.blur();syDraw();toast('Voice notes are now written down');textRun()}
- else if(y==='goff'){GK='';TQ=[];tnote='';await kvPut('groq');tqSave();syDraw()}else if(y==='gall'){untold().forEach(n=>wantText(n));syDraw();toast('Writing them down')}}
+function wantText(n, o = {}) {
+  if (!GK || !n.audio || TQ.some((x) => x.id === n.id)) return;
+  TQ.push({ id: n.id, draft: o.draft || '', ask: !!o.ask });
+  tqSave();
+  if (cur === n && $('ed').open && !write) ed();
+  textRun();
+}
+async function textRun() {
+  if (tbusy || !GK || !TQ.length) return;
+  if (!navigator.onLine) {
+    return;
+  }
+  tbusy = true;
+  try {
+    while (TQ.length && GK) {
+      const q = TQ[0],
+        n = N.find((x) => x.id === q.id);
+      if (!n || !n.audio) {
+        TQ.shift();
+        tqSave();
+        continue;
+      }
+      try {
+        const b = await soundOf(n);
+        if (!b) {
+          TQ.shift();
+          tqSave();
+          if (q.ask) toast("This recording isn't on this device yet.");
+          continue;
+        }
+        if (b.size > 25e6) throw oops('big');
+        const s = await groq(b);
+        TQ.shift();
+        tqSave();
+        if (!s) {
+          if (q.ask) toast('No words were heard in this recording.');
+        } else {
+          const old = n.b;
+          if (!old.includes(s)) {
+            n.b =
+              plainOld(old) || (q.draft && old.trim() === q.draft.trim())
+                ? s
+                : old.replace(/\s+$/, '') + '\n\n' + s;
+            n.at = Date.now();
+            save();
+          }
+          if (vn === n) {
+            const was = brief(old);
+            $('vx').textContent = n.b;
+            if (!$('vn').value.trim() || $('vn').value === was) $('vn').value = brief(n.b);
+            vgDraw();
+          }
+          if (cur === n && $('ed').open) {
+            refresh();
+            if (!write) ed();
+          }
+          draw();
+          if (q.ask) toast('Turned into text');
+        }
+      } catch (e) {
+        if (e.code === 'key') {
+          tnote = 'Groq did not accept the key. Check it and paste it again.';
+          toast(tnote);
+          break;
+        }
+        if (e.code === 'busy' || e.code === 'net' || e.code === 'auth') {
+          tnote = e.code === 'busy' ? "Groq's free limit is reached for now. The rest follow later." : '';
+          clearTimeout(textRun.t);
+          textRun.t = setTimeout(textRun, e.code === 'busy' ? 3e5 : 6e4);
+          break;
+        }
+        TQ.shift();
+        tqSave();
+        toast(
+          e.code === 'big'
+            ? 'This recording is too long for the free plan.'
+            : 'Groq could not read this recording. It is still saved.',
+        );
+      }
+    }
+  } finally {
+    tbusy = false;
+    if (vn && !TQ.some((x) => x.id === vn.id)) $('vs').removeAttribute('data-wait');
+    if (cur && $('ed').open && !write) ed();
+    if ($('sy').open && !fd && !KY && !typing()) syDraw();
+  }
+}
+addEventListener('online', () => setTimeout(textRun, 1500));
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) textRun();
+});
+const untold = () => N.filter((n) => n.audio && plainOld(n.b) && !TQ.some((x) => x.id === n.id));
+function groqUI(B) {
+  const u = untold().length;
+  return (
+    '<h3>Voice notes into text</h3>' +
+    (GK
+      ? `<p>On. New recordings are written down by Groq.${TQ.length ? ` ${TQ.length} waiting.` : ''}${tnote ? ' ' + esc(tnote) : ''}</p><div class="syr">${u ? B('gall', `Write down ${u} older ${u === 1 ? 'recording' : 'recordings'}`) : ''}${B('goff', 'Remove the key')}</div>`
+      : `<p>Groq writes down what you say, free up to its daily limit. Make a key on <a href="https://console.groq.com/keys" target="_blank" rel="noopener">its keys page</a> and paste it here. The key stays on this device. Your recordings are sent to Groq.</p><input id="gkey" class="fin" type="password" placeholder="Starts with gsk_" aria-label="Groq key" autocomplete="off" spellcheck="false"><div class="syr">${B('gon', 'Turn on')}</div>`)
+  );
+}
+async function groqDo(y, b) {
+  if (y === 'gon') {
+    const k = $('gkey').value.trim();
+    if (!/^gsk_\w{20,}$/.test(k)) {
+      toast('That is not a Groq key. It starts with gsk_.');
+      return;
+    }
+    b.disabled = true;
+    let ok = true;
+    try {
+      const r = await fetch('https://api.groq.com/openai/v1/models', {
+        headers: { Authorization: 'Bearer ' + k },
+      });
+      ok = r.status !== 401 && r.status !== 403;
+    } catch (e) {}
+    if (!ok) {
+      toast('Groq did not accept that key.');
+      b.disabled = false;
+      return;
+    }
+    GK = k;
+    tnote = '';
+    await kvPut('groq', k);
+    document.activeElement.blur();
+    syDraw();
+    toast('Voice notes are now written down');
+    textRun();
+  } else if (y === 'goff') {
+    GK = '';
+    TQ = [];
+    tnote = '';
+    await kvPut('groq');
+    tqSave();
+    syDraw();
+  } else if (y === 'gall') {
+    untold().forEach((n) => wantText(n));
+    syDraw();
+    toast('Writing them down');
+  }
+}
 /* Start */
-if('serviceWorker'in navigator&&location.protocol!=='file:'){let had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{});navigator.serviceWorker.addEventListener('message',e=>{if(e.data!=='new')return;if(!had){had=true;return}{toast('A new version is ready.',async()=>{await saveNow();location.reload()});$('toast').querySelector('button').textContent='Open it'}})}
-async function rescue(){try{const k=await tx('kv','readonly',s=>s.get('rec'));if(!k||!k.t||R||Date.now()-k.last<4000)return;const C=[];for(let i=0;i<k.c;i++){const b=await mGet('rec:'+k.t+':'+i);if(b)C.push(b)}if(C.length>1){add({t:'Voice note, saved after a stop '+full8(k.t),audio:new Blob(C,{type:k.type}),sec:k.c,at:k.t,made:k.t});await saveNow();draw();toast('A recording that was cut off is saved.')}await tx(['kv','media'],'readwrite',(a,m)=>{a.delete('rec');for(let i=0;i<=k.c;i++)m.delete('rec:'+k.t+':'+i)})}catch(e){}}
-let WANT='';const wantOpen=()=>{if(!WANT)return;const n=N.find(x=>x.f===WANT||x.nf===WANT);if(n){WANT='';open(n,false)}};addEventListener('hashchange',e=>{const m=location.hash.match(/^#open=([\w-]{10,})$/);if(m){e.stopImmediatePropagation();history.replaceState(null,'',HOME);WANT=m[1];wantOpen();if(WANT)sync().then(wantOpen)}else if(['#quick','#talk','#type'].includes(location.hash)){const h=location.hash.slice(1);e.stopImmediatePropagation();history.replaceState(null,'',HOME);h==='quick'?quick():h==='talk'?talk():zenOpen('type','')}},true);
-async function start(){const q0=new URLSearchParams(location.search),h=location.hash.slice(1);const wm=h.match(/^open=([\w-]{10,})$/);if(wm)WANT=wm[1];if(location.search||wm||['quick','talk','type'].includes(h))history.replaceState(null,'',HOME+(location.search?'':''));if(h==='trash'||h==='cols'||VS.some(x=>x[0]===h))view=h;
- let s=await load();s=unjot(s);N=s;try{SY.folder=await kvGet('folder')||null;SY.auth=await kvGet('auth')||null;SY.last=await kvGet('last')||0;GK=await kvGet('groq')||'';TQ=await kvGet('trq')||[];COL=await kvGet('cols')||[];SEC=await kvGet('secs')||[];KEYS=await kvGet('lock')||[];BIO=await kvGet('bio')||null;goneWipe();await loadBin();if(!SY.folder&&BIN.some(b=>b.bin<Date.now()-MON)){BIN=BIN.filter(b=>b.bin>=Date.now()-MON);await saveBin()}}catch(e){}
- if(document.fonts)await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,500))]);clearTimeout(sk);draw();paintSync();if(SY.auth||s.length)keepAll();if(s.length)save();rescue();setTimeout(textRun,3000);if(s.length>1&&matchMedia('(pointer:coarse)').matches&&!ls('leaves-held'))setTimeout(()=>{if($('toast').hidden&&view==='notes'&&!document.querySelector('dialog[open]')){ls('leaves-held','1');toast('Hold a note to select it and others.')}},4000);
- if(q0.get('state')){let p={};try{p=JSON.parse(ls('leaves-pkce')||'{}')}catch(e){}ls('leaves-pkce',null);if(p.s!==q0.get('state'))SY.err='auth';else if(q0.get('code')){SY.err='';try{await useCode(q0.get('code'),p.v,p.h);if(!SY.folder){A.drive();fd={path:[{id:'root',name:'My Drive'}]};fdDraw()}else draw()}catch(e){SY.err=e.code;SY.msg=e.message;A.drive()}}else{SY.err=q0.get('error')==='access_denied'?'':'auth';A.drive()}paintSync()}
- else if(q0.get('text')||q0.get('title')||q0.get('url')){const x=[q0.get('text'),q0.get('url')].filter(Boolean).join('\n');add({t:q0.get('title')||'',b:x});draw();toast('Saved as a note')}
- if(h==='quick')quick();else if(h==='type')zenOpen('type','');else if(h==='talk')talk();wantOpen();sync().then(wantOpen)}
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  let had = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker
+    .register('sw.js')
+    .then((r) => {
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) r.update().catch(() => {});
+      });
+    })
+    .catch(() => {});
+  navigator.serviceWorker.addEventListener('message', (e) => {
+    if (e.data !== 'new') return;
+    if (!had) {
+      had = true;
+      return;
+    }
+    {
+      toast('A new version is ready.', async () => {
+        await saveNow();
+        location.reload();
+      });
+      $('toast').querySelector('button').textContent = 'Open it';
+    }
+  });
+}
+async function rescue() {
+  try {
+    const k = await tx('kv', 'readonly', (s) => s.get('rec'));
+    if (!k || !k.t || R || Date.now() - k.last < 4000) return;
+    const C = [];
+    for (let i = 0; i < k.c; i++) {
+      const b = await mGet('rec:' + k.t + ':' + i);
+      if (b) C.push(b);
+    }
+    if (C.length > 1) {
+      add({
+        t: 'Voice note, saved after a stop ' + full8(k.t),
+        audio: new Blob(C, { type: k.type }),
+        sec: k.c,
+        at: k.t,
+        made: k.t,
+      });
+      await saveNow();
+      draw();
+      toast('A recording that was cut off is saved.');
+    }
+    await tx(['kv', 'media'], 'readwrite', (a, m) => {
+      a.delete('rec');
+      for (let i = 0; i <= k.c; i++) m.delete('rec:' + k.t + ':' + i);
+    });
+  } catch (e) {}
+}
+let WANT = '';
+const wantOpen = () => {
+  if (!WANT) return;
+  const n = N.find((x) => x.f === WANT || x.nf === WANT);
+  if (n) {
+    WANT = '';
+    open(n, false);
+  }
+};
+addEventListener(
+  'hashchange',
+  (e) => {
+    const m = location.hash.match(/^#open=([\w-]{10,})$/);
+    if (m) {
+      e.stopImmediatePropagation();
+      history.replaceState(null, '', HOME);
+      WANT = m[1];
+      wantOpen();
+      if (WANT) sync().then(wantOpen);
+    } else if (['#quick', '#talk', '#type'].includes(location.hash)) {
+      const h = location.hash.slice(1);
+      e.stopImmediatePropagation();
+      history.replaceState(null, '', HOME);
+      h === 'quick' ? quick() : h === 'talk' ? talk() : zenOpen('type', '');
+    }
+  },
+  true,
+);
+async function start() {
+  const q0 = new URLSearchParams(location.search),
+    h = location.hash.slice(1);
+  const wm = h.match(/^open=([\w-]{10,})$/);
+  if (wm) WANT = wm[1];
+  if (location.search || wm || ['quick', 'talk', 'type'].includes(h))
+    history.replaceState(null, '', HOME + (location.search ? '' : ''));
+  if (h === 'trash' || h === 'cols' || VS.some((x) => x[0] === h)) view = h;
+  let s = await load();
+  s = unjot(s);
+  N = s;
+  try {
+    SY.folder = (await kvGet('folder')) || null;
+    SY.auth = (await kvGet('auth')) || null;
+    SY.last = (await kvGet('last')) || 0;
+    GK = (await kvGet('groq')) || '';
+    TQ = (await kvGet('trq')) || [];
+    COL = (await kvGet('cols')) || [];
+    SEC = (await kvGet('secs')) || [];
+    KEYS = (await kvGet('lock')) || [];
+    BIO = (await kvGet('bio')) || null;
+    goneWipe();
+    await loadBin();
+    if (!SY.folder && BIN.some((b) => b.bin < Date.now() - MON)) {
+      BIN = BIN.filter((b) => b.bin >= Date.now() - MON);
+      await saveBin();
+    }
+  } catch (e) {}
+  if (document.fonts) await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 500))]);
+  clearTimeout(sk);
+  draw();
+  paintSync();
+  if (SY.auth || s.length) keepAll();
+  if (s.length) save();
+  rescue();
+  setTimeout(textRun, 3000);
+  if (s.length > 1 && matchMedia('(pointer:coarse)').matches && !ls('leaves-held'))
+    setTimeout(() => {
+      if ($('toast').hidden && view === 'notes' && !document.querySelector('dialog[open]')) {
+        ls('leaves-held', '1');
+        toast('Hold a note to select it and others.');
+      }
+    }, 4000);
+  if (q0.get('state')) {
+    let p = {};
+    try {
+      p = JSON.parse(ls('leaves-pkce') || '{}');
+    } catch (e) {}
+    ls('leaves-pkce', null);
+    if (p.s !== q0.get('state')) SY.err = 'auth';
+    else if (q0.get('code')) {
+      SY.err = '';
+      try {
+        await useCode(q0.get('code'), p.v, p.h);
+        if (!SY.folder) {
+          A.drive();
+          fd = { path: [{ id: 'root', name: 'My Drive' }] };
+          fdDraw();
+        } else draw();
+      } catch (e) {
+        SY.err = e.code;
+        SY.msg = e.message;
+        A.drive();
+      }
+    } else {
+      SY.err = q0.get('error') === 'access_denied' ? '' : 'auth';
+      A.drive();
+    }
+    paintSync();
+  } else if (q0.get('text') || q0.get('title') || q0.get('url')) {
+    const x = [q0.get('text'), q0.get('url')].filter(Boolean).join('\n');
+    add({ t: q0.get('title') || '', b: x });
+    draw();
+    toast('Saved as a note');
+  }
+  if (h === 'quick') quick();
+  else if (h === 'type') zenOpen('type', '');
+  else if (h === 'talk') talk();
+  wantOpen();
+  sync().then(wantOpen);
+}
 start();
 }

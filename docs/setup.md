@@ -36,7 +36,7 @@ Use the address in lowercase, with the slash at the end. Google treats `/Notes/`
 window.LEAVES={client:'YOUR-CLIENT-ID.apps.googleusercontent.com',helper:'',helperClient:''};
 ```
 
-Leave `helper` and `helperClient` empty for now. Your copy must not use the ones in this repository, because that helper only answers its own address.
+Leave `helper` and `helperClient` empty for now, then run `python3 src/build.py`. Your copy must not use the ones in this repository, because that helper only answers its own address.
 
 ### 4. Sign in
 
@@ -62,7 +62,7 @@ Google shows a warning until it has checked an app, and an unchecked app is limi
 ### 3. Connect the app to it
 
 1. In `config.js`, set `helper` to the Worker's address and `helperClient` to the new Client ID.
-2. In `index.html`, find `connect-src` near the top. Replace the `workers.dev` address with yours. The browser blocks the helper if you skip this.
+2. Run `python3 src/build.py`, and put the changed files online too. This adds the helper's address to the security line in `index.html`. The browser blocks the helper if you skip this.
 
 Also change `privacy.html` so it describes your copy, since you're the one running it.
 
@@ -79,4 +79,4 @@ Changes to Google's settings can take a few minutes to work.
 
 ## Updating your copy
 
-Copy the new files over yours, but keep your own `config.js`, `helper/worker.js`, `privacy.html` and the `connect-src` line in `index.html`. The app notices the new version by itself.
+Copy the new files over yours, but keep your own `config.js`, `helper/worker.js` and `privacy.html`. Then run `python3 src/build.py`. The app notices the new version by itself.

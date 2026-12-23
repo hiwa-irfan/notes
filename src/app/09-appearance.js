@@ -1,0 +1,129 @@
+// Appearance panel
+let edt = null;
+const lookBtn = (k, v, l, x = '') =>
+  `<button data-${k}="${v}" aria-pressed="${Look.S[k === 'lm' ? 'mode' : k === 'lf' ? 'font' : 'theme'] === v}" ${x}>${l}</button>`;
+const swat = (t) => {
+  const p = Look.pal(t);
+  return `<button class="sw" data-lt="${esc(t.id)}" aria-pressed="${Look.now().id === t.id}"><span class="pv" style="background:${p[0]}"><span style="background:${p[1]};border-radius:${Math.min(t.r, 14) / 1.6}px;box-shadow:0 0 0 1px ${p[2]}1f"><i style="background:${p[2]}"></i><i style="background:${p[2]};opacity:.45;width:62%"></i><b style="background:${p[3]}"></b></span></span><em dir="auto">${esc(t.name)}</em></button>`;
+};
+function lookDraw0() {
+  const all = Look.all(),
+    t = Look.now(),
+    mine = Look.S.mine.includes(t),
+    i = all.indexOf(t),
+    D = Look.dark();
+  if (edt && edt === t.id) {
+    const p = Look.pal(t),
+      bad = Look.con(p[2], p[1]) < 4.5 || Look.con(p[2], p[0]) < 4.5;
+    $('lb').innerHTML =
+      `<label class="fl1">Name<input id="ln" maxlength="24" value="${esc(t.name)}"></label><h4>${D ? 'Dark' : 'Light'} colours</h4><div class="cols">${['Background', 'Cards', 'Text', 'Accent'].map((l, k) => `<label><input type="color" data-col="${k}" value="${p[k]}"><span>${l}</span></label>`).join('')}</div><p class="smp" id="lw" ${bad ? '' : 'hidden'}>The text is hard to read on these colours. Try a ${D ? 'lighter' : 'darker'} text.</p><h4>Corners</h4><input type="range" id="lc" min="0" max="26" value="${t.r}" aria-label="Corner roundness"><p class="smp">${t.own ? '' : `The ${D ? 'light' : 'dark'} version is made for you. `}Switch to ${D ? 'light' : 'dark'} to change it yourself.</p><div class="seg">${lookBtn('lm', 'light', 'Light')}${lookBtn('lm', 'dark', 'Dark')}</div><div class="lbs"><button class="b" data-la="done" aria-pressed="true">Done</button><button class="b" data-la="del">Delete theme</button></div>`;
+    return;
+  }
+  $('lb').innerHTML =
+    `<div class="seg">${lookBtn('lm', 'light', 'Light')}${lookBtn('lm', 'dark', 'Dark')}${lookBtn('lm', 'device', 'Same as device')}</div>
+ <h4>Theme</h4><div class="stp"><button class="ic" data-la="prev" aria-label="Previous theme">${ico('back')}</button><strong aria-live="polite" dir="auto">${esc(t.name)}</strong><button class="ic nx" data-la="next" aria-label="Next theme">${ico('back')}</button></div>
+ <div class="sws">${all.map(swat).join('')}<button class="sw" data-la="new"><span class="pv add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><em>New theme</em></button></div>${mine ? '<div class="lbs"><button class="b" data-la="edit">Edit this theme</button></div>' : ''}
+ <h4>Front page</h4><label class="xc"><input type="checkbox" id="ldy" ${ls('leaves-day') === 'off' ? '' : 'checked'}><span>Show an old note from this day</span></label>
+ <h4>Font</h4><div class="fts">${Look.FONTS.map((f) => lookBtn('lf', f[0], `<span style='font-family:${f[2].includes('"') ? f[2] : f[2].includes(' ') ? `"${f[2]}"` : f[2]}'>${f[1]}</span>`)).join('')}</div>`;
+}
+const lookOpen = () => {
+  edt = null;
+  lookDraw();
+  $('look').showModal();
+};
+Look.redraw = () => {
+  draw();
+  if ($('look').open) lookDraw();
+};
+$('look').addEventListener('click', (e) => {
+  if (e.target === $('look')) {
+    $('look').close();
+    return;
+  }
+  const b = e.target.closest('button');
+  if (!b) return;
+  e.stopPropagation();
+  const d = b.dataset,
+    all = Look.all(),
+    i = all.indexOf(Look.now());
+  let foc = null;
+  if (d.lm) {
+    Look.set({ mode: d.lm });
+    foc = `[data-lm=${d.lm}]`;
+  } else if (d.lf) {
+    Look.set({ font: d.lf });
+    foc = `[data-lf=${d.lf}]`;
+  } else if (d.lt) {
+    Look.set({ theme: d.lt });
+    foc = `[data-lt="${d.lt}"]`;
+  } else if (d.la === 'next' || d.la === 'prev') {
+    Look.set({ theme: all[(i + (d.la === 'next' ? 1 : -1) + all.length) % all.length].id });
+    foc = `[data-la=${d.la}]`;
+  } else if (d.la === 'new') {
+    const t = Look.now(),
+      id = 'my' + Date.now(),
+      n = Look.S.mine.length + 1;
+    Look.S.mine.push({
+      id,
+      name: 'My theme' + (n > 1 ? ' ' + n : ''),
+      l: [...t.l],
+      d: [...t.d],
+      r: t.r,
+      own: false,
+    });
+    edt = id;
+    Look.set({ theme: id });
+    foc = '#ln';
+  } else if (d.la === 'edit') {
+    edt = Look.S.theme;
+    foc = '#ln';
+  } else if (d.la === 'done') edt = null;
+  else if (d.la === 'del') {
+    const t = Look.now(),
+      k = Look.S.mine.indexOf(t);
+    Look.S.mine.splice(k, 1);
+    edt = null;
+    Look.set({ theme: 'clear' });
+    toast('Theme deleted', () => {
+      Look.S.mine.splice(k, 0, t);
+      Look.set({ theme: t.id });
+      Look.redraw();
+    });
+  } else if (d.la === 'x') {
+    $('look').close();
+    return;
+  }
+  const y = $('lb').scrollTop;
+  lookDraw();
+  $('lb').scrollTop = y;
+  draw();
+  if (foc) {
+    const f = $('look').querySelector(foc);
+    if (f) {
+      f.focus({ preventScroll: true });
+      if (d.la === 'new') f.select();
+    }
+  }
+});
+$('look').addEventListener('input', (e) => {
+  const t = Look.now(),
+    x = e.target;
+  if (x.id === 'ln') t.name = x.value.trim() || 'My theme';
+  else if (x.id === 'lc') t.r = +x.value;
+  else if (x.dataset.col) {
+    const D = Look.dark(),
+      p = D ? t.d : t.l;
+    p[x.dataset.col] = x.value;
+    if (t.side === undefined) t.side = D;
+    if (t.side !== D) t.own = true;
+    if (!t.own) {
+      const o = Look.flip(p, !D);
+      if (D) t.l = o;
+      else t.d = o;
+    }
+    $('lw').hidden = !(Look.con(p[2], p[1]) < 4.5 || Look.con(p[2], p[0]) < 4.5);
+  }
+  Look.apply();
+  Look.keep();
+});
+$('look').addEventListener('close', () => draw());
