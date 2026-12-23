@@ -11,6 +11,7 @@ No notes, passwords or secrets are stored in this repository. Never add the Goog
 | `index.html`, `app.js`, `look.js` | The app |
 | `config.js` | The Google Client ID (public, not a password) |
 | `helper/worker.js` | The sign-in helper, which runs on Cloudflare and holds the Client secret |
+| `privacy.html` | The privacy policy Google asks for |
 | `sw.js` | Lets the app open without internet |
 | `manifest.webmanifest`, `icon-*.png` | Lets the app be installed |
 
