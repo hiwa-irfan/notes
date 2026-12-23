@@ -248,6 +248,7 @@ const A = {
   },
 };
 function press(e) {
+  if (e.target.closest('.md a[href]')) return false;
   const c = e.target.closest('[data-ck]');
   if (c && cur && c.closest('#ep')) {
     const L = cur.b.split('\n'),

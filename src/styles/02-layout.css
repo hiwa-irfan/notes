@@ -153,14 +153,16 @@ main {
 }
 #mt {
   display: none;
-  gap: 20px;
+  gap: 4px;
   overflow-x: auto;
-  padding: 2px 14px 14px;
+  padding: 2px 6px 14px;
   margin: 0 -14px;
   scrollbar-width: none;
 }
 #mt button {
   flex: none;
+  min-width: 40px;
+  padding: 0 8px;
   min-height: 36px;
   color: var(--soft);
 }
@@ -335,6 +337,18 @@ h2.s {
   align-items: center;
   gap: 6px;
 }
+.card .tl1 {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.card .tl1::before {
+  display: inline-block;
+  margin-inline-end: 6px;
+  vertical-align: 1px;
+}
 .tl1::before,
 .chip::before {
   content: '';
@@ -350,6 +364,13 @@ h2.s {
 .card footer b {
   margin-left: auto;
   font-weight: 400;
+}
+.md {
+  overflow-wrap: anywhere;
+}
+.md a {
+  color: var(--go);
+  text-underline-offset: 2px;
 }
 .md > * {
   margin: 0 0 0.6em;

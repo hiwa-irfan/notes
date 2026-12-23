@@ -586,6 +586,11 @@ function map(L0) {
     if (!$('ml') || !mp || mp.box !== box) return;
     $('ml').classList.remove('hi');
     if (msel && msel[0] === 'p') mtrail = [];
+    if (I.tags.some((x) => !EL.has(x.t))) {
+      // A tag was added while the map was open: draw the map again with it
+      I.tags = I.tags.filter((x) => EL.has(x.t));
+      if (!first) setTimeout(() => view === 'map' && draw(), 0);
+    }
     const T = I.tags,
       by = new Map(T.map((x) => [x.t, x])),
       svg = $('ml');

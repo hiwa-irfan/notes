@@ -5,6 +5,8 @@
 - [Install it](#install-it)
 - [Write](#write)
 - [Voice notes](#voice-notes)
+- [Handwriting](#handwriting)
+- [Write it out with AI](#write-it-out-with-ai)
 - [Photos](#photos)
 - [Find a note](#find-a-note)
 - [Organise](#organise)
@@ -40,7 +42,9 @@ Press **Write** (the pen on a phone). There's no save button for a note: it save
 | Tick list | `- [ ] item`, or `- [x] item` when done |
 | Quote | `> words` |
 | Link note | `[[Title of the other note]]` |
+| Web link | Just the address, or `[words](https://address)` |
 | Photo | |
+| Handwriting | |
 | Date and time | |
 
 - **Quick note** is a small box for one thought. On a computer, press Ctrl Enter to save it.
@@ -56,7 +60,32 @@ Press the microphone, talk, then press **Stop and save**. The recording stays wi
 There are two ways to get your words written down:
 
 1. **Your browser**, while you talk, if it supports this. Choose English, Arabic or sound only. Depending on the browser, the sound goes to its maker, such as Google or Apple.
-2. **Groq**, after you stop. Make a key on Groq's website, then open the Google Drive panel, go to **Voice notes into text** and press **Turn on**. Each recording is sent to Groq. The key stays on that device, so add it on each device you use.
+2. **An AI service**, after you stop. See [Write it out with AI](#write-it-out-with-ai).
+
+## Handwriting
+
+Press **Write**, then **Handwriting**. Inside a note, the **Handwriting** button adds a page to that note. It's made for an iPad with Apple Pencil, but another pen, a finger or a mouse works too.
+
+- You get a pen, a marker and an eraser, four colours and three sizes. The pen gets thicker when you press harder.
+- Once you've used a pen, your hand can rest on the page and one finger scrolls. To draw with a finger again, press **⋯**, then **Draw with a finger**.
+- Press **Done**, and the page is saved in the note with its text written out below. You can turn this off under **⋯**.
+- **Write more** opens the page again, on any device. Only the new words are added to the text.
+- Every stroke is kept on the device as you write. If the app closes before **Done**, the page is saved the next time you open it.
+
+Your Google Drive reads the handwriting, which needs internet. Without it, the text is added when you're back online. Neat writing in the Latin alphabet works best, so check the result. For better results, add an AI key.
+
+**Another way on iPad:** Apple's Scribble turns what you write with the Pencil into typed text straight away, in any text box, for the languages Apple supports. Just write in a normal note.
+
+## Write it out with AI
+
+Leaves can use your own AI key to write out voice notes and handwriting. Open the Google Drive panel, go to **Write it out with AI**, paste a key and press **Turn on**.
+
+| Key | Cost | What happens to what you send |
+|---|---|---|
+| [Groq](https://console.groq.com/keys) | Free up to a limit | Not kept by default. Groq may keep logs for up to 30 days when it looks into a problem or abuse. You can turn that off in its settings |
+| [Gemini](https://aistudio.google.com/apikey) | Free up to a limit | With a free key, Google can use it to improve its products. **Don't use a free key for private notes** |
+
+A Google AI Plus, Pro or Ultra plan is separate from the key. The key stays on that device, so add it on each device you use. If the AI can't read a page of handwriting, your Google Drive does.
 
 ## Photos
 

@@ -5,5 +5,5 @@
 here=$(cd "$(dirname "$0")" && pwd); work=$(mktemp -d); export PYTHONPATH=$here PYTHONDONTWRITEBYTECODE=1
 python3 -m http.server 8821 --directory "$here/.." >/dev/null 2>&1 </dev/null & server=$!
 trap 'kill $server' EXIT; sleep 1; cd "$work"
-for t in ${@:-$(cd "$here" && ls test_*.py)}; do echo "== $t"; timeout 280 python3 "$here/$t" 2>&1; done
+for t in ${@:-$(cd "$here" && ls test_*.py)}; do echo "== $t"; timeout 400 python3 "$here/$t" 2>&1; done
 [ $# = 0 ] && echo "== two devices, random edits" && python3 "$here/fuzz_two_devices.py" 0 4

@@ -349,7 +349,7 @@ const links = (n) => [...n.b.matchAll(/\[\[([^\]\n]+)\]\]/g)].map((m) => m[1].tr
           .trim()
           .split('\n')[0]
           .slice(0, 60) ||
-        (n.audio ? 'Voice note' : n.img ? 'Photo' : 'Empty note');
+        (n.audio ? 'Voice note' : isInk(n.img) ? 'Handwriting' : n.img ? 'Photo' : 'Empty note');
 const find = (t) => N.find((n) => n.t.toLowerCase() === t.toLowerCase()),
   words = (n) => (n.b.match(/\S+/g) || []).length;
 let LV = 0,

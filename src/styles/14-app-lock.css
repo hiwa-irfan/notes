@@ -73,3 +73,11 @@
   gap: 6px;
   margin: 10px 0 4px;
 }
+/* On a dark page a window needs an edge to stand out */
+dialog:modal:not(#zen, #ink, #al, #pv) {
+  outline: 1px solid var(--ring);
+  outline-offset: -1px;
+}
+.pk {
+  overflow-wrap: anywhere;
+}

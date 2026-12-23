@@ -60,7 +60,7 @@ class Drive:
     if m=='DELETE':s.log.append(('DELETE',p));del s.f[id];return route.fulfill(status=204,headers=H)
     if '/revisions/' in p and m=='PATCH':f.setdefault('keep',[]).append(p.split('/')[-1]);return js({})
     if p.endswith('/export') and 'pdf' in q.get('mimeType',''):return route.fulfill(body=b'%PDF-1.4 '+f['data'][:20],headers={**H,'content-type':'application/pdf'})
-    if p.endswith('/export') and 'plain' in q.get('mimeType',''):return route.fulfill(body='\ufeff________________\r\n\r\nWords from the photo\r\nline two\r\n'.encode(),headers={**H,'content-type':'text/plain'})
+    if p.endswith('/export') and 'plain' in q.get('mimeType',''):return route.fulfill(body=('\ufeff________________\r\n\r\n'+getattr(s,'ocr','Words from the photo\r\nline two')+'\r\n').encode(),headers={**H,'content-type':'text/plain'})
     if p.endswith('/export'):return route.fulfill(body=f['data'],headers={**H,'content-type':'text/markdown'})
     if '/revisions' in p:
       if 'revs' not in f:s.rev(f)

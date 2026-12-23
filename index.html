@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'unsafe-inline';img-src 'self' blob: data:;media-src blob:;font-src data:;connect-src 'self' https://www.googleapis.com https://oauth2.googleapis.com https://api.groq.com https://leaves-signin.hiwa-irfan.workers.dev;manifest-src 'self';worker-src 'self';base-uri 'none';form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'unsafe-inline';img-src 'self' blob: data:;media-src blob:;font-src data:;connect-src 'self' https://www.googleapis.com https://oauth2.googleapis.com https://api.groq.com https://generativelanguage.googleapis.com https://leaves-signin.hiwa-irfan.workers.dev;manifest-src 'self';worker-src 'self';base-uri 'none';form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Leaves</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-visual">
@@ -497,14 +497,16 @@ main {
 }
 #mt {
   display: none;
-  gap: 20px;
+  gap: 4px;
   overflow-x: auto;
-  padding: 2px 14px 14px;
+  padding: 2px 6px 14px;
   margin: 0 -14px;
   scrollbar-width: none;
 }
 #mt button {
   flex: none;
+  min-width: 40px;
+  padding: 0 8px;
   min-height: 36px;
   color: var(--soft);
 }
@@ -679,6 +681,18 @@ h2.s {
   align-items: center;
   gap: 6px;
 }
+.card .tl1 {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.card .tl1::before {
+  display: inline-block;
+  margin-inline-end: 6px;
+  vertical-align: 1px;
+}
 .tl1::before,
 .chip::before {
   content: '';
@@ -694,6 +708,13 @@ h2.s {
 .card footer b {
   margin-left: auto;
   font-weight: 400;
+}
+.md {
+  overflow-wrap: anywhere;
+}
+.md a {
+  color: var(--go);
+  text-underline-offset: 2px;
 }
 .md > * {
   margin: 0 0 0.6em;
@@ -4445,8 +4466,7 @@ p .vp8 {
   display: block;
 }
 .zl {
-  z-index: 1;
-  mix-blend-mode: multiply;
+  z-index: 0;
   background: radial-gradient(
     ellipse calc(var(--lw) * var(--ls)) var(--lh) at var(--lx) var(--lc),
     var(--l1) 0,
@@ -4459,8 +4479,7 @@ p .vp8 {
 }
 /* the lamp itself: just under the bottom edge, so only its glow shows */
 .zg {
-  z-index: 2;
-  mix-blend-mode: screen;
+  z-index: 0;
   opacity: calc(0.85 * var(--gl));
   background:
     radial-gradient(
@@ -4470,7 +4489,7 @@ p .vp8 {
       transparent
     ),
     radial-gradient(
-      ellipse calc(var(--lw) * 1.1) calc((100% - var(--ly)) * 0.8) at var(--lx) 100%,
+      ellipse calc(var(--lw) * 1.1) var(--gh) at var(--lx) 100%,
       color-mix(in srgb, var(--la) 58%, transparent),
       color-mix(in srgb, var(--la) 15%, transparent) 50%,
       transparent
@@ -4478,8 +4497,7 @@ p .vp8 {
 }
 /* its beam, wide enough to light the whole line by the time it gets there */
 .zc {
-  z-index: 1;
-  mix-blend-mode: screen;
+  z-index: 0;
   opacity: var(--gl);
   background: conic-gradient(
     from calc(var(--an) * -1) at var(--lx) calc(100% + 60px),
@@ -4501,6 +4519,30 @@ p .vp8 {
     #000a calc(100% - var(--ly) - 60px),
     transparent calc(100% - var(--ly) + 230px)
   );
+}
+/* The light lies behind the text, and the text itself fades with the distance from the lamp. Blending the light
+   over the text looks simpler, but Safari then paints over the words. */
+#zen.tw .zs {
+  z-index: 1;
+}
+#zen.tw:not(.day) .zl {
+  display: none;
+}
+#zen.tw:not(.day) {
+  color: var(--l2);
+}
+#zen.tw:not(.day) .zs {
+  --mk: radial-gradient(
+    ellipse calc(var(--lw) * var(--ls)) var(--lh) at var(--lx) var(--lc),
+    #000 0,
+    #000 26%,
+    #000d 45%,
+    #0009 65%,
+    #0006 85%,
+    #0004 100%
+  );
+  -webkit-mask-image: var(--mk);
+  mask-image: var(--mk);
 }
 /* the cursor: the metal guide that holds the place where the next letter lands */
 #zu {
@@ -5134,6 +5176,191 @@ dialog[open]::backdrop {
   }
 }
 </style>
+<dialog id="ink" aria-label="Handwriting"><div class="ktop"><div id="kt" role="toolbar" aria-label="Pen"></div><div id="ku" class="kg"></div><button class="ic" data-kx="more" aria-label="Options" title="Options" data-i="dots"></button><button class="nw" data-kx="done">Done</button></div><div id="kp" tabindex="-1"><canvas id="kc"></canvas><canvas id="kl" aria-label="Page to write on"></canvas></div><div id="kmo" role="menu" hidden></div></dialog>
+<style>
+#ink {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  inset: 0;
+  background: var(--bg);
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+#ink[open] {
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+.ktop {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
+}
+#kt {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: 1;
+  min-width: 0;
+}
+#kt::-webkit-scrollbar {
+  display: none;
+}
+.kg {
+  display: flex;
+  flex: none;
+  padding: 3px;
+  border-radius: 14px;
+  background: var(--field);
+}
+.kb {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  color: var(--soft);
+}
+.kb svg {
+  width: 23px;
+  height: 23px;
+}
+.kb[aria-pressed='true'] {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ring);
+}
+.kb:disabled {
+  opacity: 0.35;
+}
+.kd i {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--soft) 60%, transparent);
+}
+.kz i {
+  width: var(--z);
+  height: var(--z);
+  border-radius: 50%;
+  background: currentColor;
+}
+.ktop .nw {
+  flex: none;
+  margin: 0;
+}
+#kp {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  outline: 0;
+}
+#kp canvas {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  touch-action: none;
+}
+#kc {
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--ring);
+}
+#kl {
+  cursor: crosshair;
+}
+#kmo {
+  position: absolute;
+  z-index: 3;
+  top: calc(62px + env(safe-area-inset-top));
+  right: 12px;
+  min-width: 250px;
+  padding: 6px;
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow:
+    0 0 0 1px var(--ring),
+    0 14px 40px #0003;
+}
+#kmo button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 12px;
+  border-radius: 11px;
+  text-align: start;
+}
+#kmo button:hover {
+  background: var(--field);
+}
+#kmo span {
+  width: 20px;
+  height: 20px;
+  color: var(--go);
+}
+#kmo svg {
+  width: 20px;
+  height: 20px;
+}
+.inkc img {
+  display: block;
+  width: 100%;
+  max-height: 200px;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 9px;
+  margin-bottom: 12px;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--ring);
+}
+/* A page of handwriting in a note starts at its top */
+.shots .hw img {
+  object-fit: contain;
+  max-height: none;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--ring);
+}
+.shots.many .hw img {
+  object-fit: cover;
+  object-position: top;
+}
+@media (max-width: 820px) {
+  .ktop {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  #kt {
+    order: 3;
+    flex: 1 0 100%;
+  }
+  #kmo {
+    top: calc(58px + env(safe-area-inset-top));
+  }
+}
+@media (max-width: 460px) {
+  #kt {
+    gap: 6px;
+    justify-content: space-between;
+  }
+  #kt .kg {
+    padding: 3px 2px;
+  }
+  #kt .kb {
+    width: clamp(28px, 8.3vw, 38px);
+  }
+}
+</style>
 <dialog id="as" class="sh8" aria-labelledby="ash"><div class="lh"><h2 id="ash">Lock the app</h2><button class="ic" data-as="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="asb" class="sb8"></div></dialog>
 <dialog id="al" aria-labelledby="alt"><div class="alx"><img src="icon-192.png" alt=""><h2 id="alt">Leaves is locked</h2><button class="nw" id="alf">Use fingerprint or face</button><input id="alc" class="fin" type="password" inputmode="numeric" placeholder="Code" aria-label="Code" autocomplete="off" maxlength="20"><button class="b" id="alg">Open</button><p id="alm" role="alert"></p><button id="alq">Forgot the code?</button><p id="alh" hidden>Clear this site's data in your browser, or remove the app and install it again. Then sign in to get your notes back from Google Drive. Anything this device had not sent to Drive yet would be lost.</p></div></dialog>
 <style>
@@ -5211,6 +5438,14 @@ dialog[open]::backdrop {
   display: grid;
   gap: 6px;
   margin: 10px 0 4px;
+}
+/* On a dark page a window needs an edge to stand out */
+dialog:modal:not(#zen, #ink, #al, #pv) {
+  outline: 1px solid var(--ring);
+  outline-offset: -1px;
+}
+.pk {
+  overflow-wrap: anywhere;
 }
 </style>
 <div id="toast" role="status" hidden></div>

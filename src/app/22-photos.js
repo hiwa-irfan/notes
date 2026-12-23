@@ -90,7 +90,7 @@ let RDG = '';
 const shotsHtml = (n) => {
   const L = shots(n);
   return L.length
-    ? `<div class="shots ${L.length > 1 ? 'many' : ''}">${L.map((d, i) => `<figure><button data-big="${i}" aria-label="Open photo ${i + 1}"><img src="${esc(d instanceof Blob ? pic(n) : picOf(n, d))}" alt="Photo ${i + 1} in this note"></button><figcaption>${SY.folder ? `<button data-ocr="${i}" ${RDG ? 'disabled' : ''}>${RDG === n.id + i ? 'Reading it' : 'Copy its text'}</button>` : ''}<button data-rp="${i}">Remove</button></figcaption></figure>`).join('')}</div>`
+    ? `<div class="shots ${L.length > 1 ? 'many' : ''}">${L.map((d, i) => `<figure class="${isInk(d) ? 'hw' : ''}"><button data-big="${i}" aria-label="Open ${isInk(d) ? 'handwriting' : 'photo'} ${i + 1}"><img src="${esc(d instanceof Blob ? pic(n) : picOf(n, d))}" alt="${isInk(d) ? 'Handwriting' : 'Photo'} ${i + 1} in this note"></button><figcaption>${isInk(d) ? `<button data-ink="${i}">Write more</button>` : ''}${SY.folder || (GK && isInk(d)) ? (isInk(d) ? `<button data-inkt="${i}" ${inkWait(d.n) && navigator.onLine ? 'disabled' : ''}>${inkWait(d.n) ? (navigator.onLine ? 'Reading it' : 'Waits for internet') : 'Turn into text'}</button>` : `<button data-ocr="${i}" ${RDG ? 'disabled' : ''}>${RDG === n.id + i ? 'Reading it' : 'Copy its text'}</button>`) : ''}<button data-rp="${i}">Remove</button></figcaption></figure>`).join('')}</div>`
     : '';
 };
 function dropShot(n, i) {
@@ -112,7 +112,33 @@ function dropShot(n, i) {
     cur === n ? ed() : draw();
   });
 }
-/* Google Drive reads the words in a photo when it turns it into a Google Doc */
+/* Google Drive reads the words in a photo when it turns it into a Google Doc. That doc is removed again. */
+async function driveRead(b, type) {
+  let id = '';
+  try {
+    const r = await (
+      await api('files?uploadType=multipart&fields=id', {
+        method: 'POST',
+        ...multi({ name: 'Text from a photo', mimeType: GDOC, parents: [await sub('Exports')] }, b, type),
+      })
+    ).json();
+    id = r.id;
+    return (await (await api(`files/${id}/export?mimeType=text/plain`)).text())
+      .replace(/^\uFEFF/, '')
+      .replace(/\r/g, '')
+      .replace(/^[_\s]+/, '')
+      .replace(/[ \t]+$/gm, '')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  } finally {
+    if (id)
+      api(
+        'files/' + id,
+        { method: 'PATCH', body: '{"trashed":true}', headers: { 'Content-Type': 'application/json' } },
+        [404, 403],
+      ).catch(() => {});
+  }
+}
 async function readShot(n, i) {
   if (!canGo()) {
     toast('This needs internet and your Google Drive.');
@@ -121,28 +147,10 @@ async function readShot(n, i) {
   const d = shots(n)[i];
   RDG = n.id + i;
   ed();
-  let id = '';
   try {
     const b = d instanceof Blob ? d : await blobIt(d);
     if (!b) throw oops('nophoto');
-    const r = await (
-      await api('files?uploadType=multipart&fields=id', {
-        method: 'POST',
-        ...multi(
-          { name: 'Text from a photo', mimeType: GDOC, parents: [await sub('Exports')] },
-          b,
-          b.type || 'image/jpeg',
-        ),
-      })
-    ).json();
-    id = r.id;
-    const t = (await (await api(`files/${id}/export?mimeType=text/plain`)).text())
-      .replace(/^\uFEFF/, '')
-      .replace(/\r/g, '')
-      .replace(/^[_\s]+/, '')
-      .replace(/[ \t]+$/gm, '')
-      .replace(/\n{3,}/g, '\n\n')
-      .trim();
+    const t = await driveRead(b, b.type || 'image/jpeg');
     if (!t) toast('No text found in this photo.');
     else {
       const was = n.b;
@@ -167,12 +175,6 @@ async function readShot(n, i) {
         : 'Google Drive could not read this photo. Try again in a moment.',
     );
   } finally {
-    if (id)
-      api(
-        'files/' + id,
-        { method: 'PATCH', body: '{"trashed":true}', headers: { 'Content-Type': 'application/json' } },
-        [404, 403],
-      ).catch(() => {});
     RDG = '';
     if (cur === n) ed();
     else draw();
@@ -190,13 +192,15 @@ const bigDraw = () => {
     bigDraw();
   };
 $('em').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-big],[data-ocr],[data-rp]');
+  const b = e.target.closest('[data-big],[data-ocr],[data-rp],[data-ink],[data-inkt]');
   if (!b || !cur) return;
   e.stopPropagation();
   const n = cur,
     d = b.dataset;
   if (d.rp) dropShot(n, +d.rp);
   else if (d.ocr) readShot(n, +d.ocr);
+  else if (d.ink) inkMore(n, shots(n)[+d.ink]);
+  else if (d.inkt) inkAgain(n, shots(n)[+d.inkt]);
   else {
     bigL = shots(n).map((x) => (x instanceof Blob ? pic(n) : picOf(n, x)));
     bigI = +d.big;

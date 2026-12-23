@@ -190,6 +190,7 @@ const light = () => {
     H = zs.clientHeight,
     // On a dark page the letters near the line are brightest. On a light page the paper itself shows the lamp.
     c = Z.day ? H : Z.y + 75;
+  s.setProperty('--gh', Math.max(60, (H - Z.y) * 0.8).toFixed(1) + 'px');
   s.setProperty('--lc', c.toFixed(1) + 'px');
   s.setProperty('--lh', ((Z.day ? H - Z.y + lt * 1.5 : lt * 1.25) * Z.s).toFixed(1) + 'px');
   s.setProperty(
@@ -462,6 +463,7 @@ function lamp() {
   s('l6', mx2(L, K, 0.1 + b * 0.42));
   const light = Look.con(lp.room, '#000000') > 6;
   Z.day = light;
+  zen.classList.toggle('day', light);
   s('g1', light ? lp.word : mx2(L, W, 0.2));
   s('g2', light ? mx2(lp.word, L, 0.6) : mx2(L, K, Math.min(1, up)));
   s('gl', (light ? 0.22 : 1) * (0.45 + b * 1.22));
@@ -544,6 +546,7 @@ const WR = [
   ['newfocus', 'full', 'Focus page'],
   ['newtype', 'type', 'Typewriter'],
   ['list', 'list', 'List'],
+  ['newink', 'nib', 'Handwriting'],
   ['pic', 'pic', 'Photo'],
 ];
 function menu() {

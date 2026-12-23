@@ -11,7 +11,7 @@
 - **Your files stay yours.** Each note is a `.md` file in one Drive folder you choose. Any Markdown app can open it.
 - **Works offline.** Write without internet. Changes go to Drive when you're back online.
 - **Runs on phones, tablets and computers.** Install it from the browser. There's no app store.
-- **Writing, your way.** Full notes, quick notes, voice notes, and a typewriter page without distractions.
+- **Writing, your way.** full notes, quick notes, voice notes, handwriting with Apple Pencil, and a typewriter page.
 - **Easy to find things again.** Search that forgives typing mistakes, topics, your own sections, a timeline and a map.
 - **Private when needed.** Lock a note with a password, and it's encrypted before it leaves your device.
 - **Easy to leave.** Export to Google Docs, Word, PDF, paper or Markdown.

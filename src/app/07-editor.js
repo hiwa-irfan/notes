@@ -10,7 +10,7 @@ const TL = [
 ];
 $('tl').innerHTML =
   TL.map(([m, l]) => `<button data-m="${esc(m)}">${l}</button>`).join('') +
-  '<button data-a="pic2">Photo</button><button data-a="now">Date and time</button>';
+  '<button data-a="pic2">Photo</button><button data-a="ink2">Handwriting</button><button data-a="now">Date and time</button>';
 function open(n, w) {
   if (n.lk) {
     lockOpen(n);
@@ -44,7 +44,7 @@ function ed() {
   $('ei').setAttribute('aria-pressed', !!n.pin);
   $('ep').hidden = write;
   $('ex').hidden = !write;
-  if (!write) $('ep').innerHTML = md(n.b) || '<p class="smp">Tap to write</p>';
+  if (!write) $('ep').innerHTML = mdl(n.b) || '<p class="smp">Tap to write</p>';
   $('em').innerHTML =
     shotsHtml(n) +
     (n.audio

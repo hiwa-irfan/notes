@@ -27,8 +27,37 @@ const stamps = () => {
   $('e8').innerHTML =
     `<span>Created <time datetime="${iso(made(cur))}">${full8(made(cur))}</time></span><span>${edited(cur) ? `Edited <time datetime="${iso(cur.at)}">${full8(cur.at)}</time>` : 'Not edited since'}</span>`;
 };
+// Web addresses can be pressed in an open note. On a card they are plain text, because the card itself is the button.
+let LNK = null;
+const mdl = (b) => {
+  LNK = [];
+  try {
+    return md(b).replace(/\u0001(\d+)\u0001/g, (_, i) => LNK[i]);
+  } finally {
+    LNK = null;
+  }
+};
+const web = (u, t) =>
+  `\u0001${LNK.push(`<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`) - 1}\u0001`;
+const linked = (s) =>
+  LNK
+    ? s
+        .replace(/\u0001/g, '')
+        .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s()<>]+)\)/g, (_, t, u) => web(u, t))
+        .replace(/https?:\/\/[\p{L}\p{N}](?:(?!&quot;|&#39;|&lt;|&gt;)[^\s\u0001])*/gu, (u) => {
+          // A full stop or closing bracket after an address belongs to the sentence
+          let a = u;
+          for (;;) {
+            const c = a.replace(/[.,;:!?\]*']+$/, ''),
+              n = (x) => c.split(x).length;
+            a = c.endsWith(')') && n(')') > n('(') ? c.slice(0, -1) : c;
+            if (a === c) break;
+          }
+          return web(a, a) + u.slice(a.length);
+        })
+    : s;
 const il = (s) =>
-  esc(s)
+  linked(esc(s))
     .replace(/`([^`]+)`/g, '<code>$1</code>')
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/\*([^*\s][^*]*)\*/g, '<em>$1</em>')
@@ -154,6 +183,12 @@ function card(n) {
               : '',
     o = `<div data-f="${esc(n.id)}" class="card ${k} ${cur === n && docked() ? 'sel' : ''}${slc(n)}" role="button" tabindex="0" ${SEL.size ? `aria-pressed="${SEL.has(n.id)}" ` : ''}data-n="${esc(n.id)}"><span class="tk" aria-hidden="true">${tickIco}</span>`,
     f = `<footer>${g.map((t) => `<span class="tl1" style="${col(t)}">${esc(t)}</span>`).join('')}${j ? `<b>${j} ${j > 1 ? 'links' : 'link'}</b>` : ''}${when(n)}</footer>`;
+  // A page of handwriting stays light, with its words below it
+  if (isInk(n.img))
+    return (
+      o.replace('card photo', 'card inkc') +
+      `<img src="${esc(pic(n))}" alt="Handwriting">${n.t ? `<h3 dir="auto">${esc(n.t)}</h3>` : ''}${n.b.trim() ? `<div class="t md" dir="auto">${q && !n.bin ? hitline(n) : md(n.b)}</div>` : ''}${f}</div>`
+    );
   if (k === 'photo') {
     const d =
       listDone(n.b) ||

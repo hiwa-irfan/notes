@@ -9,7 +9,7 @@ flowchart LR
   D["Leaves on your device"] <-->|"notes, photos, recordings"| G["Your Google Drive"]
   D -->|"sign-in key only"| H["Helper on Cloudflare"]
   H -->|"adds the client secret"| O["Google sign-in"]
-  D -.->|"recordings, only if turned on"| Q["Groq"]
+  D -.->|"recordings and handwriting, only with your own key"| Q["Groq or Gemini"]
 ```
 
 ## In your Drive folder
@@ -18,6 +18,7 @@ flowchart LR
 |---|---|
 | `Title of a note.md` | One note |
 | `Media/` | Photos and recordings |
+| `Media/Handwriting ….png` | A page of handwriting. An ordinary picture, with its strokes kept in an extra part of the file (`lvSt`) so you can continue it |
 | `Trash/` | Deleted notes, for 30 days |
 | `Exports/` | Google Docs you exported, and short-lived files for PDFs and reading photos |
 | `Originals/` | Google Docs that were turned into notes |
@@ -128,6 +129,7 @@ Add these to the end of the app's address:
 | `#quick` | A quick note |
 | `#talk` | A voice note |
 | `#type` | The typewriter |
+| `#ink` | A page for handwriting |
 | `#index`, `#map`, `#cols`, `#trash` | That page |
 | `#open=FILE_ID` | One note, by its Google Drive file ID |
 

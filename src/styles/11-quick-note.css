@@ -224,8 +224,7 @@
   display: block;
 }
 .zl {
-  z-index: 1;
-  mix-blend-mode: multiply;
+  z-index: 0;
   background: radial-gradient(
     ellipse calc(var(--lw) * var(--ls)) var(--lh) at var(--lx) var(--lc),
     var(--l1) 0,
@@ -238,8 +237,7 @@
 }
 /* the lamp itself: just under the bottom edge, so only its glow shows */
 .zg {
-  z-index: 2;
-  mix-blend-mode: screen;
+  z-index: 0;
   opacity: calc(0.85 * var(--gl));
   background:
     radial-gradient(
@@ -249,7 +247,7 @@
       transparent
     ),
     radial-gradient(
-      ellipse calc(var(--lw) * 1.1) calc((100% - var(--ly)) * 0.8) at var(--lx) 100%,
+      ellipse calc(var(--lw) * 1.1) var(--gh) at var(--lx) 100%,
       color-mix(in srgb, var(--la) 58%, transparent),
       color-mix(in srgb, var(--la) 15%, transparent) 50%,
       transparent
@@ -257,8 +255,7 @@
 }
 /* its beam, wide enough to light the whole line by the time it gets there */
 .zc {
-  z-index: 1;
-  mix-blend-mode: screen;
+  z-index: 0;
   opacity: var(--gl);
   background: conic-gradient(
     from calc(var(--an) * -1) at var(--lx) calc(100% + 60px),
@@ -280,6 +277,30 @@
     #000a calc(100% - var(--ly) - 60px),
     transparent calc(100% - var(--ly) + 230px)
   );
+}
+/* The light lies behind the text, and the text itself fades with the distance from the lamp. Blending the light
+   over the text looks simpler, but Safari then paints over the words. */
+#zen.tw .zs {
+  z-index: 1;
+}
+#zen.tw:not(.day) .zl {
+  display: none;
+}
+#zen.tw:not(.day) {
+  color: var(--l2);
+}
+#zen.tw:not(.day) .zs {
+  --mk: radial-gradient(
+    ellipse calc(var(--lw) * var(--ls)) var(--lh) at var(--lx) var(--lc),
+    #000 0,
+    #000 26%,
+    #000d 45%,
+    #0009 65%,
+    #0006 85%,
+    #0004 100%
+  );
+  -webkit-mask-image: var(--mk);
+  mask-image: var(--mk);
 }
 /* the cursor: the metal guide that holds the place where the next letter lands */
 #zu {

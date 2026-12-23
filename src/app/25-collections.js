@@ -467,7 +467,7 @@ function rdDraw() {
       ? `<article><p class="smp">A locked note is here.</p></article>`
       : `<article data-rn="${esc(n.id)}">${n.t ? `<h2 dir="auto">${esc(n.t)}</h2>` : ''}${shots(n)
           .map((d) => `<img src="${esc(d instanceof Blob ? pic(n) : picOf(n, d))}" alt="">`)
-          .join('')}<div class="md" dir="auto">${md(n.b)}</div></article>`,
+          .join('')}<div class="md" dir="auto">${mdl(n.b)}</div></article>`,
   ).join('');
 }
 const rdBar = () => {
