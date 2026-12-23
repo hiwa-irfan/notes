@@ -1,0 +1,75 @@
+/* Covered: nothing behind the lock can be seen, found or printed */
+.al8 body > *:not(#al):not(#toast) {
+  visibility: hidden !important;
+}
+#al {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  background: var(--bg);
+  animation: none;
+  transition: none;
+}
+#al[open] {
+  display: grid;
+  place-items: center;
+}
+#al::backdrop {
+  background: var(--bg);
+}
+.alx {
+  width: min(320px, calc(100vw - 48px));
+  display: grid;
+  gap: 14px;
+  text-align: center;
+}
+.alx img {
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  margin: 0 auto;
+}
+.alx h2 {
+  font: 600 22px/1.3 var(--ui);
+  margin-bottom: 8px;
+}
+.alx .nw,
+.alx .b {
+  width: 100%;
+  margin: 0;
+  min-height: 48px;
+  justify-content: center;
+}
+.alx .fin {
+  text-align: center;
+  letter-spacing: 0.2em;
+  margin: 0;
+}
+.alx .fin::placeholder {
+  letter-spacing: normal;
+}
+.alx p {
+  font-size: 15px;
+  color: var(--soft);
+  margin: 0;
+}
+#alm {
+  color: var(--ink);
+  min-height: 22px;
+}
+#alq {
+  color: var(--soft);
+  min-height: 44px;
+}
+.alw select {
+  font: 400 16px var(--ui);
+  color: var(--ink);
+  background: var(--card);
+}
+.alw {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 4px;
+}

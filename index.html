@@ -5086,5 +5086,84 @@ dialog[open]::backdrop {
   }
 }
 </style>
+<dialog id="as" class="sh8" aria-labelledby="ash"><div class="lh"><h2 id="ash">Lock the app</h2><button class="ic" data-as="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="asb" class="sb8"></div></dialog>
+<dialog id="al" aria-labelledby="alt"><div class="alx"><img src="icon-192.png" alt=""><h2 id="alt">Leaves is locked</h2><button class="nw" id="alf">Use fingerprint or face</button><input id="alc" class="fin" type="password" inputmode="numeric" placeholder="Code" aria-label="Code" autocomplete="off" maxlength="20"><button class="b" id="alg">Open</button><p id="alm" role="alert"></p><button id="alq">Forgot the code?</button><p id="alh" hidden>Clear this site's data in your browser, or remove the app and install it again. Then sign in to get your notes back from Google Drive. Anything this device had not sent to Drive yet would be lost.</p></div></dialog>
+<style>
+/* Covered: nothing behind the lock can be seen, found or printed */
+.al8 body > *:not(#al):not(#toast) {
+  visibility: hidden !important;
+}
+#al {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  background: var(--bg);
+  animation: none;
+  transition: none;
+}
+#al[open] {
+  display: grid;
+  place-items: center;
+}
+#al::backdrop {
+  background: var(--bg);
+}
+.alx {
+  width: min(320px, calc(100vw - 48px));
+  display: grid;
+  gap: 14px;
+  text-align: center;
+}
+.alx img {
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  margin: 0 auto;
+}
+.alx h2 {
+  font: 600 22px/1.3 var(--ui);
+  margin-bottom: 8px;
+}
+.alx .nw,
+.alx .b {
+  width: 100%;
+  margin: 0;
+  min-height: 48px;
+  justify-content: center;
+}
+.alx .fin {
+  text-align: center;
+  letter-spacing: 0.2em;
+  margin: 0;
+}
+.alx .fin::placeholder {
+  letter-spacing: normal;
+}
+.alx p {
+  font-size: 15px;
+  color: var(--soft);
+  margin: 0;
+}
+#alm {
+  color: var(--ink);
+  min-height: 22px;
+}
+#alq {
+  color: var(--soft);
+  min-height: 44px;
+}
+.alw select {
+  font: 400 16px var(--ui);
+  color: var(--ink);
+  background: var(--card);
+}
+.alw {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 4px;
+}
+</style>
 <div id="toast" role="status" hidden></div>
 <script src="config.js"></script><script src="app.js"></script></body></html>

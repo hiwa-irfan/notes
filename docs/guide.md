@@ -13,6 +13,7 @@
 - [Export and print](#export-and-print)
 - [Trash and older versions](#trash-and-older-versions)
 - [Locked notes](#locked-notes)
+- [Lock the app](#lock-the-app)
 - [Bring in notes from another app](#bring-in-notes-from-another-app)
 - [Appearance](#appearance)
 - [Syncing](#syncing)
@@ -137,6 +138,19 @@ Open a note, press **⋯**, then **Lock this note**. The first time, you choose 
 - Don't delete `Leaves lock.json` from your Drive folder. Without it, a new device can't open your locked notes.
 
 For passwords and bank details, use a password manager instead.
+
+## Lock the app
+
+Open the Google Drive panel, go to **Lock the app** and press **Turn on**. Choose a code of 6 digits or more, then add your fingerprint or face if your device has it.
+
+- Leaves asks when you open it, and when you come back after the time you choose: right away, or after 1, 5 or 30 minutes.
+- Notes are hidden as soon as you leave the app.
+- The lock is only for this device. Turn it on for each device you want to lock.
+- After five wrong codes you have to wait before trying again.
+
+**It keeps out someone who has your phone in their hand. It doesn't encrypt your notes.** Use [locked notes](#locked-notes) for the ones that need that. Home Screen widgets still show the names of notes.
+
+If you forget the code, clear Leaves' data in your browser or install the app again, then sign in. Your notes come back from Drive, but anything not yet sent to Drive is lost.
 
 ## Bring in notes from another app
 

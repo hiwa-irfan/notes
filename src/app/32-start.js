@@ -5,7 +5,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     .register('sw.js')
     .then((r) => {
       document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) r.update().catch(() => {});
+        if (!document.hidden && r) r.update().catch(() => {});
       });
     })
     .catch(() => {});
@@ -87,6 +87,7 @@ async function start() {
   if (location.search || wm || ['quick', 'talk', 'type'].includes(h))
     history.replaceState(null, '', HOME + (location.search ? '' : ''));
   if (h === 'trash' || h === 'cols' || VS.some((x) => x[0] === h)) view = h;
+  await alStart();
   let s = await load();
   s = unjot(s);
   N = s;

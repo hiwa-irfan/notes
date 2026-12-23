@@ -71,7 +71,8 @@ For older versions, Leaves asks Drive to keep the last version for good before e
 | Helper | Gives the app its Client ID for signing in. Accepts only the app's own address and two kinds of request. Saves and logs nothing. |
 | Page | A strict Content Security Policy: scripts only from this site, connections only to the listed hosts. |
 | Locked notes | AES-GCM with a random key. That key is encrypted with one made from the password, using PBKDF2-SHA256 with 600,000 rounds. |
-| Fingerprint | WebAuthn with the PRF extension, set up on each device. |
+| App lock | Covers the screen until a fingerprint, face or code is accepted. The code is checked with PBKDF2-SHA256, 600,000 rounds. It's a cover, not encryption. |
+| Fingerprint for locked notes | WebAuthn with the PRF extension, set up on each device. |
 
 **Limits to know about:**
 
