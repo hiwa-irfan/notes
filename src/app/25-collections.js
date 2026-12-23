@@ -1,4 +1,6 @@
 /* Collections: notes in an order you choose, kept in one small file in the notes folder */
+// Ids from the shared file go into the page, so only plain ones are accepted
+const okId = (x) => /^[\w-]{1,40}$/.test(x);
 let COL = [],
   CI = '',
   CDY = false,
@@ -117,7 +119,7 @@ const colSync = async () => {
       await secMerge(o.secs);
       let ch = false;
       for (const c of o.cols || []) {
-        if (!c || !c.id || !Array.isArray(c.items)) continue;
+        if (!c || !c.id || !okId(c.id) || !Array.isArray(c.items)) continue;
         const m = COL.find((x) => x.id === c.id);
         if (!m) {
           COL.push(c);

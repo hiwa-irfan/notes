@@ -6967,6 +6967,8 @@ $('vr').addEventListener('click', async (e) => {
 });
 A.versions = () => verOpen(cur);
 /* Collections: notes in an order you choose, kept in one small file in the notes folder */
+// Ids from the shared file go into the page, so only plain ones are accepted
+const okId = (x) => /^[\w-]{1,40}$/.test(x);
 let COL = [],
   CI = '',
   CDY = false,
@@ -7085,7 +7087,7 @@ const colSync = async () => {
       await secMerge(o.secs);
       let ch = false;
       for (const c of o.cols || []) {
-        if (!c || !c.id || !Array.isArray(c.items)) continue;
+        if (!c || !c.id || !okId(c.id) || !Array.isArray(c.items)) continue;
         const m = COL.find((x) => x.id === c.id);
         if (!m) {
           COL.push(c);
@@ -8057,7 +8059,7 @@ $('mo8').addEventListener('keydown', (e) => {
 let FO = { org: 1, kind: 1, topic: 1, year: 0, all: 0, az: 0, ...JSON.parse(ls('leaves-fold') || '{}') };
 const TOPN = 10;
 const foldH = (k, l, c, x = '', into = '') =>
-  `<div class="fh" ${into ? `data-in="${into}"` : ''}><button data-fold="${k}" aria-expanded="${!!FO[k]}">${l}${FO[k] ? '' : `<span>${c}</span>`}</button>${x}</div>`;
+  `<div class="fh" ${into ? `data-in="${esc(into)}"` : ''}><button data-fold="${esc(k)}" aria-expanded="${!!FO[k]}">${l}${FO[k] ? '' : `<span>${c}</span>`}</button>${x}</div>`;
 function sideNav() {
   const item = (a, l, c, on) =>
       `<button data-a="${a}" ${on ? 'aria-current="page"' : ''}>${l}<span>${c}</span></button>`,
@@ -8076,7 +8078,7 @@ function sideNav() {
 function sideTags(at) {
   if (!at.length) return '';
   const row = ([t, c], s) =>
-      `<button draggable="true" ${typeof s === 'string' ? `data-in="${s}"` : ''} data-t="${esc(t)}" aria-pressed="${tag === t}" style="--c:var(--c${hue(t)})"><i></i><em dir="auto">${esc(t)}</em><span>${c}</span></button>`,
+      `<button draggable="true" ${typeof s === 'string' ? `data-in="${esc(s)}"` : ''} data-t="${esc(t)}" aria-pressed="${tag === t}" style="--c:var(--c${hue(t)})"><i></i><em dir="auto">${esc(t)}</em><span>${c}</span></button>`,
     S8 = secLive(),
     IN = new Set(S8.flatMap((s) => s.tags)),
     fr = at.filter((x) => !IN.has(x[0])),
@@ -8172,7 +8174,7 @@ const secPut = (s, t) => {
 const secMerge = async (L) => {
   let ch = false;
   for (const c of L || []) {
-    if (!c || !c.id || !Array.isArray(c.tags)) continue;
+    if (!c || !c.id || !okId(c.id) || !Array.isArray(c.tags)) continue;
     const m = SEC.find((x) => x.id === c.id);
     if (!m) {
       SEC.push(c);

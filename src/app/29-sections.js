@@ -29,7 +29,7 @@ const secPut = (s, t) => {
 const secMerge = async (L) => {
   let ch = false;
   for (const c of L || []) {
-    if (!c || !c.id || !Array.isArray(c.tags)) continue;
+    if (!c || !c.id || !okId(c.id) || !Array.isArray(c.tags)) continue;
     const m = SEC.find((x) => x.id === c.id);
     if (!m) {
       SEC.push(c);
