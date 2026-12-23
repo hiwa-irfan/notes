@@ -10,6 +10,7 @@ No notes, passwords or secrets are stored in this repository. Never add the Goog
 |---|---|
 | `index.html`, `app.js`, `look.js` | The app |
 | `config.js` | The Google Client ID (public, not a password) |
+| `helper/worker.js` | The sign-in helper, which runs on Cloudflare and holds the Client secret |
 | `sw.js` | Lets the app open without internet |
 | `manifest.webmanifest`, `icon-*.png` | Lets the app be installed |
 
@@ -20,3 +21,10 @@ No notes, passwords or secrets are stored in this repository. Never add the Goog
 3. Turn on the Google Drive API for that project.
 4. Put the Client ID in `config.js`.
 5. Open the app, sign in, paste the client secret if it asks, and choose a folder.
+
+## One-press sign-in for other people
+
+1. Make a second Google project with the audience set to External and publish it. A Personal project cannot be changed to External.
+2. Make a Web application client in it with the same addresses, and turn on the Google Drive API.
+3. Run `helper/worker.js` as a Cloudflare Worker, with the secret saved there as `CLIENT_SECRET`.
+4. Put the helper's address and the new Client ID in `config.js`, and name the helper in the security line of `index.html`.
