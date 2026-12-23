@@ -1,0 +1,119 @@
+# How it works
+
+[Back to the front page](../README.md)
+
+Leaves is a set of static files. There's no server that holds notes and no account besides Google.
+
+```mermaid
+flowchart LR
+  D["Leaves on your device"] <-->|"notes, photos, recordings"| G["Your Google Drive"]
+  D -->|"sign-in key only"| H["Helper on Cloudflare"]
+  H -->|"adds the client secret"| O["Google sign-in"]
+  D -.->|"recordings, only if turned on"| Q["Groq"]
+```
+
+## In your Drive folder
+
+| Name | What it is |
+|---|---|
+| `Title of a note.md` | One note |
+| `Media/` | Photos and recordings |
+| `Trash/` | Deleted notes, for 30 days |
+| `Exports/` | Google Docs you exported, and short-lived files for PDFs and reading photos |
+| `Originals/` | Google Docs that were turned into notes |
+| `Leaves settings.json` | Theme, font and similar choices |
+| `Leaves collections.json` | Collections and your own sidebar sections |
+| `Leaves lock.json` | The encrypted key for locked notes. **Don't delete it.** |
+
+Notes can also be in subfolders. Notes inside `Trash` and `Exports` don't show up as notes.
+
+## A note file
+
+```markdown
+---
+title: "Tea: a short history"
+named: "Tea a short history"
+tags: [essay, tea, 2026]
+created: 2026-12-14T15:16:00+03:00
+edited: 2026-12-14T15:40:00+03:00
+pinned: true
+photo: "Media/Photo 2026-12-14 151702 k3fz.jpg"
+---
+
+The text of the note, in Markdown.
+```
+
+Only the fields a note needs are written.
+
+- `title` and `named` appear only when the file name can't match the title, for example because of a colon or because another note has that name. `named` is the file name Leaves chose, so it can tell when you rename the file in Drive. Then the file's new name becomes the title.
+- `photos` lists the second photo onwards. `voice`, `voice_seconds` and `voice_wave` belong to a recording.
+- `locked: true` marks an encrypted note. Its text is one `leaves-lock` block.
+- Fields from other apps are kept.
+
+## Syncing
+
+Every change is saved on the device first, in IndexedDB. Sending to Drive starts about 2.5 seconds later. Leaves checks Drive when it opens and every 30 seconds while it's on screen.
+
+1. **Pull.** List the folder, compare checksums, and download what changed.
+2. **Push.** Send each note that changed here. If Drive's copy isn't the one this device last saw, pull again first.
+3. **Check.** After sending, look at the file's versions in Drive for a change made at the same moment. If there is one, keep it as a separate note.
+4. **Shared files.** Merge collections, sections, lock keys and settings. For each collection or section, the newest change wins.
+
+A note missing from the folder is only removed here after Drive confirms it was deleted or moved out.
+
+For older versions, Leaves asks Drive to keep the last version for good before each new round of editing.
+
+## Security
+
+| Part | How |
+|---|---|
+| Sign-in | Google OAuth with PKCE. The refresh token stays on the device. |
+| Helper | Accepts only the app's own address and two kinds of request. Saves and logs nothing. |
+| Page | A strict Content Security Policy: scripts only from this site, connections only to the listed hosts. |
+| Locked notes | AES-GCM with a random key. That key is encrypted with one made from the password, using PBKDF2-SHA256 with 600,000 rounds. |
+| Fingerprint | WebAuthn with the PRF extension, set up on each device. |
+
+**Limits to know about:**
+
+- Google's permission covers the whole Drive, because Leaves lets you choose any folder. It only changes files in the chosen folder.
+- Notes that aren't locked are readable by anyone who can open your Drive or your unlocked device.
+- Photos and recordings of locked notes aren't encrypted.
+- A forgotten lock password can't be recovered.
+
+## Files in this repository
+
+| File | What it does |
+|---|---|
+| `index.html` | The page, its styles and fonts |
+| `app.js` | The app |
+| `look.js` | Themes and fonts, loaded first so the page opens in the right colours |
+| `config.js` | Client IDs and the helper's address |
+| `sw.js` | Stores the app for offline use |
+| `manifest.webmanifest`, `icon-*.png`, `logo.svg` | Installing and icons |
+| `privacy.html` | Privacy policy |
+| `helper/worker.js` | The sign-in helper, which runs on Cloudflare |
+| `docs/` | These pages |
+
+There are no packages to install. `index.html`, `app.js` and `look.js` are put together from smaller parts that aren't in this repository, so the code in them is dense. A change made directly in them is overwritten by the next release.
+
+**The version number:** `sw.js` starts with a version, `V`. Devices keep using their stored copy until it changes, so any edit to the app's files needs a new `V`. `config.js` is the exception: it's fetched fresh when online.
+
+## Links into the app
+
+Add these to the end of the app's address:
+
+| Ending | Opens |
+|---|---|
+| `#quick` | A quick note |
+| `#talk` | A voice note |
+| `#type` | The typewriter |
+| `#index`, `#map`, `#cols`, `#trash` | That page |
+| `#open=FILE_ID` | One note, by its Google Drive file ID |
+
+## Run it on your computer
+
+```
+python3 -m http.server 8000
+```
+
+Then open `http://localhost:8000`. Writing works straight away. To sign in, add `http://localhost:8000` and `http://localhost:8000/` to your Google client's origins and redirect addresses, and use your own Client ID.

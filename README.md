@@ -1,31 +1,42 @@
-# Leaves
+<p align="center"><img src="logo.svg" width="96" alt="Leaves logo"></p>
+<h1 align="center">Leaves</h1>
+<p align="center">A notes app that keeps every note as a plain Markdown file in your own Google Drive.<br><a href="https://hiwa-irfan.github.io/notes/"><b>Open Leaves</b></a></p>
 
-A notes app that keeps every note as a Markdown file in one Google Drive folder you choose. It works offline and installs on Android, iPad and computers.
+![Leaves on a computer, with notes in columns and topics in the sidebar](docs/images/notes.png)
 
-No notes, passwords or secrets are stored in this repository. Never add the Google client secret here.
+*All pictures in these pages use invented notes.*
 
-## Files
+## What it does
 
-| File | What it does |
+- **Your files stay yours.** Each note is a `.md` file in one Drive folder you choose. Any Markdown app can open it.
+- **Works offline.** Write without internet. Changes go to Drive when you're back online.
+- **Runs on phones, tablets and computers.** Install it from the browser. There's no app store.
+- **Writing, your way.** Full notes, quick notes, voice notes, and a typewriter page without distractions.
+- **Easy to find things again.** Search that forgives typing mistakes, topics, your own sections, a timeline and a map.
+- **Private when needed.** Lock a note with a password, and it's encrypted before it leaves your device.
+- **Easy to leave.** Export to Google Docs, Word, PDF, paper or Markdown.
+
+It has no ads and no tracking. [Privacy policy](https://hiwa-irfan.github.io/notes/privacy.html)
+
+## Start using it
+
+1. Open <https://hiwa-irfan.github.io/notes/>.
+2. Press the cloud, or **Google Drive** in the sidebar on a computer. Then press **Sign in with Google**.
+3. If Google says it hasn't checked this app, press **Advanced**, then the link to continue.
+4. Choose a folder in your Drive, or make a new one.
+
+You can also write first and connect Drive later. Until you do, notes are only on that device.
+
+## Documentation
+
+| Page | For |
 |---|---|
-| `index.html`, `app.js`, `look.js` | The app |
-| `config.js` | The Google Client ID (public, not a password) |
-| `helper/worker.js` | The sign-in helper, which runs on Cloudflare and holds the Client secret |
-| `privacy.html` | The privacy policy Google asks for |
-| `sw.js` | Lets the app open without internet |
-| `manifest.webmanifest`, `icon-*.png` | Lets the app be installed |
+| [User guide](docs/guide.md) | Using Leaves: writing, finding, organising, exporting, locking |
+| [Set up your own copy](docs/setup.md) | Running Leaves on your own GitHub and Google accounts |
+| [How it works](docs/how-it-works.md) | The file format, syncing, security and code |
 
-## Setup
+![Leaves on a phone: notes, one open note, the index and a quick note](docs/images/phone.png)
 
-1. Turn on GitHub Pages: Settings, Pages, Deploy from a branch, `main`, `/ (root)`.
-2. Open https://console.cloud.google.com/auth/overview/personal with the Google account that holds the notes. Choose Web application and add the app's address as the redirect URI, exactly as it appears in the browser, with the slash at the end.
-3. Turn on the Google Drive API for that project.
-4. Put the Client ID in `config.js`.
-5. Open the app, sign in, paste the client secret if it asks, and choose a folder.
+## Safety
 
-## One-press sign-in for other people
-
-1. Make a second Google project with the audience set to External and publish it. A Personal project cannot be changed to External.
-2. Make a Web application client in it with the same addresses, and turn on the Google Drive API.
-3. Run `helper/worker.js` as a Cloudflare Worker, with the secret saved there as `CLIENT_SECRET`.
-4. Put the helper's address and the new Client ID in `config.js`, and name the helper in the security line of `index.html`.
+No notes, passwords or secrets belong in this repository. It's public. **Never add a Google client secret, a Groq key or a note here.** The Client IDs in `config.js` are fine to be public.
