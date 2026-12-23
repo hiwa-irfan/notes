@@ -359,7 +359,7 @@ function fromText(txt,fn){const o={t:bare(fn),b:'',g:[],fm:''};txt=txt.replace(/
  if(o.named!==undefined&&o.named!==bare(fn))o.t=bare(fn);o.fm=keep.join('\n').trim();return o}
 const sig=n=>{const k=[n.t,n.b,n.at,n.made,n.pin?1:0,n.g.join(),n.fm||'',n.img&&n.img.n,n.audio&&n.audio.n,n.sec,n.pk],o=n._k;if(o&&k.every((x,i)=>x===o[i]))return n._sg;n._k=k;return n._sg=hsh(toText(n,''))},real=n=>!!(n.t||n.b.trim()||n.img||n.audio),due=n=>real(n)&&n.sx!==sig(n);
 /* Google sign-in. The keys stay on this device. */
-const BID=(window.LEAVES||{}).client||'',cid=()=>SY.auth&&SY.auth.cid||BID,HOME=location.origin+location.pathname.replace(/index\.html$/,''),SCOPE='https://www.googleapis.com/auth/drive';
+const BID=(window.LEAVES||{}).client||'',cid=()=>SY.auth&&SY.auth.cid||BID,PATH=location.pathname.replace(/index\.html$/i,''),HOME=location.origin+(/\.github\.io$/.test(location.hostname)?PATH.toLowerCase():PATH),SCOPE='https://www.googleapis.com/auth/drive';
 const SY={folder:null,auth:null,at:'',exp:0,run:false,again:false,err:'',last:0,bad:0,first:false};
 const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),rnd=()=>b64u(crypto.getRandomValues(new Uint8Array(32)));
 async function signIn(){if(!cid())return;keepAll();const v=rnd(),s=rnd();ls('leaves-pkce',JSON.stringify({v,s,t:Date.now()}));await saveNow();const c=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v))),q=new URLSearchParams({client_id:cid(),redirect_uri:HOME,response_type:'code',scope:SCOPE,state:s,code_challenge:c,code_challenge_method:'S256',access_type:'offline',prompt:'consent'});if(SY.auth&&SY.auth.email)q.set('login_hint',SY.auth.email);location.assign('https://accounts.google.com/o/oauth2/v2/auth?'+q)}

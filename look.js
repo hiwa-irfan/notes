@@ -1,4 +1,7 @@
-'use strict';{
+'use strict';
+// GitHub opens /Notes/ and /notes/ alike, Google does not: always use the lowercase address
+if(/\.github\.io$/.test(location.hostname)&&location.pathname!==location.pathname.toLowerCase()&&navigator.onLine)location.replace(location.pathname.toLowerCase()+location.search+location.hash);
+{
 // Colours and font of the whole app. Kept per browser.
 if(window.top!==window)document.documentElement.hidden=true;
 const el=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)');
