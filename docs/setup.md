@@ -33,10 +33,10 @@ Use the address in lowercase, with the slash at the end. Google treats `/Notes/`
 ### 3. Fill in `config.js`
 
 ```js
-window.LEAVES={client:'YOUR-CLIENT-ID.apps.googleusercontent.com',helper:'',helperClient:''};
+window.LEAVES={client:'YOUR-CLIENT-ID.apps.googleusercontent.com',helper:''};
 ```
 
-Leave `helper` and `helperClient` empty for now, then run `python3 src/build.py`. Your copy must not use the ones in this repository, because that helper only answers its own address.
+Leave `helper` empty for now, then run `python3 src/build.py`. Your copy can't use the helper named in this repository, because it only answers its own address.
 
 ### 4. Sign in
 
@@ -55,13 +55,13 @@ Google shows a warning until it has checked an app, and an unchecked app is limi
 ### 2. Put the helper on Cloudflare
 
 1. Create a Worker and paste in [`helper/worker.js`](../helper/worker.js).
-2. Change `APP` to your address and `CLIENT_ID` to the new Client ID.
-3. Under **Settings, Variables and Secrets**, add a **Secret** named `CLIENT_SECRET`.
+2. Change `APP` to your address.
+3. Under **Settings, Variables and Secrets**, add a **Text** variable named `CLIENT_ID` with the new Client ID, and a **Secret** named `CLIENT_SECRET`.
 4. Open the Worker's address. It should answer `{"helper":"leaves","ready":true}`.
 
 ### 3. Connect the app to it
 
-1. In `config.js`, set `helper` to the Worker's address and `helperClient` to the new Client ID.
+1. In `config.js`, set `helper` to the Worker's address, and empty `client`.
 2. Run `python3 src/build.py`, and put the changed files online too. This adds the helper's address to the security line in `index.html`. The browser blocks the helper if you skip this.
 
 Also change `privacy.html` so it describes your copy, since you're the one running it.

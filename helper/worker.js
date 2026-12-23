@@ -2,11 +2,11 @@
 // sign-in request, so the secret never has to be on a phone or in this public code.
 // It never sees a note, and it saves and logs nothing.
 //
-// In Cloudflare, under Settings, Variables and Secrets, add a Secret named CLIENT_SECRET
-// (the name Secret works too).
+// In Cloudflare, under Settings, Variables and Secrets, add two things:
+//   CLIENT_ID, a Text variable with the Google Client ID
+//   CLIENT_SECRET, a Secret (the name Secret works too)
 // Never write the secret in this file.
 const APP = 'https://hiwa-irfan.github.io/notes/';
-const CLIENT_ID = 'REMOVED-6n8gi6gtodr40mq9ugi1gechhncjc91a.apps.googleusercontent.com'; // fine to be public
 
 const ORIGIN = new URL(APP).origin;
 const headers = {
@@ -23,12 +23,16 @@ const say = (status, body) => new Response(JSON.stringify(body), { status, heade
 export default {
   async fetch(request, env) {
     const secret = (env.CLIENT_SECRET || env.Secret || '').trim();
-    // Opened in a browser: only says whether the setup is finished
-    if (request.method === 'GET') return say(200, { helper: 'leaves', ready: !!secret });
-    if (request.headers.get('Origin') !== ORIGIN) return say(403, { error: 'not_this_app' });
+    const id = (env.CLIENT_ID || '').trim();
+    const ready = !!secret && !!id;
+    const fromApp = request.headers.get('Origin') === ORIGIN;
+    // Opened in a browser: only says whether the setup is finished. The app also gets the Client ID,
+    // which Google needs in the address of its sign-in page.
+    if (request.method === 'GET') return say(200, { helper: 'leaves', ready, ...(fromApp && ready ? { client: id } : {}) });
+    if (!fromApp) return say(403, { error: 'not_this_app' });
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
     if (request.method !== 'POST') return say(405, { error: 'method' });
-    if (!secret) return say(500, { error: 'helper_setup' });
+    if (!ready) return say(500, { error: 'helper_setup' });
 
     const text = await request.text();
     if (text.length > 8000) return say(413, { error: 'too_big' });
@@ -43,7 +47,7 @@ export default {
     }
     if (kind === 'authorization_code') send.set('redirect_uri', APP);
     send.set('grant_type', kind);
-    send.set('client_id', CLIENT_ID);
+    send.set('client_id', id);
     send.set('client_secret', secret);
 
     let reply;

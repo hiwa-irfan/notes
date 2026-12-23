@@ -39,4 +39,4 @@ You can also write first and connect Drive later. Until you do, notes are only o
 
 ## Safety
 
-No notes, passwords or secrets belong in this repository. It's public. **Never add a Google client secret, a Groq key or a note here.** The Client IDs in `config.js` are fine to be public.
+No notes, passwords or secrets belong in this repository. It's public. **Never add a Google client secret, a Groq key or a note here.** The Client ID is kept by the sign-in helper.

@@ -3916,9 +3916,8 @@ const sig = (n) => {
 /* Google sign-in. The keys stay on this device. */
 const BID = (window.LEAVES || {}).client || '',
   HELP = (window.LEAVES || {}).helper || '',
-  HID = (window.LEAVES || {}).helperClient || '',
   cid = () => (SY.auth && SY.auth.cid) || BID,
-  canHelp = () => !!HELP && !!HID && !(SY.auth && SY.auth.cid),
+  canHelp = () => !!HELP && !(SY.auth && SY.auth.cid),
   helped = () => canHelp() && !!(SY.auth && SY.auth.h),
   PATH = location.pathname.replace(/index\.html$/i, ''),
   HOME = location.origin + (/\.github\.io$/.test(location.hostname) ? PATH.toLowerCase() : PATH),
@@ -3941,17 +3940,48 @@ const b64u = (b) =>
       .replace(/\//g, '_')
       .replace(/=+$/, ''),
   rnd = () => b64u(crypto.getRandomValues(new Uint8Array(32)));
+// The helper keeps its Client ID to itself and gives it only to this app
+let HID = '';
+async function helperId() {
+  if (HID) return HID;
+  let j;
+  try {
+    const r = await fetch(HELP, { cache: 'no-store', signal: AbortSignal.timeout(12000) });
+    if (r.status >= 500 || r.status === 429) throw 0;
+    j = await r.json();
+  } catch (e) {
+    throw oops('net');
+  }
+  if (!j.client) throw oops('help');
+  return (HID = j.client);
+}
+let going = false;
 async function signIn() {
-  if (!cid() && !canHelp()) return;
+  if (going || (!cid() && !canHelp())) return;
+  going = true;
+  try {
+    await toGoogle();
+  } catch (e) {
+    toast(
+      e.code === 'help'
+        ? "Sign-in isn't set up properly. The person who set up this app needs to check the helper."
+        : "Couldn't reach Google sign-in. Check your internet and try again.",
+    );
+  } finally {
+    going = false;
+  }
+}
+async function toGoogle() {
   keepAll();
-  const he = canHelp();
+  const he = canHelp(),
+    id = he ? await helperId() : cid();
   const v = rnd(),
     s = rnd();
   ls('leaves-pkce', JSON.stringify({ v, s, h: he ? 1 : 0, t: Date.now() }));
   await saveNow();
   const c = b64u(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v))),
     q = new URLSearchParams({
-      client_id: he ? HID : cid(),
+      client_id: id,
       redirect_uri: HOME,
       response_type: 'code',
       scope: SCOPE,
