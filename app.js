@@ -2861,6 +2861,11 @@ function spot() {
     mk,
     document.createTextNode(v.slice(p) + '\u200b'),
   );
+  // The next letter goes to the left after Arabic or Kurdish, to the right after anything else
+  const last = v.slice(0, p).match(/(?:([\u0590-\u08ff\ufb1d-\ufefc])|\p{L})[^\p{L}]*$/u);
+  Z.rtl = !!(last && last[1]);
+  Z.cw = parseFloat(getComputedStyle(zm).fontSize) * 0.6;
+  zen.style.setProperty('--cw', Z.cw + 'px');
   const m = mk.getBoundingClientRect(),
     z = zs.getBoundingClientRect();
   return [m.left, m.bottom - z.top + zs.scrollTop, 0];
@@ -2894,7 +2899,32 @@ const light = () => {
   s.setProperty('--lx', Z.x.toFixed(1) + 'px');
   s.setProperty('--ly', (Z.y - 9).toFixed(1) + 'px');
   s.setProperty('--ls', Z.s.toFixed(3));
+  const lw = parseFloat(s.getPropertyValue('--lw')) || 500,
+    lt = parseFloat(s.getPropertyValue('--lt')) || 400,
+    H = zs.clientHeight,
+    // On a dark page the letters near the line are brightest. On a light page the paper itself shows the lamp.
+    c = Z.day ? H : Z.y + 75;
+  s.setProperty('--lc', c.toFixed(1) + 'px');
+  s.setProperty('--lh', ((Z.day ? H - Z.y + lt * 1.5 : lt * 1.25) * Z.s).toFixed(1) + 'px');
+  s.setProperty(
+    '--an',
+    (
+      (Math.atan2(lw * 0.62 * Math.min(1.3, Z.s), Math.max(120, zs.clientHeight - Z.y + 60)) * 180) /
+      Math.PI
+    ).toFixed(1) + 'deg',
+  );
+  guide();
 };
+// The cursor stays exactly on its place in the text, while the light follows softly
+function guide() {
+  const on = Z.mode === 'type' && document.activeElement === zt && zt.selectionStart === zt.selectionEnd;
+  zen.classList.toggle('on', on);
+  if (!on) return;
+  zen.classList.toggle('mid', /\S/.test(zt.value.slice(zt.selectionEnd)));
+  $('zu').style.transform =
+    `translate(${(Z.px + (Z.rtl ? -Z.cw : Z.cw) / 2).toFixed(1)}px,${(Z.py - zs.scrollTop - 2).toFixed(1)}px)`;
+}
+zs.addEventListener('scroll', () => zen.open && guide(), { passive: true });
 function run() {
   if (!Z.raf) Z.raf = requestAnimationFrame(tick);
 }
@@ -2942,6 +2972,19 @@ function strike(kind) {
   clearTimeout(Z.idle);
   Z.idle = setTimeout(wake, 3500);
   if (Z.mode !== 'type') return;
+  if (!calm.matches && kind !== 'space')
+    zen
+      .querySelector('.zub')
+      .animate(
+        kind === 'key'
+          ? [
+              { transform: 'translateY(12px)' },
+              { transform: 'translateY(-16px)', offset: 0.35 },
+              { transform: 'translateY(12px)' },
+            ]
+          : [{ transform: 'translateY(20px)' }, { transform: 'translateY(12px)' }],
+        { duration: 130, easing: 'ease-out' },
+      );
   if (!calm.matches)
     $('zg').animate([{ filter: 'brightness(1.35)' }, { filter: 'none' }], {
       duration: kind === 'line' ? 420 : 170,
@@ -3023,6 +3066,9 @@ $('zn').onkeydown = (e) => {
   }
 };
 $('zn').onfocus = () => place();
+zt.addEventListener('blur', () => zen.open && guide());
+// Letters change width when their font arrives
+document.fonts && document.fonts.addEventListener('loadingdone', () => zen.open && place(true));
 document.addEventListener('selectionchange', () => {
   if (zen.open && document.activeElement === zt && !Z.look) place();
 });
@@ -3059,8 +3105,10 @@ for (const D0 of [zen, $('qk')])
       zenOpen(z === 'qtype' ? 'type' : 'focus', t);
     } else if (z === 'done') zen.close();
     else if (z === 'pan') {
-      if (Z.mode === 'type') pan($('zk').hidden);
-      else lookOpen();
+      if (Z.mode === 'type') {
+        pan($('zk').hidden);
+        if ($('zk').hidden) zt.focus();
+      } else lookOpen();
     } else if (z !== Z.mode) {
       Z.mode = z;
       zenMode();
@@ -3127,6 +3175,9 @@ function lamp() {
   s('l5', mx2(L, K, 0.22 + b * 0.5));
   s('l6', mx2(L, K, 0.1 + b * 0.42));
   const light = Look.con(lp.room, '#000000') > 6;
+  Z.day = light;
+  s('g1', light ? lp.word : mx2(L, W, 0.2));
+  s('g2', light ? mx2(lp.word, L, 0.6) : mx2(L, K, Math.min(1, up)));
   s('gl', (light ? 0.22 : 1) * (0.45 + b * 1.22));
   s('b1', mx2(L, W, 0.45));
   s('b2', mx2(L, '#0a0a0a', 0.24));
@@ -3170,6 +3221,7 @@ $('zk').addEventListener('click', (e) => {
   const f = b.dataset.p2 ? `[data-p2=${b.dataset.p2}]` : `[data-p3=${b.dataset.p3}]`;
   ls('leaves-lamp', JSON.stringify(lp));
   lamp();
+  if (zen.open) light();
   size();
   panDraw();
   $('zk').querySelector(f).focus();
@@ -3185,6 +3237,7 @@ $('zk').addEventListener('input', (e) => {
   } else if (d.lr) lp[d.lr] = +e.target.value;
   ls('leaves-lamp', JSON.stringify(lp));
   lamp();
+  if (zen.open) light();
   size();
 });
 zen.addEventListener('cancel', (e) => {

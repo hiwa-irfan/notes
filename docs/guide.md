@@ -45,7 +45,7 @@ Press **Write** (the pen on a phone). There's no save button for a note: it save
 
 - **Quick note** is a small box for one thought. On a computer, press Ctrl Enter to save it.
 - **Focus** is a blank page with nothing else on it.
-- **Typewriter** is a dark page with a lamp. You can change its colours.
+- **Typewriter** is a dark page lit by a lamp from below. A small metal guide shows where the next letter lands. You can change its colours.
 
 Below a note you may see **Similar notes**, which share unusual words with it.
 

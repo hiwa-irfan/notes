@@ -4216,7 +4216,7 @@ p .vp8 {
 </style>
 <dialog id="qk" aria-label="Quick note"><textarea id="qt" dir="auto" rows="4" placeholder="What's on your mind?" aria-label="Quick note"></textarea><div class="qf"><button class="ql" data-z="qfocus">Focus</button><button class="ql" data-z="qtype">Typewriter</button><span id="qh">Ctrl Enter to save</span><button class="nw" data-z="qsave">Save</button></div></dialog>
 <dialog id="wm" aria-label="What do you want to write?"></dialog>
-<dialog id="zen" aria-label="Focused writing"><div class="zs" id="zs"><div class="zp"><input id="zn" placeholder="Title" aria-label="Title" dir="auto" autocomplete="off"><div class="zw"><textarea id="zt" dir="auto" aria-label="Note text" placeholder="Start writing"></textarea><div id="zm" dir="auto" aria-hidden="true"></div></div></div></div><div class="zl" aria-hidden="true"></div><div class="zc" aria-hidden="true"></div><div class="zg" id="zg" aria-hidden="true"></div>
+<dialog id="zen" aria-label="Focused writing"><div class="zs" id="zs"><div class="zp"><input id="zn" placeholder="Title" aria-label="Title" dir="auto" autocomplete="off"><div class="zw"><textarea id="zt" dir="auto" aria-label="Note text" placeholder="Start writing"></textarea><div id="zm" dir="auto" aria-hidden="true"></div></div></div></div><div class="zl" aria-hidden="true"></div><div class="zc" aria-hidden="true"></div><div class="zg" id="zg" aria-hidden="true"></div><div id="zu" aria-hidden="true"><svg viewBox="-30 -4 60 64"><defs><linearGradient id="zug" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="var(--g2)" stop-opacity="0"/><stop offset=".45" stop-color="var(--g2)"/><stop offset="1" stop-color="var(--g1)"/></linearGradient></defs><g class="zub"><path d="M-3.4 60V21a3.4 3.4 0 0 1 6.800 0V60z" fill="url(#zug)" opacity=".55"/><rect x="-6" y="11" width="12" height="10" rx="2" fill="var(--g1)"/></g><path class="zuf" d="M-8.500 0c-.6 0-1 .4-1 1 0 6-3.500 9-8.500 12.500V34c0 5 3 9 7 11V22c0-3 4.500-5 4.500-12 0-4-.8-10-2-10zM8.500 0c.6 0 1 .4 1 1 0 6 3.500 9 8.500 12.500V34c0 5-3 9-7 11V22c0-3-4.500-5-4.500-12 0-4 .8-10 2-10z" fill="url(#zug)"/></svg><i></i></div>
 <div class="zb"><div class="zq" role="group" aria-label="Writing mode"><button data-z="focus">Focus</button><button data-z="type">Typewriter</button></div><button data-z="pan" id="zx" aria-expanded="false">Colours</button><button data-z="done" class="zd">Done</button></div><span id="zc"></span><div id="zk" hidden></div></dialog>
 <style>
 #qk {
@@ -4332,6 +4332,7 @@ p .vp8 {
   inset: 0 0 auto;
   visibility: hidden;
   pointer-events: none;
+  unicode-bidi: plaintext;
 }
 .zb {
   position: absolute;
@@ -4405,7 +4406,7 @@ p .vp8 {
   inset: 0;
   pointer-events: none;
 }
-/* typewriter: white ink on black, coloured by a lamp that sits just under the cursor */
+/* typewriter: white ink on black, coloured by a lamp below the page that shines up at the line being written */
 #zen.tw {
   background: var(--rm);
 }
@@ -4447,57 +4448,104 @@ p .vp8 {
   z-index: 1;
   mix-blend-mode: multiply;
   background: radial-gradient(
-    ellipse calc(var(--lw) * var(--ls)) calc(var(--lt) * var(--ls)) at var(--lx) calc(var(--ly) + 30px),
+    ellipse calc(var(--lw) * var(--ls)) var(--lh) at var(--lx) var(--lc),
     var(--l1) 0,
-    var(--l2) 18%,
-    var(--l3) 40%,
+    var(--l2) 24%,
+    var(--l3) 42%,
     var(--l4) 62%,
     var(--l5) 82%,
     var(--l6) 100%
   );
 }
+/* the lamp itself: just under the bottom edge, so only its glow shows */
 .zg {
   z-index: 2;
   mix-blend-mode: screen;
-  opacity: calc(0.8 * var(--gl));
+  opacity: calc(0.85 * var(--gl));
   background:
     radial-gradient(
-      ellipse 92px 7px at var(--lx) calc(var(--ly) + 31px),
+      ellipse calc(var(--lw) * 0.42) 46px at var(--lx) 100%,
       var(--l1),
-      color-mix(in srgb, var(--la) 50%, transparent) 40%,
+      color-mix(in srgb, var(--la) 60%, transparent) 45%,
       transparent
     ),
     radial-gradient(
-      ellipse calc(var(--lw) * 0.75) 170px at var(--lx) calc(var(--ly) + 40px),
-      color-mix(in srgb, var(--la) 27%, transparent),
-      color-mix(in srgb, var(--la) 10%, transparent) 50%,
+      ellipse calc(var(--lw) * 1.1) calc((100% - var(--ly)) * 0.8) at var(--lx) 100%,
+      color-mix(in srgb, var(--la) 58%, transparent),
+      color-mix(in srgb, var(--la) 15%, transparent) 50%,
       transparent
     );
 }
+/* its beam, wide enough to light the whole line by the time it gets there */
 .zc {
   z-index: 1;
   mix-blend-mode: screen;
   opacity: var(--gl);
   background: conic-gradient(
-    from -62deg at var(--lx) calc(var(--ly) + 32px),
+    from calc(var(--an) * -1) at var(--lx) calc(100% + 60px),
     transparent,
-    color-mix(in srgb, var(--la) 20%, transparent) 42deg,
-    color-mix(in srgb, var(--la) 32%, transparent) 62deg,
-    color-mix(in srgb, var(--la) 20%, transparent) 82deg,
-    transparent 124deg
+    color-mix(in srgb, var(--la) 24%, transparent) calc(var(--an) * 0.5),
+    color-mix(in srgb, var(--la) 50%, transparent) var(--an),
+    color-mix(in srgb, var(--la) 24%, transparent) calc(var(--an) * 1.5),
+    transparent calc(var(--an) * 2)
   );
-  -webkit-mask: radial-gradient(
-    ellipse calc(var(--lw) * 0.95) calc(var(--lt) * 1.05) at var(--lx) calc(var(--ly) + 32px),
+  -webkit-mask: linear-gradient(
+    to top,
     #000,
-    #0006 45%,
-    transparent
+    #000a calc(100% - var(--ly) - 60px),
+    transparent calc(100% - var(--ly) + 230px)
   );
-  mask: radial-gradient(
-    ellipse calc(var(--lw) * 0.95) calc(var(--lt) * 1.05) at var(--lx) calc(var(--ly) + 32px),
+  mask: linear-gradient(
+    to top,
     #000,
-    #0006 45%,
-    transparent
+    #000a calc(100% - var(--ly) - 60px),
+    transparent calc(100% - var(--ly) + 230px)
   );
+}
+/* the cursor: the metal guide that holds the place where the next letter lands */
+#zu {
+  display: none;
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+#zen.tw.on #zu {
+  display: block;
+}
+#zen.tw.on #zt {
+  caret-color: transparent;
+}
+#zu svg {
+  position: absolute;
+  left: -30px;
+  top: -4px;
+  width: 60px;
+  height: 64px;
+  overflow: visible;
+  stroke: none;
+}
+#zu i {
+  position: absolute;
+  left: calc(var(--cw) / -2);
+  top: -3px;
+  width: var(--cw);
+  height: 2.5px;
+  border-radius: 1px;
+  background: var(--g1);
+}
+.zub {
+  transform: translateY(12px);
+}
+/* in the middle of a text there are lines below, so only the tips stay */
+#zen.mid #zu svg {
+  clip-path: inset(0 0 46px);
+}
+#zen.mid .zub {
+  display: none;
 }
 #zen.tw :is(.zb, #zc) {
   color: var(--b1);
