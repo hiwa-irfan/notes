@@ -13,7 +13,13 @@ with sync_playwright() as p:
     t('\n\nئەم بەیانییە');a=g.evaluate(WHERE);ck('left of a Kurdish line',abs(a[1]-a[2])<2 and a[2]>w*.4,a)
     t('\nend');g.evaluate("document.querySelector('#zt').setSelectionRange(3,3)");g.wait_for_timeout(500);a=g.evaluate(WHERE);ck('in the middle: small',abs(a[0]-a[2])<2 and g.locator('#zen.mid').count()==1,a)
     g.evaluate("document.querySelector('#zt').select()");g.wait_for_timeout(300);ck('selected text: no cursor',g.evaluate(WHERE)[3]=='none')
-    g.focus('#zn');g.wait_for_timeout(300);ck('in the title: the normal cursor',g.evaluate(WHERE)[3]=='none');g.focus('#zt');g.keyboard.press('Control+End');t('\nline'*60);a=g.evaluate("()=>document.querySelector('#zu i').getBoundingClientRect().top/innerHeight");ck('long text stays on screen',.4<a<.75,a)
+    g.focus('#zn');g.wait_for_timeout(300);ck('in the title: the normal cursor',g.evaluate(WHERE)[3]=='none');g.focus('#zt');g.keyboard.press('Control+End');t('\nline'*60)
+    q="document.querySelector('#zu i').getBoundingClientRect().top";last=None
+    for _ in range(60):
+      now=g.evaluate(q)
+      if last is not None and abs(now-last)<.5:break
+      last=now;g.wait_for_timeout(250)
+    a=g.evaluate("()=>document.querySelector('#zu i').getBoundingClientRect().top/innerHeight");ck('long text stays on screen',.4<a<.75,a)
     for _ in range(12):g.keyboard.press('a')
     g.wait_for_timeout(300);ck('what was typed is what was saved',g.input_value('#zt').endswith('line'+'a'*12))
     if w>1000:g.screenshot(path='typewriter.png');g.click('#zx');g.wait_for_timeout(300);g.evaluate("[...document.querySelectorAll('#zk button')].find(b=>/Paper/.test(b.textContent)).click()");g.click('#zx');g.wait_for_timeout(1500);ck('cursor is back after the colours',g.evaluate(WHERE)[3]=='block');g.screenshot(path='paper.png')

@@ -50,7 +50,7 @@ function ed() {
   $('em').innerHTML =
     shotsHtml(n) +
     (n.audio
-      ? `<div class="au"><audio controls src="${esc(snd(n))}"></audio>${GK ? (TQ.some((x) => x.id === n.id) ? '<p class="smp tw8">' + (navigator.onLine ? 'Writing it down' : 'Waits for internet') + '</p>' : plainOld(n.b) ? '<button class="b tw8" data-a="totext">Turn into text</button>' : '') : ''}</div>`
+      ? `<div class="au"><audio controls src="${esc(snd(n))}"></audio>${GK ? (TQ.some((x) => x.id === n.id) ? '<p class="smp tw8">' + (navigator.onLine ? 'Writing it down' : 'Waits for internet') + '</p>' : plainOld(n.b) ? '<button class="b tw8" data-a="totext">Turn into text</button>' : '<button class="b tw8" data-a="again">Write it out again</button>') : '<button class="b tw8" data-a="toai">Write it out with AI</button>'}</div>`
       : '');
   $('tg').innerHTML =
     g

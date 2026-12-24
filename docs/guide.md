@@ -64,6 +64,8 @@ There are two ways to get your words written down:
 1. **Your browser**, while you talk, if it supports this. Choose English, Arabic or sound only. Depending on the browser, the sound goes to its maker, such as Google or Apple.
 2. **An AI service**, after you stop. See [Write it out with AI](#write-it-out-with-ai).
 
+If the words came out badly or without punctuation, open the note and press **Write it out again**. The new text takes the place of the old, and anything else you wrote stays. If Leaves can't tell which part is the old text, it adds the new text below. This needs an AI key. Text written by your browser usually has no punctuation.
+
 ## Handwriting
 
 Press **Write**, then **Handwriting**. Inside a note, the **Handwriting** button adds a page to that note. It's made for an iPad with Apple Pencil, but another pen, a finger or a mouse works too.

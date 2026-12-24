@@ -360,6 +360,17 @@ $('sy').addEventListener('close', () => {
   KY = false;
 });
 A.totext = () => wantText(cur, { ask: 1 });
+A.again = () => wantText(cur, { ask: 1, again: 1 });
+A.toai = () => {
+  A.drive();
+  setTimeout(() => {
+    const k = $('gkey');
+    if (k) {
+      k.scrollIntoView({ block: 'center' });
+      k.focus();
+    }
+  }, 350);
+};
 A.drive = () => {
   fd = null;
   KY = false;

@@ -139,6 +139,9 @@
   margin: 10px 0 0;
 }
 #em .b.tw8 {
+  position: static;
+  background: var(--edge);
+  color: var(--ink);
   min-height: 44px;
   border-radius: 22px;
   padding: 0 18px;

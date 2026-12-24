@@ -68,4 +68,36 @@ with sync_playwright() as p:
   sent.clear();rec();ck('Gemini hears a voice note',sent and sent[-1][1].startswith('audio/') and 'read by Gemini' in g.text_content('#vx'),sent);g.click('[data-vs=no]');g.wait_for_timeout(300)
   GM[0]='busy';t=page();ck('AI busy: Drive reads it',t=='read by Drive',t);sent.clear();ck('Groq key taken','On, with Groq' in key('gsk_'+'a'*30));t=page();ck('Groq reads it',t=='read by Groq' and sent[0][1]=='data:image/png;base64,',(t,sent))
   sent.clear();key('');t=page();ck('without a key only Drive sees it',t=='read by Drive' and not sent,(t,sent))
+  # Write it out again, and punctuation
+  c.close();SAY=[];ask=[];D=Drive();D.need=False;D.put('Leaves',mime=F)
+  def g3(r):
+    h={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*'}
+    if r.request.method!='POST':return r.fulfill(status=200,body='{}',headers=h)
+    q=(r.request.post_data_buffer or b'');ask.append(b'name="prompt"' in q);x=SAY.pop(0) if SAY else {'text':''}
+    r.fulfill(status=x.get('st',200),body=json.dumps(x),headers=h)
+  c=b.new_context(viewport={'width':390,'height':800},service_workers='block',permissions=['microphone']);D.wire(c);c.route('https://api.groq.com/**',g3);g=c.new_page();g.on('pageerror',lambda e:er.append(str(e)));g.goto(U);g.wait_for_timeout(900)
+  op();g.click('[data-y=in]');g.wait_for_timeout(1300);g.click('[data-fo]');g.wait_for_timeout(400);g.click('[data-y=use]');g.wait_for_timeout(1800);g.click('[data-y=x]')
+  raw='we went to the harbour and the boats were all gone so we walked home in the rain';good='We went to the harbour, and the boats were all gone. So we walked home in the rain.'
+  E=lambda t:{'text':t,'language':'english'}
+  body=lambda:g.input_value('#ex')
+  def put(t):
+    if not g.is_visible('#ex'):g.locator('#ep').click(position={'x':5,'y':5})
+    g.fill('#ex',t);g.wait_for_timeout(300)
+  toast=lambda:g.text_content('#toast')
+  g.wait_for_timeout(500);rec();g.click('[data-vs=no]');g.wait_for_timeout(400);g.locator('.card footer').first.click();g.wait_for_timeout(600);ck('no key: offers AI',g.locator('[data-a=toai]').count()==1)
+  g.click('[data-a=toai]');g.wait_for_timeout(900);ck('and opens the place for the key',g.evaluate("document.activeElement.id")=='gkey',g.evaluate("document.activeElement.id"))
+  SAY[:]=[];g.fill('#gkey','gsk_'+'a'*30);g.click('[data-y=gon]');g.wait_for_timeout(700);g.click('[data-y=x]');g.wait_for_timeout(300)
+  def again(*x):SAY[:]=list(x);ask.clear();g.evaluate("document.querySelector('[data-a=again],[data-a=totext]').click()");g.wait_for_timeout(1300)
+  g.evaluate("document.querySelector('#ed').close()");g.wait_for_timeout(300);g.locator('.card footer').first.click();g.wait_for_timeout(500)
+  again(E(raw),E(good));ck('no punctuation: asks once more',ask==[False,True] and body()==good,(ask,body()))
+  put('My own line about the day\n\n'+raw+'\n\n- [ ] buy rope');again(E(good));ck('good at once: asks once',ask==[False],ask);ck('old words replaced, my lines stay',body()=='My own line about the day\n\n'+good+'\n\n- [ ] buy rope',body());ck('button sits under the player',g.evaluate("document.querySelector('[data-a=again]').getBoundingClientRect().top>=document.querySelector('#em audio').getBoundingClientRect().bottom"));ck('says so','Written out again' in toast(),toast());g.screenshot(path=os.environ.get('SHOT','g4.png'))
+  g.locator('#toast button').click();g.wait_for_timeout(400);ck('undo',raw in body() and good not in body(),body())
+  put('A poem of mine that has nothing to do with it');again(E(good));ck('not sure: added below',body()=='A poem of mine that has nothing to do with it\n\n'+good and 'below' in toast(),(body(),toast()))
+  again(E(good));ck('same text: nothing doubled',body().count(good)==1 and 'the same' in toast(),(body(),toast()))
+  put(raw);again(E(raw),{'st':500,'error':'x'});ck('second try fails: first kept',body()==raw,body())
+  put('old words here now');again(E(raw),E('Hello, how are you? I am fine, thanks.'));ck('second try is something else: first kept',raw in body() and 'Hello' not in body(),body())
+  put(raw);again({'text':raw,'language':'finnish'});ck('other languages are left alone',ask==[False],ask)
+  ar='ذهبنا الى الميناء وكانت القوارب قد رحلت كلها ثم مشينا الى البيت تحت المطر';ar2='ذهبنا الى الميناء، وكانت القوارب قد رحلت كلها. ثم مشينا الى البيت تحت المطر.'
+  put(ar);again({'text':ar,'language':'Arabic'},{'text':ar2,'language':'Arabic'});ck('Arabic too',body()==ar2,(ask,body()))
+  put('');g.evaluate("document.querySelector('#ed').close()");g.wait_for_timeout(300);g.locator('.card footer').first.click();g.wait_for_timeout(500);again({'text':'','language':'english'});ck('silence says so','No words' in toast(),toast())
 print(er[:3],'FAILS',bad)

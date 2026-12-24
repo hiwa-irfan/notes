@@ -27,7 +27,10 @@ with sync_playwright() as p:
   md=[x['data'].decode() if isinstance(x['data'],bytes) else x['data'] for x in D.f.values() if x['name'].endswith('.md') and 'sea was loud' in str(x['data'])];ck('text is in the note file, so search finds it',md and 'photo: "Media/Handwriting' in md[0],md)
   # Continue on another device
   m=dev(390,800);sync(m);m.evaluate("[...document.querySelectorAll('#v .card')].find(x=>x.innerText.includes('Mara')||x.querySelector('img')).click()");m.wait_for_timeout(900);m.click('[data-ink]');m.wait_for_timeout(700);ck('same strokes on the phone',m.is_visible('#ink') and dark(m)>300);m.screenshot(path='h3.png');D.ocr='extra words'
-  draw(m,line(40,430,200),'touch',4);m.click('[data-kx=done]');m.wait_for_timeout(4500);t=m.input_value('#ex');ck('only the new words are added',t.count('the sea was loud')==1 and t.rstrip().endswith('extra words'),t);m.wait_for_timeout(3500);sync(g);t=g.input_value('#ex') if g.evaluate("document.querySelector('#ed').open") else '';ck('back on the first device','extra words' in t and g.locator('#em .hw img').count()==1,t)
+  draw(m,line(40,430,200),'touch',4);m.click('[data-kx=done]');
+  import time;T=time.time()
+  while time.time()-T<25 and 'extra words' not in m.input_value('#ex'):m.wait_for_timeout(250)
+  print('     the new words took',round(time.time()-T,1),'s');m.wait_for_timeout(800);t=m.input_value('#ex');ck('only the new words are added',t.count('the sea was loud')==1 and t.rstrip().endswith('extra words'),t);m.wait_for_timeout(3500);sync(g);t=g.input_value('#ex') if g.evaluate("document.querySelector('#ed').open") else '';ck('back on the first device','extra words' in t and g.locator('#em .hw img').count()==1,t)
   # Offline, and closed before Done
   D.down=False;c=g.context;c.route('**/*googleapis.com/**',lambda r:r.abort());g.evaluate("Object.defineProperty(navigator,'onLine',{configurable:true,get:()=>false})")
   g.evaluate("document.querySelector('#ed').close();location.hash='ink'");g.wait_for_timeout(500);draw(g,line(60,90));g.click('[data-kx=done]');g.wait_for_timeout(900);ck('without internet it waits','Waits for internet' in g.inner_text('#em'),g.inner_text('#em'));g.evaluate("document.querySelector('#ed').close();location.hash='ink'");g.wait_for_timeout(500);draw(g,line(60,90));draw(g,line(60,190));g.wait_for_timeout(1000)

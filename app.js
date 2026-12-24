@@ -2000,7 +2000,7 @@ function ed() {
   $('em').innerHTML =
     shotsHtml(n) +
     (n.audio
-      ? `<div class="au"><audio controls src="${esc(snd(n))}"></audio>${GK ? (TQ.some((x) => x.id === n.id) ? '<p class="smp tw8">' + (navigator.onLine ? 'Writing it down' : 'Waits for internet') + '</p>' : plainOld(n.b) ? '<button class="b tw8" data-a="totext">Turn into text</button>' : '') : ''}</div>`
+      ? `<div class="au"><audio controls src="${esc(snd(n))}"></audio>${GK ? (TQ.some((x) => x.id === n.id) ? '<p class="smp tw8">' + (navigator.onLine ? 'Writing it down' : 'Waits for internet') + '</p>' : plainOld(n.b) ? '<button class="b tw8" data-a="totext">Turn into text</button>' : '<button class="b tw8" data-a="again">Write it out again</button>') : '<button class="b tw8" data-a="toai">Write it out with AI</button>'}</div>`
       : '');
   $('tg').innerHTML =
     g
@@ -9747,6 +9747,17 @@ $('sy').addEventListener('close', () => {
   KY = false;
 });
 A.totext = () => wantText(cur, { ask: 1 });
+A.again = () => wantText(cur, { ask: 1, again: 1 });
+A.toai = () => {
+  A.drive();
+  setTimeout(() => {
+    const k = $('gkey');
+    if (k) {
+      k.scrollIntoView({ block: 'center' });
+      k.focus();
+    }
+  }, 350);
+};
 A.drive = () => {
   fd = null;
   KY = false;
@@ -9825,7 +9836,7 @@ const clean8 = (t) => {
 const SEE =
     'Write out the handwriting in this picture exactly as it is written, in its own language and script. Do not translate, correct or explain. Join lines that only wrap, keep a blank line between paragraphs, and start list items with "- ". Reply with the text only. If there are no words, reply with NONE.',
   HEAR =
-    'Write down what is said in this recording, word for word, in the language it is spoken in. Do not translate, summarise or explain. Reply with the text only. If nobody speaks, reply with NONE.';
+    'Write down what is said in this recording, word for word, in the language it is spoken in. Do not translate, summarise or explain. Use normal punctuation and start a new paragraph when the subject changes. Reply with the text only. If nobody speaks, reply with NONE.';
 async function aiRead(blob) {
   if (whose(GK) === 'gemini') return gemini(SEE, blob, 'image/png');
   const j = await aiCall(
@@ -9878,18 +9889,70 @@ async function aiHear(blob) {
         'audio/x-m4a': 'm4a',
         'audio/aac': 'm4a',
       }[ty] || 'webm',
-    f = new FormData();
-  f.append('file', new File([blob], 'voice.' + ex, { type: ty || 'audio/webm' }));
-  f.append('model', 'whisper-large-v3');
-  f.append('response_format', 'json');
-  f.append('temperature', '0');
-  return ((await aiCall('audio/transcriptions', f)).text || '').trim();
+    ask = (more = {}) => {
+      const f = new FormData();
+      f.append('file', new File([blob], 'voice.' + ex, { type: ty || 'audio/webm' }));
+      f.append('model', 'whisper-large-v3');
+      f.append('response_format', 'verbose_json');
+      f.append('temperature', '0');
+      for (const k in more) f.append(k, more[k]);
+      return aiCall('audio/transcriptions', f);
+    },
+    j = await ask(),
+    s = (j.text || '').trim(),
+    how = MARKS[String(j.language || '').toLowerCase()];
+  if (!how || !noMarks(s)) return s;
+  // The words came without punctuation. Ask once more, and keep the first answer if the second is no better.
+  try {
+    const s2 = ((await ask({ language: how[0], prompt: how[1] })).text || '').trim();
+    if (!noMarks(s2) && shareOf(s, s2) > 0.6 && shareOf(s2, s) > 0.6) return s2;
+  } catch (e) {}
+  return s;
+}
+/* Whisper copies the style of the prompt, so a few punctuated words get it to punctuate. By the language it heard. */
+const MARKS = {
+  english: ['en', "Hello, how are you? I'm fine, thanks. Well, let's begin."],
+  arabic: ['ar', 'مرحباً، كيف حالك؟ أنا بخير، شكراً. حسناً، لنبدأ.'],
+  japanese: ['ja', 'こんにちは、お元気ですか？はい、元気です。では、始めましょう。'],
+};
+const wordsOf = (s) => s.toLowerCase().replace(/['’]/g, '').match(/[\p{L}\p{M}\p{N}]+/gu) || [];
+// More than about 40 words for each mark means it left them out
+const noMarks = (s) => {
+  const w = Math.max(wordsOf(s).length, s.length / 8);
+  return w >= 8 && w > 40 * (s.match(/[.,!?;:…،؛؟。、？！]/g) || []).length;
+};
+// How much of a is also in b, from 0 to 1
+const shareOf = (a, b) => {
+  const w = [wordsOf(a), wordsOf(b)],
+    // Languages without spaces go by letter
+    [x, y] = w[0].length < a.length / 12 ? [[...a], [...b]] : w,
+    m = new Map();
+  y.forEach((k) => m.set(k, (m.get(k) || 0) + 1));
+  let hit = 0;
+  x.forEach((k) => {
+    if (m.get(k)) {
+      hit++;
+      m.set(k, m.get(k) - 1);
+    }
+  });
+  return x.length ? hit / x.length : 0;
+};
+/* Puts a new version of the words where the old one was. Anything else in the note stays.
+   If the old words can't be found for sure, the new ones go below. */
+function putAgain(old, s) {
+  const P = old.split(/\n{2,}/),
+    mine = (p) => /^\s*([-*>#]|\d+[.)])|\[\[|(^|\s)#[\p{L}\p{N}]/u.test(p),
+    was = P.map((p) => !mine(p) && (wordsOf(p).length > 3 || P.length === 1) && shareOf(p, s) >= 0.7),
+    part = P.filter((_, i) => was[i]).join(' ');
+  if (!part || shareOf(s, part) < 0.5) return { b: old.replace(/\s+$/, '') + '\n\n' + s, below: true };
+  const at = was.indexOf(true);
+  return { b: P.flatMap((p, i) => (i === at ? [s] : was[i] ? [] : [p])).join('\n\n') };
 }
 const tqSave = () => kvPut('trq', TQ.length ? TQ : undefined).catch(() => {});
 /* o.draft: words the browser guessed while you talked, replaced if you have not touched them */
 function wantText(n, o = {}) {
   if (!GK || !n.audio || TQ.some((x) => x.id === n.id)) return;
-  TQ.push({ id: n.id, draft: o.draft || '', ask: !!o.ask });
+  TQ.push({ id: n.id, draft: o.draft || '', ask: !!o.ask, again: !!o.again });
   tqSave();
   if (cur === n && $('ed').open && !write) ed();
   textRun();
@@ -9921,11 +9984,37 @@ async function textRun() {
         const s = await aiHear(b);
         TQ.shift();
         tqSave();
+        // Locked while it was waiting: its text can't be touched now
+        if (n.lk && !openKid(n)) continue;
+        let back = null,
+          told = 'Turned into text';
         if (!s) {
           if (q.ask) toast('No words were heard in this recording.');
         } else {
           const old = n.b;
-          if (!old.includes(s)) {
+          if (old.includes(s)) {
+            if (q.again) told = 'It came out the same';
+          } else if (q.again && !plainOld(old)) {
+            const r = putAgain(old, s);
+            n.b = r.b;
+            n.at = Date.now();
+            save();
+            told = r.below ? 'The new text is below the old one' : 'Written out again';
+            back = () => {
+              if (n.b !== r.b || (n.lk && !openKid(n))) {
+                toast('The note has changed since, so nothing was undone');
+                return;
+              }
+              n.b = old;
+              n.at = Date.now();
+              save();
+              if (cur === n && $('ed').open) {
+                refresh();
+                if (!write) ed();
+              }
+              draw();
+            };
+          } else {
             n.b =
               plainOld(old) || (q.draft && old.trim() === q.draft.trim())
                 ? s
@@ -9944,7 +10033,7 @@ async function textRun() {
             if (!write) ed();
           }
           draw();
-          if (q.ask) toast('Turned into text');
+          if (q.ask) toast(told, back);
         }
       } catch (e) {
         if (e.code === 'key') {
