@@ -19,4 +19,7 @@ with sync_playwright() as p:
     c.route('https://**',lambda r:r.fulfill(body='x'))
     with c.expect_page() as q:g.click('#ep a >> nth=0')
     q.value.close();ck('pressing it does not start editing',g.is_hidden('#ex'));g.click('#ep strong');g.wait_for_timeout(200);ck('pressing text does',g.is_visible('#ex') and g.input_value('#ex')==B);c.close()
+  # The browser must not take the search box for a user name
+  g=b.new_page();g.goto('http://localhost:8821/');g.wait_for_timeout(700);g.evaluate("document.querySelector('[data-a=drive]').click()");g.wait_for_timeout(300);g.click('[data-y=alon]');g.wait_for_timeout(200)
+  ck('no password field outside a form of its own',g.evaluate("[...document.querySelectorAll('input[type=password]')].every(x=>x.form&&x.form!==document.querySelector('#q').form)"));ck('codes are still hidden',g.evaluate("['alc','as1','as2'].every(i=>getComputedStyle(document.getElementById(i)).webkitTextSecurity==='disc')"))
 print(er,'FAILS',bad)

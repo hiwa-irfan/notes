@@ -523,6 +523,7 @@ $('lk').addEventListener('click', async (e) => {
     LBUSY = false;
   }
 });
+$('lkb').addEventListener('submit', (e) => e.preventDefault());
 $('lk').addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && e.target.type === 'password') {
     e.preventDefault();

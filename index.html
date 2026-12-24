@@ -2006,7 +2006,7 @@ button.mt:hover b {
 }
 </style>
 <div id="app"><nav aria-label="Main"><h1>Leaves</h1><div id="navs"></div><div id="tags"></div><button data-a="drive" class="dr" id="dr1">Google Drive</button><button data-a="look" class="ap">Appearance</button></nav>
-<main><div class="top"><div class="bar"><label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Search your notes" aria-label="Search every note"></label><div class="acts"><button class="ic drp" data-a="drive" id="dr2" aria-label="Google Drive"><svg viewBox="0 0 24 24"><path d="M7 18.500a4.500 4.500 0 0 1-.6-8.960 6 6 0 0 1 11.500 1.300A3.900 3.900 0 0 1 17.500 18.500z"/></svg></button><button class="ic pal" data-a="look" aria-label="Appearance" data-i="look"></button><button class="ic talk" data-a="talk" aria-label="Talk to make a note" data-i="mic"></button><button class="nw" data-a="write" aria-haspopup="menu" title="Press Q for a quick note">Write</button></div><div id="flt" hidden></div></div>
+<main><div class="top"><div class="bar"><label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" name="search" type="search" placeholder="Search your notes" aria-label="Search every note" autocomplete="off" autocapitalize="off" enterkeyhint="search"></label><div class="acts"><button class="ic drp" data-a="drive" id="dr2" aria-label="Google Drive"><svg viewBox="0 0 24 24"><path d="M7 18.500a4.500 4.500 0 0 1-.6-8.960 6 6 0 0 1 11.500 1.300A3.900 3.900 0 0 1 17.500 18.500z"/></svg></button><button class="ic pal" data-a="look" aria-label="Appearance" data-i="look"></button><button class="ic talk" data-a="talk" aria-label="Talk to make a note" data-i="mic"></button><button class="nw" data-a="write" aria-haspopup="menu" title="Press Q for a quick note">Write</button></div><div id="flt" hidden></div></div>
 <div id="net" role="status"><div id="nx"></div></div><div id="mt"></div></div>
 <section id="v"></section></main></div>
 <div class="bot" id="bot"></div>
@@ -2990,7 +2990,7 @@ nav .dr + .ap {
 <dialog id="cp" class="sh8" aria-labelledby="cph"><div class="lh"><h2 id="cph">Add notes</h2><button class="nw">Done</button></div><div class="sb8"><input id="cpi" class="fin" type="search" placeholder="Search your notes" aria-label="Search your notes" autocomplete="off"><div id="cpl"></div></div></dialog>
 <dialog id="co" class="sh8" aria-labelledby="coh"><div class="lh"><h2 id="coh">Add to</h2><button class="ic" data-cox aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="sb8"><div id="coc"></div><h3>New collection</h3><div class="cnw"><input id="coi" class="fin" placeholder="Name" aria-label="Name of a new collection" dir="auto" maxlength="80" autocomplete="off"><button class="nw" id="con">Create</button></div></div></dialog>
 <dialog id="rd" aria-labelledby="rdt"><div class="rdh"><button class="ic" data-rd="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div><b id="rdt" dir="auto"></b><small id="rdw"></small></div><button class="b" data-rd="out">Export</button><i id="rdp"></i></div><div id="rdb" tabindex="0"></div></dialog>
-<dialog id="lk" class="sh8 wd8" aria-labelledby="lkh"><div class="lh"><h2 id="lkh">Locked note</h2><span><span id="lkx2"></span><button class="ic" data-lk="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span></div><div id="lkb" class="sb8"></div></dialog>
+<dialog id="lk" class="sh8 wd8" aria-labelledby="lkh"><div class="lh"><h2 id="lkh">Locked note</h2><span><span id="lkx2"></span><button class="ic" data-lk="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span></div><form id="lkb" class="sb8"></form></dialog>
 <style>
 body .bar {
   flex-wrap: wrap;
@@ -5362,7 +5362,7 @@ dialog[open]::backdrop {
 }
 </style>
 <dialog id="as" class="sh8" aria-labelledby="ash"><div class="lh"><h2 id="ash">Lock the app</h2><button class="ic" data-as="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="asb" class="sb8"></div></dialog>
-<dialog id="al" aria-labelledby="alt"><div class="alx"><img src="icon-192.png" alt=""><h2 id="alt">Leaves is locked</h2><button class="nw" id="alf">Use fingerprint or face</button><input id="alc" class="fin" type="password" inputmode="numeric" placeholder="Code" aria-label="Code" autocomplete="off" maxlength="20"><button class="b" id="alg">Open</button><p id="alm" role="alert"></p><button id="alq">Forgot the code?</button><p id="alh" hidden>Clear this site's data in your browser, or remove the app and install it again. Then sign in to get your notes back from Google Drive. Anything this device had not sent to Drive yet would be lost.</p></div></dialog>
+<dialog id="al" aria-labelledby="alt"><div class="alx"><img src="icon-192.png" alt=""><h2 id="alt">Leaves is locked</h2><button class="nw" id="alf">Use fingerprint or face</button><input id="alc" class="fin dots" type="text" inputmode="numeric" placeholder="Code" aria-label="Code" autocomplete="off" maxlength="20"><button class="b" id="alg">Open</button><p id="alm" role="alert"></p><button id="alq">Forgot the code?</button><p id="alh" hidden>Clear this site's data in your browser, or remove the app and install it again. Then sign in to get your notes back from Google Drive. Anything this device had not sent to Drive yet would be lost.</p></div></dialog>
 <style>
 /* Covered: nothing behind the lock can be seen, found or printed */
 .al8 body > *:not(#al):not(#toast) {
@@ -5446,6 +5446,13 @@ dialog:modal:not(#zen, #ink, #al, #pv) {
 }
 .pk {
   overflow-wrap: anywhere;
+}
+/* Codes and keys: hidden like a password, but the browser does not offer to save them or fill in a sign-in */
+.dots {
+  -webkit-text-security: disc;
+}
+.dots::placeholder {
+  -webkit-text-security: none;
 }
 </style>
 <div id="toast" role="status" hidden></div>

@@ -190,7 +190,7 @@ $('syb').addEventListener('change', (e) => {
 });
 function alSet() {
   $('asb').innerHTML =
-    '<p>Choose a code of 6 digits or more. You need it when the fingerprint does not work.</p><label for="as1"><h3>Code</h3></label><input id="as1" class="fin" type="password" inputmode="numeric" autocomplete="off" maxlength="20"><label for="as2"><h3>Type it once more</h3></label><input id="as2" class="fin" type="password" inputmode="numeric" autocomplete="off" maxlength="20"><p id="asm" role="alert" class="xe"></p><div class="syr"><button class="nw" data-as="code">Continue</button></div>';
+    '<p>Choose a code of 6 digits or more. You need it when the fingerprint does not work.</p><label for="as1"><h3>Code</h3></label><input id="as1" class="fin dots" type="text" autocapitalize="off" inputmode="numeric" autocomplete="off" maxlength="20"><label for="as2"><h3>Type it once more</h3></label><input id="as2" class="fin dots" type="text" autocapitalize="off" inputmode="numeric" autocomplete="off" maxlength="20"><p id="asm" role="alert" class="xe"></p><div class="syr"><button class="nw" data-as="code">Continue</button></div>';
   if (!$('as').open) $('as').showModal();
   $('as1').focus();
 }

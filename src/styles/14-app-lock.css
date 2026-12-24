@@ -81,3 +81,10 @@ dialog:modal:not(#zen, #ink, #al, #pv) {
 .pk {
   overflow-wrap: anywhere;
 }
+/* Codes and keys: hidden like a password, but the browser does not offer to save them or fill in a sign-in */
+.dots {
+  -webkit-text-security: disc;
+}
+.dots::placeholder {
+  -webkit-text-security: none;
+}

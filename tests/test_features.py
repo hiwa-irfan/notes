@@ -6,7 +6,7 @@ D=Drive();D.need=False;er=[];bad=0;U='http://localhost:8821/'
 def ck(n,c,x=''):
   global bad;print(('ok   ' if c else 'FAIL ')+n,'' if c else str(x)[:300]);bad+=not c
 fold=D.put('Notes app',mime=F);P=lambda t,b,g='',c=None,**k:D.put(t+'.md',f"---\ntags: [{g}]\n"+(f"created: {c}\n" if c else '')+f"---\n\n{b}\n",parent=fold,**k)
-P('River walk','The heron stood beside the river while bread cooled on the windowsill','poem',c='2023-12-23T09:00:00Z',m='2024-01-01T09:00:00.000Z');P('Oven','Warm bread and the heron again near the slow river','thought',c='2022-03-02T09:00:00Z');P('Kurdish','ئەمە تێبینییەکی کوردییە\nباران دەبارێت','story',c='2021-05-02T09:00:00Z');P('Arabic one','كتاب قديم على الطاولة','poem',c='2020-02-02T09:00:00Z');P('Happiness','A little happiness every morning','thought',c='2024-07-01T09:00:00Z')
+P('River walk','The heron stood beside the river while bread cooled on the windowsill','poem',c=''+__import__('time').strftime('2023-%m-%d')+'T09:00:00Z',m='2024-01-01T09:00:00.000Z');P('Oven','Warm bread and the heron again near the slow river','thought',c='2022-03-02T09:00:00Z');P('Kurdish','ئەمە تێبینییەکی کوردییە\nباران دەبارێت','story',c='2021-05-02T09:00:00Z');P('Arabic one','كتاب قديم على الطاولة','poem',c='2020-02-02T09:00:00Z');P('Happiness','A little happiness every morning','thought',c='2024-07-01T09:00:00Z')
 for i in range(6):P(f'Part {i}',f'Chapter text number {i} goes here','story')
 sec=P('Diary secret','My hidden words about a blue door','journal, private');D.edit(sec,'---\ntags: [journal, private]\n---\n\nMy hidden words about a blue door, second draft\n')
 with sync_playwright() as p:

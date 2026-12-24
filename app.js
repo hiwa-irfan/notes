@@ -8889,6 +8889,7 @@ $('lk').addEventListener('click', async (e) => {
     LBUSY = false;
   }
 });
+$('lkb').addEventListener('submit', (e) => e.preventDefault());
 $('lk').addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && e.target.type === 'password') {
     e.preventDefault();
@@ -9367,7 +9368,7 @@ function syDraw() {
   if (!cid() && !canHelp())
     h += `<p>You can already write here. The notes stay on this device until Drive is connected.</p><div class="syr">${kb}</div>`;
   else if (SY.err === 'secret' || SY.need)
-    h += `<label for="ysec"><h3>Client secret</h3></label><p>Paste it from the Google page where you made the key. It stays on this device only.</p><input id="ysec" class="fin" type="password" autocomplete="off" spellcheck="false"><div class="syr">${B('sec', 'Save and sign in', 1)}${kb}</div>`;
+    h += `<label for="ysec"><h3>Client secret</h3></label><p>Paste it from the Google page where you made the key. It stays on this device only.</p><input id="ysec" class="fin dots" type="text" autocapitalize="off" autocomplete="off" spellcheck="false"><div class="syr">${B('sec', 'Save and sign in', 1)}${kb}</div>`;
   else if ((!au.rt && !SY.at) || ['auth', 'other', 'scope', 'help'].includes(SY.err))
     h += `<p>You sign in on Google's own page. The app never sees your password, and your notes go straight from this device to your Drive. You stay signed in on this device.</p>${canHelp() ? '<p>Google may say it has not checked this app. Press Advanced, then the link to continue.</p>' : ''}${own}<div class="syr">${B('in', SY.folder ? 'Sign in again' : 'Sign in with Google', 1)}${canHelp() ? '' : B('sec1', 'Add a client secret')}${kb}</div>`;
   else if (!SY.folder) h += `<div class="syr">${B('pick', 'Choose a folder', 1)}</div>`;
@@ -9386,7 +9387,7 @@ function keyDraw(msg) {
   KY = true;
   const o = (SY.auth && SY.auth.cid) || '';
   $('syb').innerHTML =
-    `<p>For someone with a different Google account. It is free, and it is only used on this device.</p><ol class="kst"><li>On <a href="https://console.cloud.google.com/auth/overview/personal" target="_blank" rel="noopener">Google's setup page</a>, make a client of the type Web application.</li><li>Add this under Authorized JavaScript origins:<span class="cpy"><code>${esc(location.origin)}</code><button class="b" data-cp="${esc(location.origin)}">Copy</button></span></li><li>Add this under Authorized redirect URIs:<span class="cpy"><code>${esc(HOME)}</code><button class="b" data-cp="${esc(HOME)}">Copy</button></span></li><li>Turn on the <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener">Google Drive API</a> in the same project.</li></ol><label for="ycid"><h3>Client ID</h3></label><input id="ycid" class="fin" value="${esc(o)}" placeholder="Ends in .apps.googleusercontent.com" autocomplete="off" autocapitalize="off" spellcheck="false"><label for="yks"><h3>Client secret</h3></label><input id="yks" class="fin" type="password" autocomplete="off" spellcheck="false"${o ? ' placeholder="Leave empty to keep the saved one"' : ''}><p id="kmsg" role="alert">${esc(msg || '')}</p><div class="syr"><button class="nw" data-y="keys">Save and sign in</button><button class="b" data-y="keyx">Cancel</button></div>`;
+    `<p>For someone with a different Google account. It is free, and it is only used on this device.</p><ol class="kst"><li>On <a href="https://console.cloud.google.com/auth/overview/personal" target="_blank" rel="noopener">Google's setup page</a>, make a client of the type Web application.</li><li>Add this under Authorized JavaScript origins:<span class="cpy"><code>${esc(location.origin)}</code><button class="b" data-cp="${esc(location.origin)}">Copy</button></span></li><li>Add this under Authorized redirect URIs:<span class="cpy"><code>${esc(HOME)}</code><button class="b" data-cp="${esc(HOME)}">Copy</button></span></li><li>Turn on the <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener">Google Drive API</a> in the same project.</li></ol><label for="ycid"><h3>Client ID</h3></label><input id="ycid" class="fin" value="${esc(o)}" placeholder="Ends in .apps.googleusercontent.com" autocomplete="off" autocapitalize="off" spellcheck="false"><label for="yks"><h3>Client secret</h3></label><input id="yks" class="fin dots" type="text" autocapitalize="off" autocomplete="off" spellcheck="false"${o ? ' placeholder="Leave empty to keep the saved one"' : ''}><p id="kmsg" role="alert">${esc(msg || '')}</p><div class="syr"><button class="nw" data-y="keys">Save and sign in</button><button class="b" data-y="keyx">Cancel</button></div>`;
 }
 async function fdDraw() {
   const at = fd.path[fd.path.length - 1];
@@ -9850,7 +9851,7 @@ function groqUI(B) {
     '<h3>Write it out with AI</h3>' +
     (GK
       ? `<p>On, with ${ai().name}. It turns voice notes and handwriting into text.${TQ.length ? ` ${TQ.length} waiting.` : ''}${tnote ? ' ' + esc(tnote) : ''}</p><div class="syr">${u ? B('gall', `Write down ${u} older ${u === 1 ? 'recording' : 'recordings'}`) : ''}${B('goff', 'Remove the key')}</div>`
-      : `<p>Turns voice notes into text, and usually reads handwriting better than Google Drive does. Paste your own key from <a href="https://console.groq.com/keys" target="_blank" rel="noopener">Groq</a> or <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Gemini</a>. Both are free up to a limit.</p><p>Your recordings and handwriting are sent to that company. With a free Gemini key, Google can use them to improve its products, so don't use it for private notes. The key stays on this device.</p><input id="gkey" class="fin" type="password" placeholder="Paste the key" aria-label="Groq or Gemini key" autocomplete="off" spellcheck="false"><div class="syr">${B('gon', 'Turn on')}</div>`)
+      : `<p>Turns voice notes into text, and usually reads handwriting better than Google Drive does. Paste your own key from <a href="https://console.groq.com/keys" target="_blank" rel="noopener">Groq</a> or <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Gemini</a>. Both are free up to a limit.</p><p>Your recordings and handwriting are sent to that company. With a free Gemini key, Google can use them to improve its products, so don't use it for private notes. The key stays on this device.</p><input id="gkey" class="fin dots" type="text" autocapitalize="off" placeholder="Paste the key" aria-label="Groq or Gemini key" autocomplete="off" spellcheck="false"><div class="syr">${B('gon', 'Turn on')}</div>`)
   );
 }
 async function groqDo(y, b) {
@@ -10085,7 +10086,7 @@ $('syb').addEventListener('change', (e) => {
 });
 function alSet() {
   $('asb').innerHTML =
-    '<p>Choose a code of 6 digits or more. You need it when the fingerprint does not work.</p><label for="as1"><h3>Code</h3></label><input id="as1" class="fin" type="password" inputmode="numeric" autocomplete="off" maxlength="20"><label for="as2"><h3>Type it once more</h3></label><input id="as2" class="fin" type="password" inputmode="numeric" autocomplete="off" maxlength="20"><p id="asm" role="alert" class="xe"></p><div class="syr"><button class="nw" data-as="code">Continue</button></div>';
+    '<p>Choose a code of 6 digits or more. You need it when the fingerprint does not work.</p><label for="as1"><h3>Code</h3></label><input id="as1" class="fin dots" type="text" autocapitalize="off" inputmode="numeric" autocomplete="off" maxlength="20"><label for="as2"><h3>Type it once more</h3></label><input id="as2" class="fin dots" type="text" autocapitalize="off" inputmode="numeric" autocomplete="off" maxlength="20"><p id="asm" role="alert" class="xe"></p><div class="syr"><button class="nw" data-as="code">Continue</button></div>';
   if (!$('as').open) $('as').showModal();
   $('as1').focus();
 }
