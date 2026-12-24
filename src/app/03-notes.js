@@ -166,6 +166,11 @@ const wave = (n) =>
   mmss = (x) => Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0');
 // Which of the six card colours a note has. It comes from the date it was made, so it's the same on every device.
 const khue = (n) => (Math.imul(Math.floor(made(n) / 6e4), 2654435761) >>> 16) % 6;
+// The colour of its first topic, the same as the dot. Nothing for a note without one, so those stand out as not sorted.
+const ktop = (n) => {
+  const t = tagsOf(n)[0];
+  return t ? hue(t) : '';
+};
 function card(n) {
   if (n.lk && !n.bin)
     return `<div data-f="${esc(n.id)}" data-hue="${khue(n)}" class="card lkd${slc(n)}" role="button" tabindex="0" data-n="${esc(n.id)}"><span class="tk" aria-hidden="true">${tickIco}</span><div class="lkc">${ico('lock8')}<span dir="auto">${esc(name(n))}</span></div><footer>${when(n)}</footer></div>`;
@@ -183,7 +188,7 @@ function card(n) {
             : w > 28 && !/^\s*([-*]|\d+[.)]) /m.test(n.b)
               ? 'long'
               : '',
-    o = `<div data-f="${esc(n.id)}" data-hue="${khue(n)}" class="card ${k} ${cur === n && docked() ? 'sel' : ''}${slc(n)}" role="button" tabindex="0" ${SEL.size ? `aria-pressed="${SEL.has(n.id)}" ` : ''}data-n="${esc(n.id)}"><span class="tk" aria-hidden="true">${tickIco}</span>`,
+    o = `<div data-f="${esc(n.id)}" data-hue="${khue(n)}" data-top="${ktop(n)}" class="card ${k} ${cur === n && docked() ? 'sel' : ''}${slc(n)}" role="button" tabindex="0" ${SEL.size ? `aria-pressed="${SEL.has(n.id)}" ` : ''}data-n="${esc(n.id)}"><span class="tk" aria-hidden="true">${tickIco}</span>`,
     f = `<footer>${g.map((t) => `<span class="tl1" style="${col(t)}">${esc(t)}</span>`).join('')}${j ? `<b>${j} ${j > 1 ? 'links' : 'link'}</b>` : ''}${when(n)}</footer>`;
   // A page of handwriting stays light, with its words below it
   if (isInk(n.img))

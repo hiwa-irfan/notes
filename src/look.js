@@ -68,6 +68,13 @@ if (
       ['#000000', '#0d0d0d', '#ffffff', '#ffffff'],
       4,
     ],
+    ['paper', 'Paper', ['#f5e9d3', '#fffaf0', '#33291c', '#8a4f1d'], ['#1c1712', '#28211a', '#efe4d2', '#e0ac74'], 10, 'ease', null, 'Warm, soft paper for long reading.'],
+    ['peach', 'Peach', ['#ffdfc8', '#fff5ec', '#3a2015', '#a8431a'], ['#24150e', '#352118', '#fbe6da', '#ffab84'], 18, 'ease', null, 'A peach page. The quickest colour to read on in one study.'],
+    ['mist', 'Mist', ['#dfe3e3', '#eef0ef', '#272b2d', '#38606e'], ['#1b1e20', '#262a2c', '#d8dddd', '#8fbccb'], 14, 'ease', null, 'No bright white anywhere, so there is less glare.'],
+    ['candle', 'Candle', ['#efdcb9', '#faeed6', '#35240f', '#8c4a08'], ['#15100a', '#211910', '#e6d2b3', '#e2a350'], 16, 'ease', null, 'Dim and warm for late evenings. Best in dark.'],
+    ['fern', 'Fern', ['#c5e6c8', '#f5fcf4', '#10301b', '#1c6e3d'], ['#0b1d12', '#15301f', '#e0f3e4', '#7fd49a'], 16, 'write', null, 'Leafy green, for looking for new ideas.'],
+    ['hour', 'Blue hour', ['#c3d2f7', '#f6f8ff', '#141f42', '#3148b8'], ['#0a1130', '#151e47', '#e3e8fb', '#9fb2ff'], 18, 'write', null, 'The sky just after sunset, for dreaming up stories.'],
+    ['redpen', 'Red pen', ['#f7f1ee', '#fffefd', '#211817', '#c01f2e'], ['#181111', '#251b1a', '#f4e9e6', '#ff8f8f'], 6, 'write', null, 'A clean page and a red pen, for editing.'],
     ['tangerine', 'Tangerine', ['#ffb468', '#fff7ee', '#371500', '#ac3a00'], ['#2e1304', '#47200b', '#ffebdc', '#ff9d52'], 16, 'bold'],
     ['lagoon', 'Lagoon', ['#6adbd2', '#f1fffd', '#042f2e', '#00686a'], ['#022a2b', '#0a4142', '#dcfbf8', '#4be0d6'], 18, 'bold'],
     ['flamingo', 'Flamingo', ['#ffa9c4', '#fff4f8', '#430a20', '#b30f56'], ['#360a1d', '#53142f', '#ffe6ee', '#ff86ae'], 22, 'bold'],
@@ -79,7 +86,21 @@ if (
     ['fruit', 'Fruit bowl', ['#fff3df', '#fffaf0', '#35190a', '#b0351c'], ['#1f120b', '#33201a', '#ffeede', '#ff9d7c'], 20, 'many', { l: ['#ffb9a3', '#ffd777', '#f9b3cb', '#cfe57d', '#ffc68c', '#a9e3c6'], d: ['#672516', '#5a4205', '#621f3d', '#3c4a0c', '#663810', '#114a37'] }],
     ['reef', 'Reef', ['#dcf6f5', '#f6fffe', '#07303a', '#00667c'], ['#06212a', '#0f343f', '#dff7fa', '#5fdcec'], 18, 'many', { l: ['#97e6df', '#aad6ff', '#ffbdb2', '#cfc0ff', '#ffe395', '#aeeec8'], d: ['#0a4d4c', '#124370', '#692a24', '#3c2f77', '#574409', '#144e33'] }],
     ['festival', 'Festival', ['#efe8ff', '#fbf9ff', '#22103f', '#a3128a'], ['#0d0a1a', '#1f1933', '#f3edff', '#ff83df'], 14, 'many', { l: ['#ffa9d2', '#ffcb63', '#8edcff', '#c0abff', '#9cf0ae', '#ffad91'], d: ['#6b1649', '#654303', '#0b4a68', '#432a92', '#125130', '#6d2917'] }],
-  ].map(([id, name, l, d, r, set = 'calm', m]) => ({ id, name, l, d, r, set, m }));
+    // Here the card colour comes from the topic, in the order of the topic dots: --c0 to --c6
+    ['cards', 'Index cards', ['#eee4d2', '#fffdf8', '#2b241a', '#7a4a12'], ['#1a1612', '#27211b', '#f3eadc', '#e6b877'], 8, 'topic', { l: ['#ffd9b0', '#cfe8c4', '#c6dcf5', '#f9cdd6', '#dccff5', '#bfe6df', '#f7ea9f'], d: ['#593712', '#264a26', '#1d4263', '#5a2534', '#3f2e69', '#124a45', '#4d440d'] }, 'Soft card colours, one for each topic.'],
+    ['shelf', 'Bookshelf', ['#e5d9cf', '#fbf7f3', '#1f1712', '#7b2d26'], ['#14100e', '#241d19', '#f6ece4', '#f0a58f'], 5, 'topic', { l: ['#f5b880', '#aed39b', '#a3c6ec', '#f0a9b8', '#c4b0ee', '#93d3c8', '#ecd56c'], d: ['#6b3c0c', '#2b5428', '#1a4a73', '#6b2438', '#47307f', '#0f5650', '#554b09'] }, 'Deeper colours, like book spines. The easiest to tell apart.'],
+    ['garden', 'Garden beds', ['#dcedd2', '#fbfef8', '#1a2b14', '#2d6b2f'], ['#0e170d', '#1a2618', '#eaf5e4', '#93d67f'], 20, 'topic', { l: ['#ffcf9c', '#bfe8a6', '#b5dcf7', '#ffc0d4', '#d9c7fa', '#a9ead3', '#fbee8a'], d: ['#5f3a0e', '#22501c', '#164766', '#622541', '#432f74', '#0d5040', '#50490b'] }, 'Fresh colours, with each topic in its own bed.'],
+  ].map(([id, name, l, d, r, set = 'calm', m, why]) => ({
+    id,
+    name,
+    l,
+    d,
+    r,
+    set,
+    m,
+    why,
+    by: set === 'topic' ? 'topic' : undefined,
+  }));
   const FONTS = [
     ['google', 'Google Sans', '"Google Sans L"', 0.86, 600],
     ['figtree', 'Figtree', 'Figtree L', 0.86, 600],
@@ -161,10 +182,12 @@ if (
           hex(ah, Math.min(as, 0.8), 0.32),
         ];
   };
-  // Six card colours for a theme the person makes, spread around the colour wheel from its accent
-  const spread = (p, dark) => {
+  // Card colours for a theme the person makes: six around the colour wheel from its accent, or seven like the topic dots
+  const spread = (p, dark, by) => {
     const h = hsl(p[3])[0];
-    return [0, 1, 2, 3, 4, 5].map((i) => hex((h + i * 60) % 360, dark ? 0.5 : 0.85, dark ? 0.2 : 0.86));
+    return (by ? [32, 115, 208, 345, 255, 172, 52] : [0, 60, 120, 180, 240, 300].map((i) => (h + i) % 360)).map((x) =>
+      hex(x, dark ? 0.5 : 0.85, dark ? 0.2 : 0.86),
+    );
   };
   let S = { mode: 'light', theme: 'snow', font: 'google', mine: [] };
   try {
@@ -181,8 +204,8 @@ if (
     dark: () => S.mode === 'dark' || (S.mode === 'device' && mq.matches),
     now: () => L.all().find((t) => t.id === S.theme) || BASE[1],
     pal: (t) => (L.dark() ? t.d : t.l),
-    // The card colours of a theme: six, or none if all its cards look the same
-    many: (t) => (!t.m ? null : t.m === true ? spread(L.pal(t), L.dark()) : L.dark() ? t.m.d : t.m.l),
+    // The card colours of a theme: six, seven if they go by topic, or none if all its cards look the same
+    many: (t) => (!t.m ? null : t.m === true ? spread(L.pal(t), L.dark(), t.by) : L.dark() ? t.m.d : t.m.l),
     keep() {
       try {
         localStorage.setItem('leaves-look', JSON.stringify(S));
@@ -205,7 +228,9 @@ if (
       if (tc) tc.content = bg;
       v('bg', bg);
       v('card', card);
-      for (let i = 0; i < 6; i++) v('k' + i, M ? M[i] : card);
+      for (let i = 0; i < 7; i++) v('k' + i, (M && M[i]) || card);
+      v('k7', card);
+      el.dataset.by = (M && t.by) || 'note';
       v('ink', ink);
       v('go', go);
       v('on', con('#ffffff', go) >= con('#101214', go) ? '#ffffff' : '#101214');

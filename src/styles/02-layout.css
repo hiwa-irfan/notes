@@ -206,6 +206,31 @@ h2.s {
 [data-hue='5'] {
   --card: var(--k5);
 }
+/* Or each topic its own colour */
+[data-by='topic'] [data-hue] {
+  --card: var(--k7);
+}
+[data-by='topic'] [data-top='0'] {
+  --card: var(--k0);
+}
+[data-by='topic'] [data-top='1'] {
+  --card: var(--k1);
+}
+[data-by='topic'] [data-top='2'] {
+  --card: var(--k2);
+}
+[data-by='topic'] [data-top='3'] {
+  --card: var(--k3);
+}
+[data-by='topic'] [data-top='4'] {
+  --card: var(--k4);
+}
+[data-by='topic'] [data-top='5'] {
+  --card: var(--k5);
+}
+[data-by='topic'] [data-top='6'] {
+  --card: var(--k6);
+}
 .card {
   position: relative;
   display: flex;

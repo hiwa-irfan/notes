@@ -629,6 +629,11 @@ const wave = (n) =>
   mmss = (x) => Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0');
 // Which of the six card colours a note has. It comes from the date it was made, so it's the same on every device.
 const khue = (n) => (Math.imul(Math.floor(made(n) / 6e4), 2654435761) >>> 16) % 6;
+// The colour of its first topic, the same as the dot. Nothing for a note without one, so those stand out as not sorted.
+const ktop = (n) => {
+  const t = tagsOf(n)[0];
+  return t ? hue(t) : '';
+};
 function card(n) {
   if (n.lk && !n.bin)
     return `<div data-f="${esc(n.id)}" data-hue="${khue(n)}" class="card lkd${slc(n)}" role="button" tabindex="0" data-n="${esc(n.id)}"><span class="tk" aria-hidden="true">${tickIco}</span><div class="lkc">${ico('lock8')}<span dir="auto">${esc(name(n))}</span></div><footer>${when(n)}</footer></div>`;
@@ -646,7 +651,7 @@ function card(n) {
             : w > 28 && !/^\s*([-*]|\d+[.)]) /m.test(n.b)
               ? 'long'
               : '',
-    o = `<div data-f="${esc(n.id)}" data-hue="${khue(n)}" class="card ${k} ${cur === n && docked() ? 'sel' : ''}${slc(n)}" role="button" tabindex="0" ${SEL.size ? `aria-pressed="${SEL.has(n.id)}" ` : ''}data-n="${esc(n.id)}"><span class="tk" aria-hidden="true">${tickIco}</span>`,
+    o = `<div data-f="${esc(n.id)}" data-hue="${khue(n)}" data-top="${ktop(n)}" class="card ${k} ${cur === n && docked() ? 'sel' : ''}${slc(n)}" role="button" tabindex="0" ${SEL.size ? `aria-pressed="${SEL.has(n.id)}" ` : ''}data-n="${esc(n.id)}"><span class="tk" aria-hidden="true">${tickIco}</span>`,
     f = `<footer>${g.map((t) => `<span class="tl1" style="${col(t)}">${esc(t)}</span>`).join('')}${j ? `<b>${j} ${j > 1 ? 'links' : 'link'}</b>` : ''}${when(n)}</footer>`;
   // A page of handwriting stays light, with its words below it
   if (isInk(n.img))
@@ -1985,6 +1990,7 @@ function ed() {
   stamps();
   $('eh').style = ncol(n);
   $('ed').dataset.hue = khue(n);
+  $('ed').dataset.top = n.lk ? '' : ktop(n);
   $('es').textContent = wst8(n);
   $('ei').style.color = n.pin ? 'var(--go)' : '';
   $('ei').setAttribute('aria-pressed', !!n.pin);
@@ -2729,7 +2735,7 @@ const swat = (t) => {
   const p = Look.pal(t),
     M = Look.many(t);
   if (M)
-    return `<button class="sw" data-lt="${esc(t.id)}" aria-pressed="${Look.now().id === t.id}"><span class="pv" style="background:${p[0]}"><span class="pvm">${M.map((c) => `<u style="background:${c};border-radius:${Math.min(t.r, 14) / 2.4}px"></u>`).join('')}</span></span><em dir="auto">${esc(t.name)}</em></button>`;
+    return `<button class="sw" data-lt="${esc(t.id)}" aria-pressed="${Look.now().id === t.id}"><span class="pv" style="background:${p[0]}"><span class="pvm">${M.slice(0, 6).map((c) => `<u style="background:${c};border-radius:${Math.min(t.r, 14) / 2.4}px"></u>`).join('')}</span></span><em dir="auto">${esc(t.name)}</em></button>`;
   return `<button class="sw" data-lt="${esc(t.id)}" aria-pressed="${Look.now().id === t.id}"><span class="pv" style="background:${p[0]}"><span style="background:${p[1]};border-radius:${Math.min(t.r, 14) / 1.6}px;box-shadow:0 0 0 1px ${p[2]}1f"><i style="background:${p[2]}"></i><i style="background:${p[2]};opacity:.45;width:62%"></i><b style="background:${p[3]}"></b></span></span><em dir="auto">${esc(t.name)}</em></button>`;
 };
 const hardToRead = (t) => {
@@ -2746,16 +2752,25 @@ function lookDraw0() {
     const p = Look.pal(t),
       bad = hardToRead(t);
     $('lb').innerHTML =
-      `<label class="fl1">Name<input id="ln" maxlength="24" value="${esc(t.name)}"></label><h4>${D ? 'Dark' : 'Light'} colours</h4><div class="cols">${['Background', 'Cards', 'Text', 'Accent'].map((l, k) => `<label><input type="color" data-col="${k}" value="${p[k]}"><span>${l}</span></label>`).join('')}</div><p class="smp" id="lw" ${bad ? '' : 'hidden'}>The text is hard to read on these colours. Try a ${D ? 'lighter' : 'darker'} text.</p><label class="xc"><input type="checkbox" id="lm6" ${t.m ? 'checked' : ''}><span>Give each note its own colour</span></label><h4>Corners</h4><input type="range" id="lc" min="0" max="26" value="${t.r}" aria-label="Corner roundness"><p class="smp">${t.own ? '' : `The ${D ? 'light' : 'dark'} version is made for you. `}Switch to ${D ? 'light' : 'dark'} to change it yourself.</p><div class="seg">${lookBtn('lm', 'light', 'Light')}${lookBtn('lm', 'dark', 'Dark')}</div><div class="lbs"><button class="b" data-la="done" aria-pressed="true">Done</button><button class="b" data-la="del">Delete theme</button></div>`;
+      `<label class="fl1">Name<input id="ln" maxlength="24" value="${esc(t.name)}"></label><h4>${D ? 'Dark' : 'Light'} colours</h4><div class="cols">${['Background', 'Cards', 'Text', 'Accent'].map((l, k) => `<label><input type="color" data-col="${k}" value="${p[k]}"><span>${l}</span></label>`).join('')}</div><p class="smp" id="lw" ${bad ? '' : 'hidden'}>The text is hard to read on these colours. Try a ${D ? 'lighter' : 'darker'} text.</p><h4>Card colours</h4><div class="seg">${[
+        ['one', 'One'],
+        ['note', 'Each note'],
+        ['topic', 'Each topic'],
+      ]
+        .map(([k, l]) => `<button data-lb="${k}" aria-pressed="${(t.m ? t.by || 'note' : 'one') === k}">${l}</button>`)
+        .join('')}</div><h4>Corners</h4><input type="range" id="lc" min="0" max="26" value="${t.r}" aria-label="Corner roundness"><p class="smp">${t.own ? '' : `The ${D ? 'light' : 'dark'} version is made for you. `}Switch to ${D ? 'light' : 'dark'} to change it yourself.</p><div class="seg">${lookBtn('lm', 'light', 'Light')}${lookBtn('lm', 'dark', 'Dark')}</div><div class="lbs"><button class="b" data-la="done" aria-pressed="true">Done</button><button class="b" data-la="del">Delete theme</button></div>`;
     return;
   }
   $('lb').innerHTML =
     `<div class="seg">${lookBtn('lm', 'light', 'Light')}${lookBtn('lm', 'dark', 'Dark')}${lookBtn('lm', 'device', 'Same as device')}</div>
- <h4>Theme</h4><div class="stp"><button class="ic" data-la="prev" aria-label="Previous theme">${ico('back')}</button><strong aria-live="polite" dir="auto">${esc(t.name)}</strong><button class="ic nx" data-la="next" aria-label="Next theme">${ico('back')}</button></div>
+ <h4>Theme</h4><div class="stp"><button class="ic" data-la="prev" aria-label="Previous theme">${ico('back')}</button><strong aria-live="polite" dir="auto">${esc(t.name)}</strong><button class="ic nx" data-la="next" aria-label="Next theme">${ico('back')}</button></div><p class="smp why">${esc(t.why || '')}</p>
  ${[
    ['calm', 'Calm'],
+   ['ease', 'Easy on the eyes'],
+   ['write', 'For writing'],
    ['bold', 'Colourful'],
    ['many', 'A colour for each note'],
+   ['topic', 'A colour for each topic'],
  ]
    .map(([k, l]) => `<h5>${l}</h5><div class="sws">${Look.BASE.filter((x) => x.set === k).map(swat).join('')}</div>`)
    .join('')}<h5>Yours</h5><div class="sws">${Look.S.mine.map(swat).join('')}<button class="sw" data-la="new"><span class="pv add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><em>New theme</em></button></div>${mine ? '<div class="lbs"><button class="b" data-la="edit">Edit this theme</button></div>' : ''}
@@ -2789,6 +2804,12 @@ $('look').addEventListener('click', (e) => {
   } else if (d.lf) {
     Look.set({ font: d.lf });
     foc = `[data-lf=${d.lf}]`;
+  } else if (d.lb) {
+    const t = Look.now();
+    t.m = d.lb === 'one' ? undefined : true;
+    t.by = d.lb === 'topic' ? 'topic' : undefined;
+    Look.set({});
+    foc = `[data-lb=${d.lb}]`;
   } else if (d.lt) {
     Look.set({ theme: d.lt });
     foc = `[data-lt="${d.lt}"]`;
@@ -2805,6 +2826,7 @@ $('look').addEventListener('click', (e) => {
       l: [...t.l],
       d: [...t.d],
       m: t.m ? true : undefined,
+      by: t.by,
       r: t.r,
       own: false,
     });
@@ -2847,10 +2869,7 @@ $('look').addEventListener('input', (e) => {
     x = e.target;
   if (x.id === 'ln') t.name = x.value.trim() || 'My theme';
   else if (x.id === 'lc') t.r = +x.value;
-  else if (x.id === 'lm6') {
-    t.m = x.checked || undefined;
-    $('lw').hidden = !hardToRead(t);
-  }
+
   else if (x.dataset.col) {
     const D = Look.dark(),
       p = D ? t.d : t.l;

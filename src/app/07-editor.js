@@ -40,6 +40,7 @@ function ed() {
   stamps();
   $('eh').style = ncol(n);
   $('ed').dataset.hue = khue(n);
+  $('ed').dataset.top = n.lk ? '' : ktop(n);
   $('es').textContent = wst8(n);
   $('ei').style.color = n.pin ? 'var(--go)' : '';
   $('ei').setAttribute('aria-pressed', !!n.pin);
