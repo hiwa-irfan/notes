@@ -33,7 +33,10 @@ with sync_playwright() as p:
   g.screenshot(path='n6.png');g.click('[data-big="1"]');g.wait_for_timeout(400);ck('big photo','2 of 3' in g.inner_text('#pvn'));g.keyboard.press('ArrowRight');ck('next','3 of 3' in g.inner_text('#pvn'));g.click('#pvc');g.wait_for_timeout(300)
   g.click('[data-ocr="1"]');g.wait_for_timeout(1200);ck('text from photo','Words from the photo\nline two' in g.input_value('#ex'),g.input_value('#ex'));ck('temp doc gone',not D.named('Text from a photo'))
   g.click('[data-rp="0"]');g.wait_for_timeout(300);ck('remove first, next moves up',g.locator('.shots figure').count()==2);g.click('#toast button');g.wait_for_timeout(300);ck('undo photo',g.locator('.shots figure').count()==3)
-  sync(m);ck('phone shows +2',m.locator('.mor').count()==1 and '+2' in m.inner_text('.mor'))
+  sync(m);tries=1
+  # The phone may sync between the removal and its undo. The next round has to put that right.
+  while '+2' not in (m.inner_text('.mor') if m.locator('.mor').count() else '') and tries<4:sync(m);tries+=1
+  ck('phone shows +2',m.locator('.mor').count()==1 and '+2' in m.inner_text('.mor'),tries);print('     after',tries,'round(s)')
   g.evaluate("document.querySelector('#ed [data-a=close]').click()");g.wait_for_timeout(400)
   # collections
   for i in(0,1,2,3):g.click(f'.card:has-text("Part {i}")',modifiers=['Control'])
