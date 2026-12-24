@@ -627,9 +627,11 @@ const listDone = (b) => {
 const wave = (n) =>
     `<div class="wv" aria-hidden="true">${(n.pk || Array(26).fill(0.15)).map((p) => `<i style="height:${Math.round(4 + p * 32)}px"></i>`).join('')}</div>`,
   mmss = (x) => Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0');
+// Which of the six card colours a note has. It comes from the date it was made, so it's the same on every device.
+const khue = (n) => (Math.imul(Math.floor(made(n) / 6e4), 2654435761) >>> 16) % 6;
 function card(n) {
   if (n.lk && !n.bin)
-    return `<div data-f="${esc(n.id)}" class="card lkd${slc(n)}" role="button" tabindex="0" data-n="${esc(n.id)}"><span class="tk" aria-hidden="true">${tickIco}</span><div class="lkc">${ico('lock8')}<span dir="auto">${esc(name(n))}</span></div><footer>${when(n)}</footer></div>`;
+    return `<div data-f="${esc(n.id)}" data-hue="${khue(n)}" class="card lkd${slc(n)}" role="button" tabindex="0" data-n="${esc(n.id)}"><span class="tk" aria-hidden="true">${tickIco}</span><div class="lkc">${ico('lock8')}<span dir="auto">${esc(name(n))}</span></div><footer>${when(n)}</footer></div>`;
   const g = tagsOf(n),
     j = joined(n).length,
     w = words(n),
@@ -644,7 +646,7 @@ function card(n) {
             : w > 28 && !/^\s*([-*]|\d+[.)]) /m.test(n.b)
               ? 'long'
               : '',
-    o = `<div data-f="${esc(n.id)}" class="card ${k} ${cur === n && docked() ? 'sel' : ''}${slc(n)}" role="button" tabindex="0" ${SEL.size ? `aria-pressed="${SEL.has(n.id)}" ` : ''}data-n="${esc(n.id)}"><span class="tk" aria-hidden="true">${tickIco}</span>`,
+    o = `<div data-f="${esc(n.id)}" data-hue="${khue(n)}" class="card ${k} ${cur === n && docked() ? 'sel' : ''}${slc(n)}" role="button" tabindex="0" ${SEL.size ? `aria-pressed="${SEL.has(n.id)}" ` : ''}data-n="${esc(n.id)}"><span class="tk" aria-hidden="true">${tickIco}</span>`,
     f = `<footer>${g.map((t) => `<span class="tl1" style="${col(t)}">${esc(t)}</span>`).join('')}${j ? `<b>${j} ${j > 1 ? 'links' : 'link'}</b>` : ''}${when(n)}</footer>`;
   // A page of handwriting stays light, with its words below it
   if (isInk(n.img))
@@ -1982,6 +1984,7 @@ function ed() {
     g = tagsOf(n);
   stamps();
   $('eh').style = ncol(n);
+  $('ed').dataset.hue = khue(n);
   $('es').textContent = wst8(n);
   $('ei').style.color = n.pin ? 'var(--go)' : '';
   $('ei').setAttribute('aria-pressed', !!n.pin);
@@ -2723,8 +2726,15 @@ let edt = null;
 const lookBtn = (k, v, l, x = '') =>
   `<button data-${k}="${v}" aria-pressed="${Look.S[k === 'lm' ? 'mode' : k === 'lf' ? 'font' : 'theme'] === v}" ${x}>${l}</button>`;
 const swat = (t) => {
-  const p = Look.pal(t);
+  const p = Look.pal(t),
+    M = Look.many(t);
+  if (M)
+    return `<button class="sw" data-lt="${esc(t.id)}" aria-pressed="${Look.now().id === t.id}"><span class="pv" style="background:${p[0]}"><span class="pvm">${M.map((c) => `<u style="background:${c};border-radius:${Math.min(t.r, 14) / 2.4}px"></u>`).join('')}</span></span><em dir="auto">${esc(t.name)}</em></button>`;
   return `<button class="sw" data-lt="${esc(t.id)}" aria-pressed="${Look.now().id === t.id}"><span class="pv" style="background:${p[0]}"><span style="background:${p[1]};border-radius:${Math.min(t.r, 14) / 1.6}px;box-shadow:0 0 0 1px ${p[2]}1f"><i style="background:${p[2]}"></i><i style="background:${p[2]};opacity:.45;width:62%"></i><b style="background:${p[3]}"></b></span></span><em dir="auto">${esc(t.name)}</em></button>`;
+};
+const hardToRead = (t) => {
+  const p = Look.pal(t);
+  return [p[0], p[1], ...(Look.many(t) || [])].some((c) => Look.con(p[2], c) < 4.5);
 };
 function lookDraw0() {
   const all = Look.all(),
@@ -2734,15 +2744,21 @@ function lookDraw0() {
     D = Look.dark();
   if (edt && edt === t.id) {
     const p = Look.pal(t),
-      bad = Look.con(p[2], p[1]) < 4.5 || Look.con(p[2], p[0]) < 4.5;
+      bad = hardToRead(t);
     $('lb').innerHTML =
-      `<label class="fl1">Name<input id="ln" maxlength="24" value="${esc(t.name)}"></label><h4>${D ? 'Dark' : 'Light'} colours</h4><div class="cols">${['Background', 'Cards', 'Text', 'Accent'].map((l, k) => `<label><input type="color" data-col="${k}" value="${p[k]}"><span>${l}</span></label>`).join('')}</div><p class="smp" id="lw" ${bad ? '' : 'hidden'}>The text is hard to read on these colours. Try a ${D ? 'lighter' : 'darker'} text.</p><h4>Corners</h4><input type="range" id="lc" min="0" max="26" value="${t.r}" aria-label="Corner roundness"><p class="smp">${t.own ? '' : `The ${D ? 'light' : 'dark'} version is made for you. `}Switch to ${D ? 'light' : 'dark'} to change it yourself.</p><div class="seg">${lookBtn('lm', 'light', 'Light')}${lookBtn('lm', 'dark', 'Dark')}</div><div class="lbs"><button class="b" data-la="done" aria-pressed="true">Done</button><button class="b" data-la="del">Delete theme</button></div>`;
+      `<label class="fl1">Name<input id="ln" maxlength="24" value="${esc(t.name)}"></label><h4>${D ? 'Dark' : 'Light'} colours</h4><div class="cols">${['Background', 'Cards', 'Text', 'Accent'].map((l, k) => `<label><input type="color" data-col="${k}" value="${p[k]}"><span>${l}</span></label>`).join('')}</div><p class="smp" id="lw" ${bad ? '' : 'hidden'}>The text is hard to read on these colours. Try a ${D ? 'lighter' : 'darker'} text.</p><label class="xc"><input type="checkbox" id="lm6" ${t.m ? 'checked' : ''}><span>Give each note its own colour</span></label><h4>Corners</h4><input type="range" id="lc" min="0" max="26" value="${t.r}" aria-label="Corner roundness"><p class="smp">${t.own ? '' : `The ${D ? 'light' : 'dark'} version is made for you. `}Switch to ${D ? 'light' : 'dark'} to change it yourself.</p><div class="seg">${lookBtn('lm', 'light', 'Light')}${lookBtn('lm', 'dark', 'Dark')}</div><div class="lbs"><button class="b" data-la="done" aria-pressed="true">Done</button><button class="b" data-la="del">Delete theme</button></div>`;
     return;
   }
   $('lb').innerHTML =
     `<div class="seg">${lookBtn('lm', 'light', 'Light')}${lookBtn('lm', 'dark', 'Dark')}${lookBtn('lm', 'device', 'Same as device')}</div>
  <h4>Theme</h4><div class="stp"><button class="ic" data-la="prev" aria-label="Previous theme">${ico('back')}</button><strong aria-live="polite" dir="auto">${esc(t.name)}</strong><button class="ic nx" data-la="next" aria-label="Next theme">${ico('back')}</button></div>
- <div class="sws">${all.map(swat).join('')}<button class="sw" data-la="new"><span class="pv add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><em>New theme</em></button></div>${mine ? '<div class="lbs"><button class="b" data-la="edit">Edit this theme</button></div>' : ''}
+ ${[
+   ['calm', 'Calm'],
+   ['bold', 'Colourful'],
+   ['many', 'A colour for each note'],
+ ]
+   .map(([k, l]) => `<h5>${l}</h5><div class="sws">${Look.BASE.filter((x) => x.set === k).map(swat).join('')}</div>`)
+   .join('')}<h5>Yours</h5><div class="sws">${Look.S.mine.map(swat).join('')}<button class="sw" data-la="new"><span class="pv add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><em>New theme</em></button></div>${mine ? '<div class="lbs"><button class="b" data-la="edit">Edit this theme</button></div>' : ''}
  <h4>Front page</h4><label class="xc"><input type="checkbox" id="ldy" ${ls('leaves-day') === 'off' ? '' : 'checked'}><span>Show an old note from this day</span></label>
  <h4>Font</h4><div class="fts">${Look.FONTS.map((f) => lookBtn('lf', f[0], `<span style='font-family:${f[2].includes('"') ? f[2] : f[2].includes(' ') ? `"${f[2]}"` : f[2]}'>${f[1]}</span>`)).join('')}</div>`;
 }
@@ -2788,6 +2804,7 @@ $('look').addEventListener('click', (e) => {
       name: 'My theme' + (n > 1 ? ' ' + n : ''),
       l: [...t.l],
       d: [...t.d],
+      m: t.m ? true : undefined,
       r: t.r,
       own: false,
     });
@@ -2830,6 +2847,10 @@ $('look').addEventListener('input', (e) => {
     x = e.target;
   if (x.id === 'ln') t.name = x.value.trim() || 'My theme';
   else if (x.id === 'lc') t.r = +x.value;
+  else if (x.id === 'lm6') {
+    t.m = x.checked || undefined;
+    $('lw').hidden = !hardToRead(t);
+  }
   else if (x.dataset.col) {
     const D = Look.dark(),
       p = D ? t.d : t.l;
@@ -2841,7 +2862,7 @@ $('look').addEventListener('input', (e) => {
       if (D) t.l = o;
       else t.d = o;
     }
-    $('lw').hidden = !(Look.con(p[2], p[1]) < 4.5 || Look.con(p[2], p[0]) < 4.5);
+    $('lw').hidden = !hardToRead(t);
   }
   Look.apply();
   Look.keep();

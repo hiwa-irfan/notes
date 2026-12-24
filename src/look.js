@@ -68,7 +68,18 @@ if (
       ['#000000', '#0d0d0d', '#ffffff', '#ffffff'],
       4,
     ],
-  ].map(([id, name, l, d, r]) => ({ id, name, l, d, r }));
+    ['tangerine', 'Tangerine', ['#ffb468', '#fff7ee', '#371500', '#ac3a00'], ['#2e1304', '#47200b', '#ffebdc', '#ff9d52'], 16, 'bold'],
+    ['lagoon', 'Lagoon', ['#6adbd2', '#f1fffd', '#042f2e', '#00686a'], ['#022a2b', '#0a4142', '#dcfbf8', '#4be0d6'], 18, 'bold'],
+    ['flamingo', 'Flamingo', ['#ffa9c4', '#fff4f8', '#430a20', '#b30f56'], ['#360a1d', '#53142f', '#ffe6ee', '#ff86ae'], 22, 'bold'],
+    ['lime', 'Lime', ['#c9ec66', '#fbffef', '#1d2a00', '#476500'], ['#1a2503', '#2b3b0a', '#f0fbd3', '#bfe84a'], 14, 'bold'],
+    ['violet', 'Violet', ['#bdacff', '#f9f6ff', '#1c0f52', '#5325d6'], ['#1b0f4a', '#2c1c6e', '#ede8ff', '#b9a5ff'], 18, 'bold'],
+    ['sky', 'Bright sky', ['#86ceff', '#f2faff', '#04263f', '#07569f'], ['#04233d', '#0b3859', '#e2f3ff', '#6fc4ff'], 16, 'bold'],
+    // Here each note gets one of six card colours
+    ['confetti', 'Confetti', ['#ffffff', '#f7f6fa', '#1d1a26', '#6a2fd0'], ['#111216', '#1f2027', '#f1eff7', '#c0a2ff'], 16, 'many', { l: ['#ffccd9', '#ffd9b0', '#fdf0a0', '#c9f0ba', '#bfe1fc', '#dfd0ff'], d: ['#54202f', '#54330f', '#494008', '#1f4620', '#16405f', '#3b2a69'] }],
+    ['fruit', 'Fruit bowl', ['#fff3df', '#fffaf0', '#35190a', '#b0351c'], ['#1f120b', '#33201a', '#ffeede', '#ff9d7c'], 20, 'many', { l: ['#ffb9a3', '#ffd777', '#f9b3cb', '#cfe57d', '#ffc68c', '#a9e3c6'], d: ['#672516', '#5a4205', '#621f3d', '#3c4a0c', '#663810', '#114a37'] }],
+    ['reef', 'Reef', ['#dcf6f5', '#f6fffe', '#07303a', '#00667c'], ['#06212a', '#0f343f', '#dff7fa', '#5fdcec'], 18, 'many', { l: ['#97e6df', '#aad6ff', '#ffbdb2', '#cfc0ff', '#ffe395', '#aeeec8'], d: ['#0a4d4c', '#124370', '#692a24', '#3c2f77', '#574409', '#144e33'] }],
+    ['festival', 'Festival', ['#efe8ff', '#fbf9ff', '#22103f', '#a3128a'], ['#0d0a1a', '#1f1933', '#f3edff', '#ff83df'], 14, 'many', { l: ['#ffa9d2', '#ffcb63', '#8edcff', '#c0abff', '#9cf0ae', '#ffad91'], d: ['#6b1649', '#654303', '#0b4a68', '#432a92', '#125130', '#6d2917'] }],
+  ].map(([id, name, l, d, r, set = 'calm', m]) => ({ id, name, l, d, r, set, m }));
   const FONTS = [
     ['google', 'Google Sans', '"Google Sans L"', 0.86, 600],
     ['figtree', 'Figtree', 'Figtree L', 0.86, 600],
@@ -108,11 +119,11 @@ if (
     }
     return c;
   };
-  const both = (p, min, k) => {
+  const both = (p, min, k, C) => {
     let c = k;
     for (; c < 1; c += 0.04) {
       const s = mix(p[2], p[0], c);
-      if (con(s, p[0]) >= min && con(s, p[1]) >= min) return s;
+      if ([p[0], ...C].every((b) => con(s, b) >= min)) return s;
     }
     return p[2];
   };
@@ -150,6 +161,11 @@ if (
           hex(ah, Math.min(as, 0.8), 0.32),
         ];
   };
+  // Six card colours for a theme the person makes, spread around the colour wheel from its accent
+  const spread = (p, dark) => {
+    const h = hsl(p[3])[0];
+    return [0, 1, 2, 3, 4, 5].map((i) => hex((h + i * 60) % 360, dark ? 0.5 : 0.85, dark ? 0.2 : 0.86));
+  };
   let S = { mode: 'light', theme: 'snow', font: 'google', mine: [] };
   try {
     const v = JSON.parse(localStorage.getItem('leaves-look'));
@@ -165,6 +181,8 @@ if (
     dark: () => S.mode === 'dark' || (S.mode === 'device' && mq.matches),
     now: () => L.all().find((t) => t.id === S.theme) || BASE[1],
     pal: (t) => (L.dark() ? t.d : t.l),
+    // The card colours of a theme: six, or none if all its cards look the same
+    many: (t) => (!t.m ? null : t.m === true ? spread(L.pal(t), L.dark()) : L.dark() ? t.m.d : t.m.l),
     keep() {
       try {
         localStorage.setItem('leaves-look', JSON.stringify(S));
@@ -174,10 +192,12 @@ if (
       const t = L.now(),
         p = L.pal(t),
         [bg, card, ink, ac] = p,
+        M = L.many(t),
+        C = M ? [card, ...M] : [card],
         f = FONTS.find((x) => x[0] === S.font) || FONTS[0],
         v = (k, x) => el.style.setProperty('--' + k, x);
       el.dataset.theme = L.dark() ? 'dark' : 'light';
-      const go = reach(ac, ink, card, 3.2),
+      const go = C.map((c) => reach(ac, ink, c, 3.2)).find((g) => C.every((c) => con(g, c) >= 3.2)) || ink,
         say = L.dark()
           ? reach(mix(ac, bg, 0.42), '#000000', '#ffffff', 5)
           : reach(ac, '#000000', '#ffffff', 4.6);
@@ -185,12 +205,13 @@ if (
       if (tc) tc.content = bg;
       v('bg', bg);
       v('card', card);
+      for (let i = 0; i < 6; i++) v('k' + i, M ? M[i] : card);
       v('ink', ink);
       v('go', go);
       v('on', con('#ffffff', go) >= con('#101214', go) ? '#ffffff' : '#101214');
       v('say', say);
-      v('soft', both(p, 4.6, 0.62));
-      v('body', both(p, 7, 0.84));
+      v('soft', both(p, 4.6, 0.62, C));
+      v('body', both(p, 7, 0.84, C));
       v('line', mix(ink, card, 0.13));
       v('field', mix(ink, bg, 0.075));
       v('edge', mix(ink, bg, 0.1));

@@ -164,9 +164,11 @@ const listDone = (b) => {
 const wave = (n) =>
     `<div class="wv" aria-hidden="true">${(n.pk || Array(26).fill(0.15)).map((p) => `<i style="height:${Math.round(4 + p * 32)}px"></i>`).join('')}</div>`,
   mmss = (x) => Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0');
+// Which of the six card colours a note has. It comes from the date it was made, so it's the same on every device.
+const khue = (n) => (Math.imul(Math.floor(made(n) / 6e4), 2654435761) >>> 16) % 6;
 function card(n) {
   if (n.lk && !n.bin)
-    return `<div data-f="${esc(n.id)}" class="card lkd${slc(n)}" role="button" tabindex="0" data-n="${esc(n.id)}"><span class="tk" aria-hidden="true">${tickIco}</span><div class="lkc">${ico('lock8')}<span dir="auto">${esc(name(n))}</span></div><footer>${when(n)}</footer></div>`;
+    return `<div data-f="${esc(n.id)}" data-hue="${khue(n)}" class="card lkd${slc(n)}" role="button" tabindex="0" data-n="${esc(n.id)}"><span class="tk" aria-hidden="true">${tickIco}</span><div class="lkc">${ico('lock8')}<span dir="auto">${esc(name(n))}</span></div><footer>${when(n)}</footer></div>`;
   const g = tagsOf(n),
     j = joined(n).length,
     w = words(n),
@@ -181,7 +183,7 @@ function card(n) {
             : w > 28 && !/^\s*([-*]|\d+[.)]) /m.test(n.b)
               ? 'long'
               : '',
-    o = `<div data-f="${esc(n.id)}" class="card ${k} ${cur === n && docked() ? 'sel' : ''}${slc(n)}" role="button" tabindex="0" ${SEL.size ? `aria-pressed="${SEL.has(n.id)}" ` : ''}data-n="${esc(n.id)}"><span class="tk" aria-hidden="true">${tickIco}</span>`,
+    o = `<div data-f="${esc(n.id)}" data-hue="${khue(n)}" class="card ${k} ${cur === n && docked() ? 'sel' : ''}${slc(n)}" role="button" tabindex="0" ${SEL.size ? `aria-pressed="${SEL.has(n.id)}" ` : ''}data-n="${esc(n.id)}"><span class="tk" aria-hidden="true">${tickIco}</span>`,
     f = `<footer>${g.map((t) => `<span class="tl1" style="${col(t)}">${esc(t)}</span>`).join('')}${j ? `<b>${j} ${j > 1 ? 'links' : 'link'}</b>` : ''}${when(n)}</footer>`;
   // A page of handwriting stays light, with its words below it
   if (isInk(n.img))

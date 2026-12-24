@@ -191,7 +191,7 @@ You can also put `.md` files straight into your Drive folder, and Leaves will sh
 
 ## Appearance
 
-Choose light, dark or the same as your device, one of eight themes, and a font. You can also make your own theme. Your look follows you to your other devices.
+Choose light, dark or the same as your device, a theme, and a font. There are three groups of themes: calm ones, colourful ones, and ones that give each note its own colour. A note keeps its colour on every device. You can also make your own theme, with one card colour or many. Your look follows you to your other devices.
 
 ## Syncing
 

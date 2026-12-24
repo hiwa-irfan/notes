@@ -531,6 +531,25 @@ h2.s {
   display: grid;
   gap: 14px;
 }
+/* Themes that give each note its own colour. In all others these are the same. */
+[data-hue='0'] {
+  --card: var(--k0);
+}
+[data-hue='1'] {
+  --card: var(--k1);
+}
+[data-hue='2'] {
+  --card: var(--k2);
+}
+[data-hue='3'] {
+  --card: var(--k3);
+}
+[data-hue='4'] {
+  --card: var(--k4);
+}
+[data-hue='5'] {
+  --card: var(--k5);
+}
 .card {
   position: relative;
   display: flex;
@@ -3929,6 +3948,18 @@ p .vp8 {
   background: var(--card);
   color: var(--ink);
   box-shadow: 0 0 0 1px var(--line);
+}
+#lb h5 {
+  font: 600 14px/1.3 var(--ui);
+  margin: 20px 0 10px;
+}
+.pv > .pvm {
+  grid-template-columns: repeat(3, 1fr);
+  width: 76%;
+  padding: 0;
+}
+.pvm u {
+  height: 22px;
 }
 .stp {
   display: flex;

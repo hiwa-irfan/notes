@@ -39,6 +39,7 @@ function ed() {
     g = tagsOf(n);
   stamps();
   $('eh').style = ncol(n);
+  $('ed').dataset.hue = khue(n);
   $('es').textContent = wst8(n);
   $('ei').style.color = n.pin ? 'var(--go)' : '';
   $('ei').setAttribute('aria-pressed', !!n.pin);

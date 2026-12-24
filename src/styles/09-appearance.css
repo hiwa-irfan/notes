@@ -52,6 +52,18 @@
   color: var(--ink);
   box-shadow: 0 0 0 1px var(--line);
 }
+#lb h5 {
+  font: 600 14px/1.3 var(--ui);
+  margin: 20px 0 10px;
+}
+.pv > .pvm {
+  grid-template-columns: repeat(3, 1fr);
+  width: 76%;
+  padding: 0;
+}
+.pvm u {
+  height: 22px;
+}
 .stp {
   display: flex;
   align-items: center;
