@@ -13,6 +13,8 @@ async function talk() {
     ch = [],
     t = Date.now();
   R = { mr, s, ok: false };
+  const watch = recWatch(mr, s.getAudioTracks()[0]);
+  let cut = false;
   let rc = 0;
   const me0 = { off: false };
   mr.ondataavailable = (e) => {
@@ -32,7 +34,10 @@ async function talk() {
   s.getTracks().forEach(
     (x) =>
       (x.onended = () => {
-        if (R && R.mr === mr && mr.state !== 'inactive') mr.stop();
+        if (R && R.mr === mr && mr.state !== 'inactive') {
+          cut = true;
+          mr.stop();
+        }
       }),
   );
   let ac, an, da;
@@ -65,6 +70,7 @@ async function talk() {
     const len = Math.max(1, Math.round((Date.now() - t) / 1000));
     s.getTracks().forEach((x) => x.stop());
     ac && ac.close();
+    const warn = watch.end(cut);
     const ok = !me.no;
     R = null;
     if ($('rec').open) $('rec').close();
@@ -113,6 +119,7 @@ async function talk() {
     }
     draw();
     about(n);
+    if (warn) tellSeen(warn);
     wantText(n, { draft: said });
   };
   mr.start(1000);

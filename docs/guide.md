@@ -57,6 +57,8 @@ Below a note you may see **Similar notes**, which share unusual words with it.
 
 Press the microphone, talk, then press **Stop and save**. The recording stays with the note.
 
+Leaves keeps the screen on while it records, if your device allows it. **Don't press the lock button or switch apps during a recording.** Android often keeps going, but an iPhone or iPad usually stops listening. If Leaves notices a gap, it tells you.
+
 There are two ways to get your words written down:
 
 1. **Your browser**, while you talk, if it supports this. Choose English, Arabic or sound only. Depending on the browser, the sound goes to its maker, such as Google or Apple.
