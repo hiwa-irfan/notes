@@ -1,6 +1,6 @@
 <p align="center"><img src="logo.svg" width="96" alt="Leaves logo"></p>
 <h1 align="center">Leaves</h1>
-<p align="center">A notes app that keeps every note as a plain Markdown file in your own Google Drive.<br><a href="https://hiwa-irfan.github.io/notes/"><b>Open Leaves</b></a></p>
+<p align="center">A notes app that keeps every note as a plain Markdown file in your own Google Drive.</p>
 
 ![Leaves on a computer, with notes in columns and topics in the sidebar](docs/images/notes.png)
 
@@ -16,11 +16,11 @@
 - **Private when needed.** Lock a note with a password, and it's encrypted before it leaves your device.
 - **Easy to leave.** Export to Google Docs, Word, PDF, paper or Markdown.
 
-It has no ads and no tracking. [Privacy policy](https://hiwa-irfan.github.io/notes/privacy.html)
+It has no ads and no tracking. [Privacy policy](privacy.html)
 
 ## Start using it
 
-1. Open <https://hiwa-irfan.github.io/notes/>.
+1. Open the link you were given.
 2. Press the cloud, or **Google Drive** in the sidebar on a computer. Then press **Sign in with Google**.
 3. If Google says it hasn't checked this app, press **Advanced**, then the link to continue.
 4. Choose a folder in your Drive, or make a new one.

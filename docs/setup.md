@@ -2,7 +2,7 @@
 
 [Back to the front page](../README.md)
 
-You only need this to run Leaves at your own address. To just use it, open <https://hiwa-irfan.github.io/notes/>.
+You only need this to run Leaves at your own address. To just use it, open the link you were given.
 
 There are two kinds of sign-in:
 
