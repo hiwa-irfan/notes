@@ -1,0 +1,63 @@
+/* The Vine theme: room for the stem, and tag colours that look like leaves and berries */
+:root[data-vine] {
+  --bark: light-dark(#b3a58f, #6d6454);
+  --c0: light-dark(#5f9150, #8fc07e);
+  --c1: light-dark(#2f7f6d, #6cbfa9);
+  --c2: light-dark(#4f7fa3, #86b5d8);
+  --c3: light-dark(#bb5f3c, #e79673);
+  --c4: light-dark(#a24f73, #dc92b1);
+  --c5: light-dark(#8d942c, #c3c968);
+  --c6: light-dark(#b98a25, #e2b85c);
+}
+[data-vine] .wall {
+  position: relative;
+  gap: 24px;
+}
+[data-vine] .wall > div {
+  position: relative;
+  min-width: 0;
+}
+[data-vine] .tm {
+  position: relative;
+}
+[data-vine] .td::before,
+[data-vine] .td::after,
+[data-vine] .tld {
+  display: none;
+}
+.vine {
+  position: absolute;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.vine path {
+  stroke: none;
+}
+.vine .rib {
+  fill: none;
+  stroke: var(--bg);
+  stroke-opacity: 0.55;
+  stroke-width: 0.8;
+}
+.pvv {
+  position: absolute;
+  right: 5px;
+  top: 0;
+  height: 100%;
+  width: auto;
+  fill: none;
+  stroke-width: 1.6;
+}
+.pvv path[fill] {
+  stroke: none;
+}
+@media (max-width: 620px) {
+  [data-vine] .wall {
+    gap: 20px;
+  }
+}
+.pv:has(.pvv) {
+  position: relative;
+  overflow: hidden;
+}

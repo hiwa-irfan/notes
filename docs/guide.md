@@ -258,7 +258,7 @@ You can also put `.md` files straight into your Drive folder, and Leaves will sh
 
 Choose light, dark or the same as your device, a theme, and a font. The themes are in groups:
 
-- **Calm** and **Colourful** have one card colour.
+- **Calm** and **Colourful** have one card colour. **Vine**, in Calm, also joins your notes with a thin vine, on the front page and in the timeline of the index. Each leaf has the colour of the note's tag, and today is the growing tip.
 - **Easy on the eyes** has warm or low-glare pages for long reading and late evenings.
 - **For writing** has a theme for finding ideas, one for stories and one for editing.
 - **A colour for each note** mixes the colours. A note keeps its colour on every device.

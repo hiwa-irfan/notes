@@ -276,6 +276,7 @@ function wall(el, ns) {
     if (i < ns.length) setTimeout(more, 12);
   };
   if (i < ns.length) setTimeout(more, 420);
+  vineOnto(el);
 }
 const docked = () => innerWidth >= 1180;
 let od = 0;

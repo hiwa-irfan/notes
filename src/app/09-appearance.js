@@ -7,7 +7,7 @@ const swat = (t) => {
     M = Look.many(t);
   if (M)
     return `<button class="sw" data-lt="${esc(t.id)}" aria-pressed="${Look.now().id === t.id}"><span class="pv" style="background:${p[0]}"><span class="pvm">${M.slice(0, 6).map((c) => `<u style="background:${c};border-radius:${Math.min(t.r, 14) / 2.4}px"></u>`).join('')}</span></span><em dir="auto">${esc(t.name)}</em></button>`;
-  return `<button class="sw" data-lt="${esc(t.id)}" aria-pressed="${Look.now().id === t.id}"><span class="pv" style="background:${p[0]}"><span style="background:${p[1]};border-radius:${Math.min(t.r, 14) / 1.6}px;box-shadow:0 0 0 1px ${p[2]}1f"><i style="background:${p[2]}"></i><i style="background:${p[2]};opacity:.45;width:62%"></i><b style="background:${p[3]}"></b></span></span><em dir="auto">${esc(t.name)}</em></button>`;
+  return `<button class="sw" data-lt="${esc(t.id)}" aria-pressed="${Look.now().id === t.id}"><span class="pv" style="background:${p[0]}"><span style="background:${p[1]};border-radius:${Math.min(t.r, 14) / 1.6}px;box-shadow:0 0 0 1px ${p[2]}1f"><i style="background:${p[2]}"></i><i style="background:${p[2]};opacity:.45;width:62%"></i><b style="background:${p[3]}"></b></span>${t.vine ? `<svg class="pvv" viewBox="0 0 20 46" aria-hidden="true"><path d="M9 0C12 15 6 30 10 46" stroke="${Look.dark() ? '#8a7f6d' : '#a5967e'}"/><path d="M10 12c0 4 3 4 6 2c-1-4-4-4-6-2zM9 30c-1-4-4-4-7-2c2 4 5 4 7 2z" fill="${p[3]}"/></svg>` : ''}</span><em dir="auto">${esc(t.name)}</em></button>`;
 };
 const hardToRead = (t) => {
   const p = Look.pal(t);
@@ -100,6 +100,7 @@ $('look').addEventListener('click', (e) => {
       m: t.m ? true : undefined,
       by: t.by,
       r: t.r,
+      vine: t.vine,
       own: false,
     });
     edt = id;

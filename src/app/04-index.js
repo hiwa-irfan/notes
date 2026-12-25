@@ -127,6 +127,7 @@ function index(L) {
           return `${nm ? `<h3 class="tmo">${m}</h3>` : ''}<section class="td ${d === t0 ? 'now' : ''}"><div class="dd"><b>${D0.getDate()}</b><small>${d === t0 ? 'Today' : D0.toLocaleDateString('en-GB', { weekday: 'short' })}</small></div><div class="dn">${ns.map(tline).join('')}</div></section>`;
         })
         .join('')}</div>`;
+    vineOnto(v.querySelector('.tm'));
     return;
   }
   if (grp === 'az') {

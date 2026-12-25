@@ -26,6 +26,7 @@ if (
       ['#0e1014', '#191c22', '#eef0f4', '#8fb0ff'],
       14,
     ],
+    ['vine', 'Vine', ['#fdfefc', '#f3f6f0', '#1a211a', '#3d6b3a'], ['#10140f', '#1a2019', '#e9eee6', '#a2cc93'], 14, 'calm', null, 'A thin vine joins your notes and the timeline. Each leaf has the colour of its tag.'],
     [
       'sea',
       'Sea',
@@ -100,6 +101,7 @@ if (
     m,
     why,
     by: set === 'topic' ? 'topic' : undefined,
+    vine: id === 'vine' || undefined,
   }));
   const FONTS = [
     ['google', 'Google Sans', '"Google Sans L"', 0.86, 600],
@@ -224,6 +226,7 @@ if (
         say = L.dark()
           ? reach(mix(ac, bg, 0.42), '#000000', '#ffffff', 5)
           : reach(ac, '#000000', '#ffffff', 4.6);
+      el.toggleAttribute('data-vine', !!t.vine);
       const tc = document.querySelector('meta[name=theme-color]');
       if (tc) tc.content = bg;
       v('bg', bg);
