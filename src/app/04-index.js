@@ -101,7 +101,7 @@ function index(L) {
       ns = ord(tag ? L : L.filter((n) => kind(n) === gf)),
       ti = tag || K[1];
     v.innerHTML =
-      `<div class="ih" style="${tag ? col(tag) : ''}"><button class="ic" data-a="up" aria-label="Back to the whole index">${ico('back')}</button><h2 dir="auto">${esc(ti)}</h2><small>${ns.length} ${ns.length === 1 ? 'note' : 'notes'}</small></div><div class="sb" role="group" aria-label="Order">${[
+      `<div class="ih" style="${tag ? col(tag) : ''}"><button class="ic" data-a="up" aria-label="${tag.includes('/') ? 'Back to ' + esc(upOf(tag)) : 'Back to the whole index'}">${ico('back')}</button><h2 dir="auto">${tag ? pathName(tag) : esc(ti)}</h2><small>${ns.length} ${ns.length === 1 ? 'note' : 'notes'}</small>${tag && !yr(tag) ? '<button class="tb8 tmv" data-a="tagmove">Rename or move</button>' : ''}</div>${tag ? innerTags(L) : ''}<div class="sb" role="group" aria-label="Order">${[
         ['at', 'Last edited'],
         ['c', 'Created'],
         ['t', 'A to Z'],
@@ -167,9 +167,9 @@ function index(L) {
       `<div class="az">${[...m].map(([c, ns]) => `<section><h3 dir="auto">${esc(c)}</h3>${ns.map((n) => `<button class="ln ${on(n)}" data-f="${esc(n.id)}" data-n="${esc(n.id)}"><i style="${ncol(n)}"></i><span dir="auto">${esc(name(n))}</span></button>`).join('')}</section>`).join('')}</div>`;
     return;
   }
-  const G = allTags()
-    .filter((x) => !yr(x[0]))
-    .map(([t]) => [t, L.filter((n) => tagsOf(n).includes(t))])
+  const G = treeTags()
+    .filter((x) => !yr(x[0]) && !x[0].includes('/'))
+    .map(([t]) => [t, L.filter((n) => inTag(n, t))])
     .filter((g) => g[1].length);
   v.innerHTML =
     head +

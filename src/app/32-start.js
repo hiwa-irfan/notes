@@ -70,11 +70,11 @@ addEventListener(
       WANT = m[1];
       wantOpen();
       if (WANT) sync().then(wantOpen);
-    } else if (['#quick', '#talk', '#type', '#ink'].includes(location.hash)) {
+    } else if (['#quick', '#talk', '#type', '#ink', '#random'].includes(location.hash)) {
       const h = location.hash.slice(1);
       e.stopImmediatePropagation();
       history.replaceState(null, '', HOME);
-      h === 'quick' ? quick() : h === 'talk' ? talk() : h === 'ink' ? inkNew(null) : zenOpen('type', '');
+      h === 'quick' ? quick() : h === 'talk' ? talk() : h === 'ink' ? inkNew(null) : h === 'random' ? A.random() : zenOpen('type', '');
     }
   },
   true,
@@ -84,7 +84,7 @@ async function start() {
     h = location.hash.slice(1);
   const wm = h.match(/^open=([\w-]{10,})$/);
   if (wm) WANT = wm[1];
-  if (location.search || wm || ['quick', 'talk', 'type', 'ink'].includes(h))
+  if (location.search || wm || ['quick', 'talk', 'type', 'ink', 'random'].includes(h))
     history.replaceState(null, '', HOME + (location.search ? '' : ''));
   if (h === 'trash' || h === 'cols' || VS.some((x) => x[0] === h)) view = h;
   await alStart();
@@ -97,6 +97,8 @@ async function start() {
     SY.last = (await kvGet('last')) || 0;
     GK = (await kvGet('groq')) || '';
     TQ = (await kvGet('trq')) || [];
+    WM = (await kvGet('wmodel')) || null;
+    WBY = (await kvGet('wby')) || 'near';
     IQ = (await kvGet('inkq')) || [];
     COL = (await kvGet('cols')) || [];
     SEC = (await kvGet('secs')) || [];

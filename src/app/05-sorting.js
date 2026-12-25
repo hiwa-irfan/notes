@@ -94,12 +94,7 @@ $('so').addEventListener('click', (e) => {
 $('so').addEventListener('keydown', (e) => {
   if (e.target.id === 'son' && e.key === 'Enter') {
     e.preventDefault();
-    const v = e.target.value
-      .trim()
-      .replace(/^#/, '')
-      .toLowerCase()
-      .replace(/\s+/g, '-')
-      .replace(/[^\p{L}\p{N}_-]/gu, '');
+    const v = tagf(e.target.value);
     if (v) soGo(v);
   }
 });

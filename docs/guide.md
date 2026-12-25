@@ -7,10 +7,12 @@
 - [Voice notes](#voice-notes)
 - [Handwriting](#handwriting)
 - [Write it out with AI](#write-it-out-with-ai)
+- [Write out voice notes on your own device](#write-out-voice-notes-on-your-own-device)
 - [Photos](#photos)
 - [Find a note](#find-a-note)
 - [Organise](#organise)
 - [The map](#the-map)
+- [Statistics](#statistics)
 - [Select several notes](#select-several-notes)
 - [Export and print](#export-and-print)
 - [Trash and older versions](#trash-and-older-versions)
@@ -59,12 +61,13 @@ Press the microphone, talk, then press **Stop and save**. The recording stays wi
 
 Leaves keeps the screen on while it records, if your device allows it. **Don't press the lock button or switch apps during a recording.** Android often keeps going, but an iPhone or iPad usually stops listening. If Leaves notices a gap, it tells you.
 
-There are two ways to get your words written down:
+There are three ways to get your words written down:
 
 1. **Your browser**, while you talk, if it supports this. Choose English, Arabic or sound only. Depending on the browser, the sound goes to its maker, such as Google or Apple.
 2. **An AI service**, after you stop. See [Write it out with AI](#write-it-out-with-ai).
+3. **Your own device**, after you stop, with a model file you choose. See [Write out voice notes on your own device](#write-out-voice-notes-on-your-own-device).
 
-If the words came out badly or without punctuation, open the note and press **Write it out again**. The new text takes the place of the old, and anything else you wrote stays. If Leaves can't tell which part is the old text, it adds the new text below. This needs an AI key. Text written by your browser usually has no punctuation.
+If the words came out badly or without punctuation, open the note and press **Write it out again**. The new text takes the place of the old, and anything else you wrote stays. If Leaves can't tell which part is the old text, it adds the new text below. This needs an AI key or a model file. Text written by your browser usually has no punctuation.
 
 ## Handwriting
 
@@ -91,6 +94,26 @@ Leaves can use your own AI key to write out voice notes and handwriting. Open th
 
 A Google AI Plus, Pro or Ultra plan is separate from the key. The key stays on that device, so add it on each device you use. If the AI can't read a page of handwriting, your Google Drive does.
 
+## Write out voice notes on your own device
+
+Leaves can run a Whisper model itself. Recordings then stay on the device and it works without internet. It's slower than Groq, uses battery, and makes more mistakes.
+
+1. Download a model from [the whisper.cpp page](https://huggingface.co/ggerganov/whisper.cpp/tree/main).
+2. Open the Google Drive panel and go to **Write out voice notes on this device**.
+3. Press **Choose a model file** and pick the file you downloaded. Leaves tries it and keeps a copy, so you can delete the download.
+
+| File | Size | Good for |
+|---|---|---|
+| `ggml-base-q5_1.bin` | About 60 MB | Phones and tablets |
+| `ggml-small-q5_1.bin` | About 190 MB | Newer phones, tablets and computers. More accurate, slower |
+
+- Files ending in `.en.bin` only know English.
+- Whisper wasn't made for Kurdish. Choose your language in the panel if it guesses wrong.
+- Choosing a model sets the recorder to **Sound only**, so your browser's speech service doesn't get the sound. You can change that in the recorder.
+- With both a key and a model, you choose which one writes out voice notes. The other is never used instead without you knowing.
+- Keep Leaves open until it's done. If it's closed, it starts again the next time you open it.
+- The model is only on that device.
+
 ## Photos
 
 A note can hold several photos. They're made smaller before saving, to about 1,600 pixels on the long side.
@@ -105,6 +128,8 @@ Type in the search box. It looks in titles, text and tags.
 - If nothing matches, Leaves tries the closest word you've used and tells you.
 - Below the box you can narrow it to one kind, notes with a photo or recording, tick lists, or one year.
 
+**The dice** opens a random note. With a tag or a search on, it picks from those notes. The dice inside the note takes you to the next one, and no note comes back until you've seen them all.
+
 **On this day** shows an old note from around today's date. You can turn it off in Appearance.
 
 ## Organise
@@ -114,6 +139,8 @@ Type in the search box. It looks in titles, text and tags.
 - **Kinds**, what a note is: thought, poem, story, journal, letter, list and similar.
 - **Topics**, what it's about: any other tag.
 - **Years**, such as 2026.
+
+**Tags inside tags:** write a slash, like `story/novel` or `#story/novel`. Opening **story** then shows everything in it, and you can go further in from there. On the map, the outer tag stands for all of them. To move a tag you already use, open it on the **Index** page and press **Rename or move**. It changes every note with that tag, except locked ones, and you can undo it right after.
 
 **The sidebar** on a computer groups tags into sections that open and close. Each device remembers which are open.
 
@@ -130,6 +157,12 @@ Type in the search box. It looks in titles, text and tags.
 ![The map, with topics joined by lines and a list of what stands out](images/map.png)
 
 Each dot is a topic. A bigger dot means more notes, and a line joins topics that often appear together. Press a topic to see its notes. The side panel points out patterns, such as a topic that has gone quiet, questions you wrote down, and notes that may belong together.
+
+## Statistics
+
+**Stats** counts your notes for the last 30 days, this year or all time: words, days you wrote, time of day, topics, and notes that stand out. Tap or point at a column to read it. With a tag open, it counts only that tag.
+
+Words count on the day a note was created. Notes that came with a date but no time are left out of **Time of day**. Locked notes aren't counted.
 
 ## Select several notes
 
@@ -216,6 +249,7 @@ If two devices change the same note at the same time, Leaves keeps both. The sec
 | `n` | New note |
 | `q` | Quick note |
 | `/` | Search |
+| `r` | A random note |
 | `x` | Select the highlighted note |
 | Ctrl A | Select all, once something is selected |
 | Delete | Move selected notes to Trash |

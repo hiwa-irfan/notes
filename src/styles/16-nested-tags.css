@@ -1,0 +1,90 @@
+#tags button[data-t] {
+  padding-left: calc(10px + var(--d, 0) * 16px);
+}
+.tfo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 32px;
+  margin: 0 -8px;
+  border-radius: 8px;
+}
+.tfo::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-right: 1.7px solid;
+  border-bottom: 1.7px solid;
+  transform: rotate(-45deg);
+  transition: transform 0.16s;
+}
+[aria-expanded='true'] > .tfo::before {
+  transform: rotate(45deg);
+}
+.tfo:hover {
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.ih {
+  flex-wrap: wrap;
+}
+.ih h2 {
+  max-width: 100%;
+  padding-bottom: 2px;
+}
+.tup {
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--soft);
+}
+.tup:hover {
+  color: var(--ink);
+}
+.tsl {
+  color: var(--soft);
+  margin: 0 0.22em;
+}
+.tmv {
+  margin-inline-start: auto;
+  min-height: 42px;
+  padding: 0 12px;
+  border-radius: 12px;
+  color: var(--soft);
+  font-weight: 500;
+}
+.tmv:hover {
+  background: var(--field);
+}
+.tin {
+  gap: 8px;
+  margin: 2px 0 16px;
+}
+.tin small,
+#tmc small {
+  color: var(--soft);
+  font-size: 13px;
+}
+#tmc {
+  gap: 8px;
+  max-height: 34vh;
+  overflow-y: auto;
+  padding: 3px;
+}
+#tmc .chip {
+  min-height: 40px;
+}
+#tmc .chip[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--go) 14%, var(--card));
+  box-shadow: 0 0 0 2px var(--go);
+}
+#tm8 .nw:disabled {
+  opacity: 0.45;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tfo::before {
+    transition: none;
+  }
+}
+#tags button[data-t] em {
+  flex: 1;
+}

@@ -62,7 +62,7 @@ const il = (s) =>
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/\*([^*\s][^*]*)\*/g, '<em>$1</em>')
     .replace(/\[\[([^\]]+)\]\]/g, '<span class="lk" role="link" tabindex="0" data-l="$1">$1</span>')
-    .replace(/(^|\s)#([\p{L}\p{N}_-]+)/gu, '$1<span class="hs">#$2</span>');
+    .replace(HTAG, '$1<span class="hs">#$2</span>');
 function md(b) {
   const o = [];
   let L = null,
@@ -284,9 +284,10 @@ const VS = [
   ['notes', 'Notes'],
   ['index', 'Index'],
   ['map', 'Map'],
+  ['stats', 'Stats'],
 ];
 function chrome() {
-  const at = allTags();
+  const at = treeTags();
   $('navs').innerHTML =
     VS.map(
       ([v, l]) =>
@@ -295,9 +296,11 @@ function chrome() {
   $('tags').innerHTML = sideTags(at);
   $('mt').innerHTML =
     `<button data-a="all" aria-pressed="${!tag && !(view === 'index' && loose)}">Everything</button>` +
-    at.map(([t]) => `<button data-t="${esc(t)}" aria-pressed="${tag === t}">${esc(t)}</button>`).join('');
+    barTags(at)
+      .map((t) => `<button data-t="${esc(t)}" aria-pressed="${tag === t}">${esc(barName(t))}</button>`)
+      .join('');
   $('bot').innerHTML =
-    `<button data-v="notes" aria-label="Notes" ${view === 'notes' ? 'aria-current="page"' : ''}>${ico('notes')}Notes</button><button data-v="index" aria-label="Index" ${view === 'index' ? 'aria-current="page"' : ''}>${ico('index')}Index</button><button data-v="map" aria-label="Map" ${view === 'map' ? 'aria-current="page"' : ''}>${ico('map')}Map</button><button class="talk" data-a="talk" aria-label="Talk to make a note">${ico('mic')}</button><button class="pn" data-a="write" aria-haspopup="menu" aria-label="Write. Hold for a quick note">${ico('pen')}</button>`;
+    `<button data-v="notes" aria-label="Notes" ${view === 'notes' ? 'aria-current="page"' : ''}>${ico('notes')}Notes</button><button data-v="index" aria-label="Index" ${view === 'index' ? 'aria-current="page"' : ''}>${ico('index')}Index</button><button data-v="map" aria-label="Map" ${view === 'map' ? 'aria-current="page"' : ''}>${ico('map')}Map</button><button data-v="stats" aria-label="Statistics" ${view === 'stats' ? 'aria-current="page"' : ''}>${ico('stats')}Stats</button><button class="talk" data-a="talk" aria-label="Talk to make a note">${ico('mic')}</button><button class="pn" data-a="write" aria-haspopup="menu" aria-label="Write. Hold for a quick note">${ico('pen')}</button>`;
 }
 function draw0() {
   wt++;
@@ -329,6 +332,7 @@ function draw0() {
   } else if (view === 'index') index(L);
   else if (view === 'trash') trash();
   else if (view === 'cols') cols();
+  else if (view === 'stats') stats(L);
   else map(L);
   fltDraw(L);
   if (SEL.size) selPaint();

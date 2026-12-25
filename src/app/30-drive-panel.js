@@ -93,6 +93,7 @@ let fd = null,
   IM = '';
 const typing = () => {
   const a = document.activeElement;
+  if (a && a.id === 'wlang') return true;
   return a && a.tagName === 'INPUT' && $('syb').contains(a) && a.value;
 };
 addEventListener('beforeinstallprompt', (e) => {
@@ -122,7 +123,7 @@ function syDraw() {
   else
     h += `<dl class="kv"><dt>Folder</dt><dd>${esc(SY.folder.name)}</dd><dt>Account</dt><dd>${esc(au.email || '')}</dd>${au.cid ? '<dt>Client ID</dt><dd>Your own</dd>' : ''}<dt>Notes</dt><dd>${N.filter(real).length}</dd></dl><div class="syr">${SY.err === 'nofold' ? '' : B('now', 'Sync now', 1)}${B('pick', 'Change folder')}${B('out', 'Sign out')}</div>`;
   h += `<h3>Bring in notes</h3><p>Choose a zip of Markdown notes, or text files from your device. Notes you already have are skipped.</p><input id="yin" type="file" accept=".zip,.md,.markdown,.txt" multiple hidden>${B('bring', IM || 'Choose files')}`;
-  h += groqUI(B) + alUI(B);
+  h += groqUI(B) + nearUI(B) + alUI(B);
   if (ip)
     h += `<h3>Install the app</h3><p>It gets its own icon and opens without internet.</p>${B('inst', 'Install')}`;
   else if (!homed && /iPad|iPhone|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
@@ -283,6 +284,7 @@ $('sy').addEventListener('click', async (e) => {
     paintSync();
     sync();
   } else if (['gon', 'goff', 'gall'].includes(y)) groqDo(y, b);
+  else if (/^w[a-z]+$/.test(y || '')) nearDo(y, b);
   else if (/^al/.test(y || '')) alDo(y);
   else if (y === 'bring') {
     if (!IM) $('yin').click();

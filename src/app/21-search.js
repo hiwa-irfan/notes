@@ -109,7 +109,7 @@ const terms8 = () => norm8(q).split(/\s+/).filter(Boolean),
             ? /^\s*[-*] \[/m.test(n.b)
             : fk === '@lock'
               ? !!n.lk
-              : tagsOf(n).includes(fk)));
+              : inTag(n, fk)));
 let TM = [];
 function seek8(P, ask = q) {
   let w = norm8(ask).split(/\s+/).filter(Boolean);
@@ -133,7 +133,7 @@ function seek8(P, ask = q) {
   }
   return L.sort((a, b) => b.at - a.at);
 }
-const hits = () => seek8(N.filter((n) => (!tag || tagsOf(n).includes(tag)) && flt8(n)));
+const hits = () => seek8(N.filter((n) => (!tag || inTag(n, tag)) && flt8(n)));
 const lit8 = (s) => {
   let o = '',
     i = 0;
@@ -172,7 +172,7 @@ function fltDraw(L) {
       (on || document.activeElement === $('q') || e.contains(document.activeElement));
   e.hidden = !show;
   if (!show) return;
-  const have = new Set(N.flatMap((n) => tagsOf(n))),
+  const have = new Set(N.flatMap((n) => tagsOf(n).map(rootOf))),
     ys = [...new Set(N.map((n) => new Date(made(n)).getFullYear()))].sort((a, b) => b - a),
     op = (v, l, s) =>
       `<option value="${esc(v)}" ${String(s) === String(v) ? 'selected' : ''}>${esc(l)}</option>`,

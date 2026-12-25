@@ -10,10 +10,12 @@ const I = {
     past: '<path d="M4 12a8 8 0 1 0 2.500-5.800M4 4v4.500h4.500M12 8v4.500l3 2"/>',
     lock8: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
     out: '<path d="M12 15V4M7.500 8 12 3.500 16.500 8M5 13v5.500A1.500 1.500 0 0 0 6.500 20h11a1.500 1.500 0 0 0 1.500-1.500V13"/>',
+    dice: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.800 8.800h.01M15.200 8.800h.01M12 12h.01M8.800 15.200h.01M15.200 15.200h.01" stroke-width="2.600"/>',
     notes:
       '<rect x="3" y="3" width="8" height="11" rx="2"/><rect x="13" y="3" width="8" height="6" rx="2"/><rect x="13" y="12" width="8" height="9" rx="2"/><rect x="3" y="17" width="8" height="4" rx="1.5"/>',
     index: '<path d="M3 6h18M3 12h18M3 18h18M9 6v12"/>',
     map: '<circle cx="6" cy="6" r="3"/><circle cx="18" cy="9" r="3"/><circle cx="9" cy="18" r="3"/><path d="m9 7 6 1.4M7 9l1.4 6M16 11.4 11 16"/>',
+    stats: '<path d="M5 20v-7M12 20V4M19 20v-11"/>',
     mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
     list: '<path d="m3 6 1.5 1.5L7 5M3 13l1.5 1.5L7 12M11 6h10M11 13h10M11 19h10M4 19h2"/>',
     pic: '<rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="12" cy="12.5" r="3.6"/><path d="M8 5l1.5-2h5L16 5"/>',
@@ -33,6 +35,8 @@ const I = {
   },
   ico = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 document.querySelectorAll('[data-i]').forEach((b) => (b.innerHTML = ico(b.dataset.i)));
+// A tag in the text: #topic, or #topic/inner
+const HTAG = /(^|\s)#([\p{L}\p{N}_-]+(?:\/[\p{L}\p{N}_-]+)*)/gu;
 const H = 36e5,
   D = 24 * H;
 let N = [],
@@ -374,7 +378,7 @@ if (chan)
     if (ch) draw();
   };
 if (chan) chan.postMessage({ hi: 1 });
-const inline = (b) => [...b.matchAll(/(^|\s)#([\p{L}\p{N}_-]+)/gu)].map((m) => m[2].toLowerCase());
+const inline = (b) => [...b.matchAll(HTAG)].map((m) => m[2].toLowerCase());
 const tagsOf = (n) => {
   const g = n.g.join();
   if (n._tb !== n.b || n._tg !== g) {
@@ -439,6 +443,8 @@ const yr = (t) => /^(19|20)\d\d$/.test(t),
     );
   };
 const hue = (t) => {
+    // A tag inside another one shares its colour
+    t = rootOf(t);
     let h = 7;
     for (const c of t) h = (h * 31 + c.codePointAt(0)) % 9973;
     return { story: 4, home: 1, journal: 0, letters: 3, travel: 2, words: 5, character: 6 }[t] ?? h % 7;
@@ -525,7 +531,7 @@ const il = (s) =>
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/\*([^*\s][^*]*)\*/g, '<em>$1</em>')
     .replace(/\[\[([^\]]+)\]\]/g, '<span class="lk" role="link" tabindex="0" data-l="$1">$1</span>')
-    .replace(/(^|\s)#([\p{L}\p{N}_-]+)/gu, '$1<span class="hs">#$2</span>');
+    .replace(HTAG, '$1<span class="hs">#$2</span>');
 function md(b) {
   const o = [];
   let L = null,
@@ -747,9 +753,10 @@ const VS = [
   ['notes', 'Notes'],
   ['index', 'Index'],
   ['map', 'Map'],
+  ['stats', 'Stats'],
 ];
 function chrome() {
-  const at = allTags();
+  const at = treeTags();
   $('navs').innerHTML =
     VS.map(
       ([v, l]) =>
@@ -758,9 +765,11 @@ function chrome() {
   $('tags').innerHTML = sideTags(at);
   $('mt').innerHTML =
     `<button data-a="all" aria-pressed="${!tag && !(view === 'index' && loose)}">Everything</button>` +
-    at.map(([t]) => `<button data-t="${esc(t)}" aria-pressed="${tag === t}">${esc(t)}</button>`).join('');
+    barTags(at)
+      .map((t) => `<button data-t="${esc(t)}" aria-pressed="${tag === t}">${esc(barName(t))}</button>`)
+      .join('');
   $('bot').innerHTML =
-    `<button data-v="notes" aria-label="Notes" ${view === 'notes' ? 'aria-current="page"' : ''}>${ico('notes')}Notes</button><button data-v="index" aria-label="Index" ${view === 'index' ? 'aria-current="page"' : ''}>${ico('index')}Index</button><button data-v="map" aria-label="Map" ${view === 'map' ? 'aria-current="page"' : ''}>${ico('map')}Map</button><button class="talk" data-a="talk" aria-label="Talk to make a note">${ico('mic')}</button><button class="pn" data-a="write" aria-haspopup="menu" aria-label="Write. Hold for a quick note">${ico('pen')}</button>`;
+    `<button data-v="notes" aria-label="Notes" ${view === 'notes' ? 'aria-current="page"' : ''}>${ico('notes')}Notes</button><button data-v="index" aria-label="Index" ${view === 'index' ? 'aria-current="page"' : ''}>${ico('index')}Index</button><button data-v="map" aria-label="Map" ${view === 'map' ? 'aria-current="page"' : ''}>${ico('map')}Map</button><button data-v="stats" aria-label="Statistics" ${view === 'stats' ? 'aria-current="page"' : ''}>${ico('stats')}Stats</button><button class="talk" data-a="talk" aria-label="Talk to make a note">${ico('mic')}</button><button class="pn" data-a="write" aria-haspopup="menu" aria-label="Write. Hold for a quick note">${ico('pen')}</button>`;
 }
 function draw0() {
   wt++;
@@ -792,6 +801,7 @@ function draw0() {
   } else if (view === 'index') index(L);
   else if (view === 'trash') trash();
   else if (view === 'cols') cols();
+  else if (view === 'stats') stats(L);
   else map(L);
   fltDraw(L);
   if (SEL.size) selPaint();
@@ -901,7 +911,7 @@ function index(L) {
       ns = ord(tag ? L : L.filter((n) => kind(n) === gf)),
       ti = tag || K[1];
     v.innerHTML =
-      `<div class="ih" style="${tag ? col(tag) : ''}"><button class="ic" data-a="up" aria-label="Back to the whole index">${ico('back')}</button><h2 dir="auto">${esc(ti)}</h2><small>${ns.length} ${ns.length === 1 ? 'note' : 'notes'}</small></div><div class="sb" role="group" aria-label="Order">${[
+      `<div class="ih" style="${tag ? col(tag) : ''}"><button class="ic" data-a="up" aria-label="${tag.includes('/') ? 'Back to ' + esc(upOf(tag)) : 'Back to the whole index'}">${ico('back')}</button><h2 dir="auto">${tag ? pathName(tag) : esc(ti)}</h2><small>${ns.length} ${ns.length === 1 ? 'note' : 'notes'}</small>${tag && !yr(tag) ? '<button class="tb8 tmv" data-a="tagmove">Rename or move</button>' : ''}</div>${tag ? innerTags(L) : ''}<div class="sb" role="group" aria-label="Order">${[
         ['at', 'Last edited'],
         ['c', 'Created'],
         ['t', 'A to Z'],
@@ -967,9 +977,9 @@ function index(L) {
       `<div class="az">${[...m].map(([c, ns]) => `<section><h3 dir="auto">${esc(c)}</h3>${ns.map((n) => `<button class="ln ${on(n)}" data-f="${esc(n.id)}" data-n="${esc(n.id)}"><i style="${ncol(n)}"></i><span dir="auto">${esc(name(n))}</span></button>`).join('')}</section>`).join('')}</div>`;
     return;
   }
-  const G = allTags()
-    .filter((x) => !yr(x[0]))
-    .map(([t]) => [t, L.filter((n) => tagsOf(n).includes(t))])
+  const G = treeTags()
+    .filter((x) => !yr(x[0]) && !x[0].includes('/'))
+    .map(([t]) => [t, L.filter((n) => inTag(n, t))])
     .filter((g) => g[1].length);
   v.innerHTML =
     head +
@@ -1080,12 +1090,7 @@ $('so').addEventListener('click', (e) => {
 $('so').addEventListener('keydown', (e) => {
   if (e.target.id === 'son' && e.key === 'Enter') {
     e.preventDefault();
-    const v = e.target.value
-      .trim()
-      .replace(/^#/, '')
-      .toLowerCase()
-      .replace(/\s+/g, '-')
-      .replace(/[^\p{L}\p{N}_-]/gu, '');
+    const v = tagf(e.target.value);
     if (v) soGo(v);
   }
 });
@@ -1106,7 +1111,7 @@ const plain = (n) => (n.t + '. ' + n.b).replace(/\[\[|\]\]|[*`#>]/g, ' ');
 function terms(L) {
   const M = new Map(),
     own = new Set([
-      ...allTags().map((t) => stem(t[0])),
+      ...allTags().flatMap((t) => t[0].split('/').map(stem)),
       ...N.filter((n) => n.t && !/^Voice note, /.test(n.t)).flatMap((n) =>
         (n.t.toLowerCase().match(/\p{L}{4,}/gu) || []).map(stem),
       ),
@@ -1166,7 +1171,7 @@ const KND = new Set(
 function themes(L) {
   const m = new Map();
   L.forEach((n) =>
-    tagsOf(n).forEach((t) => {
+    new Set(tagsOf(n).map(rootOf)).forEach((t) => {
       if (/^(19|20)\d\d$/.test(t)) return;
       m.has(t) ? m.get(t).push(n) : m.set(t, [n]);
     }),
@@ -1392,12 +1397,12 @@ function map(L0) {
   const v = $('v');
   v.innerHTML = `<div class="mg"><section class="mapw"><div class="mtr" id="mtr" role="group" aria-label="Where you are on the map"></div><div class="mks" id="mks" role="group" aria-label="Show only one kind"></div><div id="mapbox"><svg id="ml" aria-hidden="true"></svg><div id="mn"></div></div><div class="mys" id="mys" role="group" aria-label="Show only one year"></div></section><aside id="ms" aria-live="polite"></aside></div>`;
   const sm = $('mapbox').clientWidth < 620;
-  if (mkf && !L0.some((n) => tagsOf(n).includes(mkf))) mkf = '';
+  if (mkf && !L0.some((n) => inTag(n, mkf))) mkf = '';
   if (myf && !L0.some((n) => yrOf(n) === myf)) myf = 0;
   const bars = () => {
     const ky = L0.filter((n) => !myf || yrOf(n) === myf),
-      yk = L0.filter((n) => !mkf || tagsOf(n).includes(mkf)),
-      kc = KF.map((k) => [k, ky.filter((n) => tagsOf(n).includes(k)).length]).filter(
+      yk = L0.filter((n) => !mkf || inTag(n, mkf)),
+      kc = KF.map((k) => [k, ky.filter((n) => inTag(n, k)).length]).filter(
         (x) => x[1] || x[0] === mkf,
       ),
       K = $('mks');
@@ -1805,7 +1810,7 @@ function map(L0) {
       );
   };
   const filt = () => {
-    Lf = L0.filter((n) => (!mkf || tagsOf(n).includes(mkf)) && (!myf || yrOf(n) === myf));
+    Lf = L0.filter((n) => (!mkf || inTag(n, mkf)) && (!myf || yrOf(n) === myf));
     I = insight(Lf);
     if (
       (msel && msel[0] === 't' && !I.tags.some((x) => x.t === msel.slice(2))) ||
@@ -1992,6 +1997,7 @@ function ed() {
   $('ed').dataset.hue = khue(n);
   $('ed').dataset.top = n.lk ? '' : ktop(n);
   $('es').textContent = wst8(n);
+  $('erd').hidden = RND !== n.id;
   $('ei').style.color = n.pin ? 'var(--go)' : '';
   $('ei').setAttribute('aria-pressed', !!n.pin);
   $('ep').hidden = write;
@@ -2000,7 +2006,7 @@ function ed() {
   $('em').innerHTML =
     shotsHtml(n) +
     (n.audio
-      ? `<div class="au"><audio controls src="${esc(snd(n))}"></audio>${GK ? (TQ.some((x) => x.id === n.id) ? '<p class="smp tw8">' + (navigator.onLine ? 'Writing it down' : 'Waits for internet') + '</p>' : plainOld(n.b) ? '<button class="b tw8" data-a="totext">Turn into text</button>' : '<button class="b tw8" data-a="again">Write it out again</button>') : '<button class="b tw8" data-a="toai">Write it out with AI</button>'}</div>`
+      ? `<div class="au"><audio controls src="${esc(snd(n))}"></audio>${ears() ? (TQ.some((x) => x.id === n.id) ? '<p class="smp tw8" id="twp">' + esc(earSays(n)) + '</p>' : plainOld(n.b) ? '<button class="b tw8" data-a="totext">Turn into text</button>' : '<button class="b tw8" data-a="again">Write it out again</button>') : '<button class="b tw8" data-a="toai">Write it out with AI</button>'}</div>`
       : '');
   $('tg').innerHTML =
     g
@@ -2010,7 +2016,7 @@ function ed() {
       )
       .join('') +
     '<input id="gi" list="gl" placeholder="Add a tag" aria-label="Add a tag" autocomplete="off"><datalist id="gl">' +
-    allTags()
+    treeTags()
       .map(([t]) => `<option value="${esc(t)}">`)
       .join('') +
     '</datalist>';
@@ -2548,7 +2554,8 @@ const A = {
   up: () => {
     loose = false;
     gf = null;
-    tag = '';
+    // From an inner tag, back goes to the one around it
+    tag = upOf(tag);
     draw();
   },
   all: () => {
@@ -2668,7 +2675,7 @@ function press(e) {
     x.focus();
   } else if (d.g) {
     cur.g = cur.g.filter((t) => t !== d.g);
-    cur.b = cur.b.replace(/(^|\s)#([\p{L}\p{N}_-]+)/gu, (m, a, t) => (t.toLowerCase() === d.g ? a + t : m));
+    cur.b = cur.b.replace(HTAG, (m, a, t) => (t.toLowerCase() === d.g ? a + t : m));
     $('ex').value = cur.b;
     touch();
     ed();
@@ -2698,12 +2705,7 @@ document.addEventListener('keydown', (e) => {
   }
   if (t.id === 'gi' && (e.key === 'Enter' || e.key === ',')) {
     e.preventDefault();
-    const v = t.value
-      .trim()
-      .replace(/^#/, '')
-      .toLowerCase()
-      .replace(/\s+/g, '-')
-      .replace(/[^\p{L}\p{N}_-]/gu, '');
+    const v = tagf(t.value);
     if (v && !cur.g.includes(v)) {
       cur.g.push(v);
       touch();
@@ -2724,6 +2726,10 @@ document.addEventListener('keydown', (e) => {
     if (e.key === '/') {
       e.preventDefault();
       $('q').focus();
+    }
+    if (e.key === 'r' && !e.altKey) {
+      e.preventDefault();
+      A.random();
     }
   }
 });
@@ -3535,7 +3541,7 @@ const CUR = ':scope>[aria-current=page],:scope>[aria-pressed=true]',
     for (const id of ['navs', 'tags', 'bot']) pill($(id), $(id).querySelector(CUR), id);
     const s = $('v').querySelector('.sb');
     if (s) {
-      const k = 'sb' + (s.querySelector('[data-gb]') ? 'g' : 's');
+      const k = 'sb' + (s.querySelector('[data-gb]') ? 'g' : s.querySelector('[data-sp]') ? 'p' : 's');
       if (k !== PP.sb) delete PP[k];
       PP.sb = k;
       pill(s, s.querySelector(CUR), k);
@@ -4054,7 +4060,9 @@ const unq = (s) => {
       .trim()
       .toLowerCase()
       .replace(/\s+/g, '-')
-      .replace(/[^\p{L}\p{N}_/-]/gu, '');
+      .replace(/[^\p{L}\p{N}_/-]/gu, '')
+      .replace(/\/{2,}/g, '/')
+      .replace(/^\/|\/$/g, '');
 function fromText(txt, fn) {
   const o = { t: bare(fn), b: '', g: [], fm: '' };
   txt = txt.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
@@ -6019,7 +6027,7 @@ const terms8 = () => norm8(q).split(/\s+/).filter(Boolean),
             ? /^\s*[-*] \[/m.test(n.b)
             : fk === '@lock'
               ? !!n.lk
-              : tagsOf(n).includes(fk)));
+              : inTag(n, fk)));
 let TM = [];
 function seek8(P, ask = q) {
   let w = norm8(ask).split(/\s+/).filter(Boolean);
@@ -6043,7 +6051,7 @@ function seek8(P, ask = q) {
   }
   return L.sort((a, b) => b.at - a.at);
 }
-const hits = () => seek8(N.filter((n) => (!tag || tagsOf(n).includes(tag)) && flt8(n)));
+const hits = () => seek8(N.filter((n) => (!tag || inTag(n, tag)) && flt8(n)));
 const lit8 = (s) => {
   let o = '',
     i = 0;
@@ -6082,7 +6090,7 @@ function fltDraw(L) {
       (on || document.activeElement === $('q') || e.contains(document.activeElement));
   e.hidden = !show;
   if (!show) return;
-  const have = new Set(N.flatMap((n) => tagsOf(n))),
+  const have = new Set(N.flatMap((n) => tagsOf(n).map(rootOf))),
     ys = [...new Set(N.map((n) => new Date(made(n)).getFullYear()))].sort((a, b) => b - a),
     op = (v, l, s) =>
       `<option value="${esc(v)}" ${String(s) === String(v) ? 'selected' : ''}>${esc(l)}</option>`,
@@ -6270,6 +6278,43 @@ $('look').addEventListener('change', (e) => {
     draw();
   }
 });
+/* Opens any note, to see what is there. Goes through all of them before one comes back. */
+let RND = '',
+  RBAG = [],
+  RKEY = '';
+A.random = () => {
+  // With a tag or a search on, it picks from those notes
+  const P = (view === 'notes' || view === 'index' ? hits() : N).filter((n) => !n.lk && real(n)),
+    k = [tag, q, fk, fy].join('|'),
+    ok = new Map(P.map((n) => [n.id, n]));
+  if (k !== RKEY) RBAG = [];
+  RKEY = k;
+  RBAG = RBAG.filter((id) => ok.has(id));
+  if (!RBAG.length) RBAG = [...ok.keys()];
+  if (cur && RBAG.length > 1) RBAG = RBAG.filter((id) => id !== cur.id);
+  if (!RBAG.length) {
+    toast(N.length ? 'No notes to pick from here.' : 'No notes yet.');
+    return;
+  }
+  const [id] = RBAG.splice(Math.floor(Math.random() * RBAG.length), 1);
+  if (cur && cur.id === id) {
+    toast('This is the only note here.');
+    return;
+  }
+  RND = id;
+  const was = $('ed').open;
+  open(ok.get(id), false);
+  if (was)
+    an(
+      $('ed').querySelector('.eb'),
+      [
+        { opacity: 0, transform: 'translateY(10px)' },
+        { opacity: 1, transform: 'none' },
+      ],
+      { duration: 260 },
+    );
+};
+$('ed').addEventListener('close', () => (RND = ''));
 /* More than one photo in a note. The first stays in n.img, the others are listed in n.im. */
 const PU = new Map(),
   PUL = new Set(),
@@ -9091,21 +9136,28 @@ function sideNav() {
 }
 function sideTags(at) {
   if (!at.length) return '';
-  const row = ([t, c], s) =>
-      `<button draggable="true" ${typeof s === 'string' ? `data-in="${esc(s)}"` : ''} data-t="${esc(t)}" aria-pressed="${tag === t}" style="--c:var(--c${hue(t)})"><i></i><em dir="auto">${esc(t)}</em><span>${c}</span></button>`,
+  const row = ([t, c], s, top = t) => {
+      const K = kidsOf(at, t),
+        open = K.length && (FO['t/' + t] || under(tag, t)),
+        d = t.split('/').length - top.split('/').length;
+      return (
+        `<button draggable="true" ${typeof s === 'string' ? `data-in="${esc(s)}"` : ''} data-t="${esc(t)}" aria-pressed="${tag === t}" ${K.length ? `aria-expanded="${!!open}"` : ''} title="${esc(t)}" style="--c:var(--c${hue(t)});--d:${d}"><i></i><em dir="auto">${esc(d ? endOf(t) : t)}</em>${K.length ? `<b class="tfo" data-tfold="${esc(t)}" aria-hidden="true"></b>` : ''}<span>${c}</span></button>` +
+        (open ? K.map((k) => row(k, s, top)).join('') : '')
+      );
+    },
     S8 = secLive(),
     IN = new Set(S8.flatMap((s) => s.tags)),
-    fr = at.filter((x) => !IN.has(x[0])),
+    fr = at.filter((x) => !IN.has(x[0]) && !x[0].includes('/')),
     K = fr.filter((x) => KND.has(x[0])),
     Y = fr.filter((x) => yr(x[0])),
     P = fr.filter((x) => !KND.has(x[0]) && !yr(x[0]));
   if (FO.az) P.sort((a, b) => a[0].localeCompare(b[0]));
   const sec = (k, l, L, max, x) => {
       if (!L.length) return '';
-      let S = FO[k] ? L : L.filter((r) => r[0] === tag),
+      let S = FO[k] ? L : L.filter((r) => holds(r[0], tag)),
         more = '';
       if (FO[k] && max && L.length > max + 2) {
-        if (!FO.all) S = L.filter((r, i) => i < max || r[0] === tag);
+        if (!FO.all) S = L.filter((r, i) => i < max || holds(r[0], tag));
         more = `<button class="fmo" data-fall>${FO.all ? 'Show fewer' : `Show all ${L.length}`}</button>`;
       }
       return foldH(k, l, L.length, FO[k] ? x : '', 'x') + S.map((r) => row(r, 'x')).join('') + more;
@@ -9113,7 +9165,7 @@ function sideTags(at) {
     mine = S8.map((s) => {
       const k = 'u' + s.id;
       if (FO[k] === undefined) FO[k] = 1;
-      const L = at.filter((x) => s.tags.includes(x[0]));
+      const L = at.filter((x) => s.tags.includes(x[0]) && !s.tags.some((y) => under(x[0], y)));
       return (
         foldH(
           k,
@@ -9122,7 +9174,7 @@ function sideTags(at) {
           `<button class="fed" data-sec="${esc(s.id)}" aria-label="Edit ${esc(s.name)}">Edit</button>`,
           s.id,
         ) +
-        (FO[k] ? (L.length ? L : []) : L.filter((r) => r[0] === tag)).map((r) => row(r, s.id)).join('') +
+        (FO[k] ? (L.length ? L : []) : L.filter((r) => holds(r[0], tag))).map((r) => row(r, s.id)).join('') +
         (FO[k] && !L.length ? `<p class="fem">Drag tags here, or press Edit.</p>` : '')
       );
     }).join('');
@@ -9143,6 +9195,12 @@ function sideTags(at) {
   );
 }
 document.querySelector('nav').addEventListener('click', (e) => {
+  const f = e.target.closest('[data-tfold]');
+  if (f) {
+    e.stopPropagation();
+    tagFold(f.dataset.tfold);
+    return;
+  }
   const b = e.target.closest('[data-fold],[data-fall],[data-faz]');
   if (!b) return;
   e.stopPropagation();
@@ -9157,6 +9215,173 @@ document.querySelector('nav').addEventListener('click', (e) => {
   const x = document.querySelector('nav ' + s);
   x && x.focus({ preventScroll: true });
 });
+/* Tags inside tags, written with a slash: story/novel is inside story. Opening a tag shows everything inside it too. */
+const rootOf = (t) => t.split('/')[0],
+  endOf = (t) => t.slice(t.lastIndexOf('/') + 1),
+  upOf = (t) => (t.includes('/') ? t.slice(0, t.lastIndexOf('/')) : ''),
+  under = (t, top) => t.startsWith(top + '/'),
+  holds = (top, t) => t === top || under(t, top),
+  inTag = (n, t) => tagsOf(n).some((x) => holds(t, x)),
+  // story/novel/ideas gives story, story/novel and itself
+  chain = (t) => t.split('/').map((_, i, a) => a.slice(0, i + 1).join('/'));
+// Like allTags, with the tags around the others added, each counting all the notes inside it
+const treeTags = () => {
+  const m = new Map();
+  N.forEach((n) => new Set(tagsOf(n).flatMap(chain)).forEach((t) => m.set(t, (m.get(t) || 0) + 1)));
+  return [...m].sort(
+    (a, b) => yr(a[0]) - yr(b[0]) || (yr(a[0]) ? b[0] - a[0] : b[1] - a[1] || (a[0] < b[0] ? -1 : 1)),
+  );
+};
+const kidsOf = (at, t) => at.filter((x) => upOf(x[0]) === t);
+// The row of tags on a phone: the outer ones, and the way down to the open one
+const barTags = (at) => {
+  const o = [],
+    go = (t) => {
+      o.push(t);
+      if (tag && holds(t, tag)) kidsOf(at, t).forEach((x) => go(x[0]));
+    };
+  at.filter((x) => !x[0].includes('/')).forEach((x) => go(x[0]));
+  return o;
+};
+const barName = (t) => (t.includes('/') ? '/ ' + endOf(t) : t);
+const pathName = (t) =>
+  chain(t)
+    .map((x) => (x === t ? esc(endOf(x)) : `<button class="tup" data-t="${esc(x)}">${esc(endOf(x))}</button>`))
+    .join('<span class="tsl">/</span>');
+function innerTags(L) {
+  const m = new Map();
+  L.forEach((n) =>
+    new Set(
+      tagsOf(n)
+        .filter((t) => under(t, tag))
+        .map((t) => tag + '/' + t.slice(tag.length + 1).split('/')[0]),
+    ).forEach((t) => m.set(t, (m.get(t) || 0) + 1)),
+  );
+  return m.size
+    ? `<div class="chips tin" role="group" aria-label="Tags inside ${esc(tag)}">${[...m]
+        .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
+        .map(
+          ([t, c]) =>
+            `<button class="chip" style="${col(t)}" data-t="${esc(t)}">${esc(endOf(t))}<small>${c}</small></button>`,
+        )
+        .join('')}</div>`
+    : '';
+}
+function tagFold(t) {
+  const k = 't/' + t;
+  // The open tag keeps its own way in sight, so closing around it also leaves it
+  if (tag && under(tag, t)) {
+    delete FO[k];
+    tag = t;
+    draw();
+  } else FO[k] ? delete FO[k] : (FO[k] = 1);
+  ls('leaves-fold', JSON.stringify(FO));
+  chrome();
+  marks();
+}
+document.querySelector('nav').addEventListener('keydown', (e) => {
+  const b = e.target.closest('[data-t][aria-expanded]');
+  if (!b || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
+  if ((b.getAttribute('aria-expanded') === 'true') === (e.key === 'ArrowRight')) return;
+  e.preventDefault();
+  const t = b.dataset.t;
+  tagFold(t);
+  const x = [...document.querySelectorAll('#tags [data-t]')].find((y) => y.dataset.t === t);
+  x && x.focus({ preventScroll: true });
+});
+/* Rename a tag, or put it inside another one. Everything inside it comes along. */
+let TMV = '';
+const tmTo = () => tagf($('tmi').value);
+function tmDraw() {
+  const to = tmTo(),
+    at = treeTags(),
+    c = N.filter((n) => !n.lk && inTag(n, TMV)).length,
+    P = at.map((x) => x[0]).filter((t) => !yr(t) && !holds(TMV, t));
+  $('tmc').innerHTML =
+    (TMV.includes('/') ? `<button class="chip" data-tp="">On its own</button>` : '') +
+    P.slice(0, 40)
+      .map(
+        (t) =>
+          `<button class="chip" style="${col(t)}" data-tp="${esc(t)}" aria-pressed="${upOf(to) === t}">${esc(t)}</button>`,
+      )
+      .join('');
+  $('tmp').textContent = !to
+    ? 'Type a name.'
+    : under(to, TMV)
+      ? 'A tag can’t go inside itself.'
+      : to === TMV
+        ? ''
+        : `${plu(c, 'note')} will change.` + (at.some((x) => x[0] === to) ? ` “${to}” exists already, so they become one tag.` : '');
+  $('tm8').querySelector('[data-tm=ok]').disabled = !to || to === TMV || under(to, TMV);
+}
+A.tagmove = () => {
+  TMV = tag;
+  $('tmi').value = tag;
+  tmDraw();
+  $('tm8').showModal();
+};
+$('tmi').oninput = tmDraw;
+$('tmi').onkeydown = (e) => {
+  if (e.key === 'Enter' && !e.isComposing) {
+    e.preventDefault();
+    tmGo();
+  }
+};
+$('tm8').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const b = e.target.closest('button');
+  if (e.target === $('tm8') || (b && b.dataset.tm === 'x')) $('tm8').close();
+  else if (b && b.dataset.tm === 'ok') tmGo();
+  else if (b && b.dataset.tp !== undefined) {
+    const e0 = endOf(tmTo() || TMV);
+    $('tmi').value = b.dataset.tp ? b.dataset.tp + '/' + e0 : e0;
+    tmDraw();
+  }
+});
+function tmGo() {
+  const from = TMV,
+    to = tmTo();
+  if (!to || holds(from, to)) return;
+  const mv = (t) => (holds(from, t) ? to + t.slice(from.length) : t),
+    uni = (L) => [...new Set(L.map(mv))],
+    was = [];
+  for (const n of N) {
+    if (n.lk || !inTag(n, from)) continue;
+    const o = { n, g: n.g, b: n.b };
+    n.g = uni(n.g);
+    n.b = n.b.replace(HTAG, (m, a, t) => (holds(from, t.toLowerCase()) ? a + '#' + mv(t.toLowerCase()) : m));
+    o.g2 = n.g.join();
+    o.b2 = n.b;
+    was.push(o);
+  }
+  const S0 = secLive()
+      .filter((s) => s.tags.some((t) => holds(from, t)))
+      .map((s) => [s, s.tags]),
+    show = () => {
+      save();
+      if (cur && $('ed').open) {
+        $('ex').value = cur.b;
+        ed();
+      }
+      draw();
+    };
+  S0.forEach(([s]) => (s.tags = uni(s.tags)));
+  tag = to;
+  $('tm8').close();
+  show();
+  if (S0.length) secSave(...S0.map((x) => x[0]));
+  toast(`${plu(was.length, 'note')} moved to ${to}`, () => {
+    // Only notes nobody touched since then go back
+    was.forEach((o) => {
+      if (o.n.g.join() === o.g2) o.n.g = o.g;
+      if (o.n.b === o.b2) o.n.b = o.b;
+    });
+    S0.forEach(([s, t]) => (s.tags = t));
+    tag = from;
+    show();
+    if (S0.length) secSave(...S0.map((x) => x[0]));
+  });
+}
 /* Your own sections: a name and the tags you put under it. Kept in the collections file, so every device has them. */
 let SEC = [],
   SED = null;
@@ -9228,7 +9453,7 @@ function secDraw() {
   const w = tagf($('sci').value),
     live = secLive(),
     i = live.indexOf(SED),
-    at = allTags().filter((x) => !yr(x[0]) || w),
+    at = treeTags().filter((x) => !yr(x[0]) || w),
     L = [...at.filter((x) => SED.tags.includes(x[0])), ...at.filter((x) => !SED.tags.includes(x[0]))].filter(
       (x) => !w || x[0].includes(w),
     );
@@ -9277,7 +9502,7 @@ $('sc8').addEventListener('click', (e) => {
     SED.ed = 1;
     const y = $('scc').scrollTop;
     b.setAttribute('aria-pressed', !on);
-    b.querySelector('small').textContent = allTags().find((z) => z[0] === t)[1];
+    b.querySelector('small').textContent = treeTags().find((z) => z[0] === t)[1];
     $('scc').scrollTop = y;
   } else if (x === 'up' || x === 'down') {
     const L = secLive(),
@@ -9385,6 +9610,253 @@ function pockets(G) {
   const R = G.filter((g) => !used.has(g[0]));
   return h + (R.length ? `<div class="ish"><h3>Everything else</h3></div>${P(R)}` : '') + add;
 }
+/* Statistics: what is in the notes, in numbers. Counted here on the device, each time the page opens.
+   Words count on the day the note was made, because that is the only day every note has. */
+let SPR = ls('leaves-stats') || 'y';
+const wc = (n) => {
+    if (n._wb !== n.b) {
+      n._wb = n.b;
+      n._wc = words(n);
+    }
+    return n._wc;
+  },
+  num = (x) => Math.round(x).toLocaleString('en-US'),
+  short8 = (x) => (x >= 1e6 ? +(x / 1e6).toFixed(1) + 'M' : x >= 1e4 ? Math.round(x / 1e3) + 'k' : num(x)),
+  long8 = (s) => {
+    const m = Math.round(s / 60);
+    return m < 1 ? s + ' sec' : m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min';
+  },
+  day0 = (t) => new Date(t).setHours(0, 0, 0, 0),
+  // Notes from another app often have a date without a time, which would all count as midnight
+  timed = (n) => {
+    const t = made(n);
+    return t % D !== 0 && t !== day0(t);
+  };
+// Columns with one line of words above them, which says what you point at, tap or reach with the arrow keys
+const cols8 = (title, rest, C, cls = '') => {
+  const m = Math.max(1, ...C.map((c) => c.v));
+  return `<section class="sx ${cls}"><h3>${title}</h3><p class="sro" data-rest="${esc(rest)}">${esc(rest)}</p><div class="sco" tabindex="0" role="group" aria-label="${title}. Use the arrow keys to go through them.">${C.map(
+    (c) =>
+      `<span data-say="${esc(c.say)}"><i style="height:${c.v ? Math.max(3, (c.v / m) * 100).toFixed(1) : 0}%"></i></span>`,
+  ).join('')}</div><div class="sla" aria-hidden="true">${C.map((c) => `<span>${c.l || ''}</span>`).join('')}</div></section>`;
+};
+const rows8 = (title, R, cls = '') => {
+  const m = Math.max(1, ...R.map((r) => r[1]));
+  return R.length
+    ? `<section class="sx ${cls}"><h3>${title}</h3>${R.map(([t, c]) => `<button class="sr8" data-st8="${esc(t)}"><b dir="auto">${esc(t)}</b><i><u style="width:${Math.max(1.5, (c / m) * 100).toFixed(1)}%"></u></i><small>${num(c)}</small></button>`).join('')}</section>`
+    : '';
+};
+const best = (C, f) => {
+  const b = C.reduce((a, c) => (c.v > a.v ? c : a), C[0]);
+  return b && b.v ? f(b) : '';
+};
+function stats(L0) {
+  const v = $('v'),
+    ALL = L0.filter((n) => !n.lk && real(n)),
+    locked = L0.filter((n) => n.lk).length,
+    now = new Date(),
+    Y = now.getFullYear(),
+    today = day0(now),
+    // 29 days back by the calendar, since a day with a clock change is not 24 hours
+    d30 = +new Date(Y, now.getMonth(), now.getDate() - 29),
+    L = ALL.filter((n) =>
+      SPR === '30' ? made(n) >= d30 : SPR === 'y' ? new Date(made(n)).getFullYear() === Y : true,
+    ),
+    head = `<div class="sb" role="group" aria-label="Which notes to count">${[
+      ['30', '30 days'],
+      ['y', 'This year'],
+      ['all', 'All time'],
+    ]
+      .map(([k, l]) => `<button data-sp="${k}" aria-pressed="${SPR === k}">${l}</button>`)
+      .join('')}</div>`,
+    only =
+      L0.length < N.length
+        ? `<p class="smp son">Counting only ${tag ? `notes in ${esc(tag)}` : 'the notes you searched for'}${tag && (q || fk || fy) ? ' that match your search' : ''}. <button data-a="scount">Count all</button></p>`
+        : '';
+  if (!L.length) {
+    v.innerHTML = `<div class="stv">${head}${only}<div class="none">${ALL.length ? 'No notes from this time.' : 'Statistics show up here once you have written something.'}</div></div>`;
+    return;
+  }
+  const W = L.reduce((s, n) => s + wc(n), 0),
+    days = new Map();
+  L.forEach((n) => {
+    const d = day0(made(n));
+    days.has(d) ? days.get(d).push(n) : days.set(d, [n]);
+  });
+  const V = L.filter((n) => n.audio),
+    sec = V.reduce((s, n) => s + (n.sec || 0), 0),
+    tile = (b, l) => `<div><b>${b}</b><span>${l}</span></div>`,
+    tiles = `<div class="sti">${tile(num(L.length), L.length === 1 ? 'note' : 'notes')}${tile(num(W), W === 1 ? 'word' : 'words')}${tile(num(days.size), days.size === 1 ? 'day with a new note' : 'days with a new note')}${sec ? tile(long8(sec), `in ${plu(V.length, 'recording')}`) : tile(num(W / L.length), 'words per note on average')}</div>`;
+  // Words over time: days, months or years, whichever leaves columns wide enough to touch
+  const first = new Date(Math.min(...L.map(made))),
+    B = [];
+  const mon = (d, o) => d.toLocaleDateString('en-GB', o);
+  if (SPR === '30')
+    for (let i = 0; i < 30; i++) {
+      const d = new Date(Y, now.getMonth(), now.getDate() - 29 + i);
+      B.push({ a: +d, l: i % 7 === 1 ? dmy(+d) : '', nm: mon(d, { weekday: 'long', day: 'numeric', month: 'long' }) });
+    }
+  else {
+    const y0 = first.getFullYear(),
+      m0 = SPR === 'y' ? 0 : first.getMonth(),
+      last = Math.max(Y * 12 + now.getMonth(), ...L.map((n) => new Date(made(n)).getFullYear() * 12 + new Date(made(n)).getMonth())),
+      k = last - (y0 * 12 + m0) + 1;
+    if (SPR === 'all' && k > 30)
+      for (let y = y0; y <= Math.floor(last / 12); y++) {
+        const span = Math.floor(last / 12) - y0 + 1,
+          every = Math.ceil(span / 10);
+        B.push({ a: +new Date(y, 0, 1), l: (y - y0) % every ? '' : span > 6 ? "'" + String(y).slice(2) : y, nm: String(y) });
+      }
+    else
+      for (let i = 0; i < (SPR === 'y' ? 12 : k); i++) {
+        const d = new Date(y0, m0 + i, 1),
+          every = Math.ceil((SPR === 'y' ? 12 : k) / 12);
+        B.push({ a: +d, l: i % every ? '' : mon(d, { month: 'narrow' }), nm: mon(d, { month: 'long', year: 'numeric' }) });
+      }
+  }
+  B.forEach((b) => {
+    b.v = 0;
+    b.c = 0;
+  });
+  L.forEach((n) => {
+    let i = B.length - 1;
+    while (i > 0 && B[i].a > made(n)) i--;
+    B[i].v += wc(n);
+    B[i].c++;
+  });
+  B.forEach((b) => (b.say = `${b.nm}: ${plu2(b.v, 'word')} in ${plu2(b.c, 'note')}`));
+  // The last year as a calendar, one square for a day
+  const from = new Date(Y, now.getMonth(), now.getDate() - 364);
+  from.setDate(from.getDate() - from.getDay());
+  const cal = new Map();
+  ALL.forEach((n) => {
+    const d = day0(made(n));
+    cal.set(d, (cal.get(d) || 0) + 1);
+  });
+  let cells = '',
+    mths = '',
+    x = 0,
+    pm = -1,
+    lx = -9,
+    in12 = 0,
+    d12 = 0;
+  for (let i = 0; ; i++) {
+    const d = new Date(from.getFullYear(), from.getMonth(), from.getDate() + i),
+      t = +d,
+      r = d.getDay();
+    if (t > today) break;
+    x = Math.floor(i / 7);
+    const c = cal.get(t) || 0;
+    in12 += c;
+    d12 += c ? 1 : 0;
+    if (r === 0 && d.getMonth() !== pm) {
+      if (x - lx > 2) {
+        mths += `<text x="${x * 14}" y="9">${mon(d, { month: 'short' })}</text>`;
+        lx = x;
+      }
+      pm = d.getMonth();
+    }
+    cells += `<rect x="${x * 14}" y="${16 + r * 14}" width="11" height="11" rx="3" class="q${c > 5 ? 4 : c > 2 ? 3 : c > 1 ? 2 : c}" data-say="${mon(d, { weekday: 'short' })} ${dmy(t, 1)}: ${c ? plu(c, 'note') : 'nothing'}"/>`;
+  }
+  const cr = `${plu2(in12, 'note')} on ${plu2(d12, 'day')}`,
+    cala = in12
+      ? `<section class="sx wide"><h3>The last 12 months</h3><p class="sro" data-rest="${cr}">${cr}</p><div class="scal"><svg viewBox="0 0 ${x * 14 + 12} 114" style="width:${x * 14 + 12}px;height:114px" role="img" aria-label="Calendar of days with new notes. ${cr}.">${mths}${cells}</svg></div></section>`
+      : '';
+  // When: only notes that know their time
+  const T = L.filter(timed),
+    hr = (h) => new Date(2026, 0, 1, h).toLocaleTimeString('en-US', { hour: 'numeric' }),
+    HR8 = Array.from({ length: 24 }, (_, h) => ({ h, v: 0, l: h % 6 ? '' : hr(h).replace(' ', ' ') })),
+    WD = Array.from({ length: 7 }, (_, i) => ({ v: 0, nm: mon(new Date(2026, 0, 4 + i), { weekday: 'long' }), l: mon(new Date(2026, 0, 4 + i), { weekday: 'short' }) }));
+  T.forEach((n) => HR8[new Date(made(n)).getHours()].v++);
+  L.forEach((n) => WD[new Date(made(n)).getDay()].v++);
+  HR8.forEach((c) => (c.say = `${hr(c.h)} to ${hr((c.h + 1) % 24)}: ${plu2(c.v, 'note')}`));
+  WD.forEach((c) => (c.say = `${c.nm}: ${plu2(c.v, 'note')}`));
+  // Topics and kinds, with everything inside them
+  const tg = new Map();
+  L.forEach((n) =>
+    new Set(
+      tagsOf(n).flatMap((t) => (tag ? (under(t, tag) ? [tag + '/' + t.slice(tag.length + 1).split('/')[0]] : holds(t, tag) ? [] : [rootOf(t)]) : [rootOf(t)])),
+    ).forEach((t) => yr(t) || t === rootOf(tag) || tg.set(t, (tg.get(t) || 0) + 1)),
+  );
+  const S = [...tg].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)),
+    top = (f) => S.filter((s) => f(KND.has(rootOf(s[0])))).slice(0, 8);
+  // Single notes and days that stand out
+  const lng = L.reduce((a, n) => (wc(n) > wc(a) ? n : a)),
+    lnk = L.reduce((a, n) => (joined(n).length > joined(a).length ? n : a)),
+    old = L.reduce((a, n) => (made(n) < made(a) ? n : a)),
+    big = [...days].reduce((a, d) => (d[1].length > a[1].length ? d : a)),
+    vo = V.length ? V.reduce((a, n) => ((n.sec || 0) > (a.sec || 0) ? n : a)) : null,
+    it = (l, n, s) =>
+      `<button class="mr" data-n="${esc(n.id)}"><small>${l}</small><b dir="auto">${esc(name(n))}</b><small>${s}</small></button>`;
+  const out =
+    (wc(lng) > 1 ? it('Longest note', lng, plu2(wc(lng), 'word')) : '') +
+    (joined(lnk).length ? it('Most linked note', lnk, plu(joined(lnk).length, 'link')) : '') +
+    (vo && vo.sec ? it('Longest recording', vo, long8(vo.sec)) : '') +
+    (L.length > 1 ? it(SPR === 'all' ? 'Oldest note' : 'First one', old, dmy(made(old), 1)) : '') +
+    (big[1].length > 1 ? `<p class="mr sbd"><small>Most notes in a day</small><b>${dmy(big[0], 1)}</b><small>${plu(big[1].length, 'note')}</small></p>` : '');
+  v.innerHTML = `<div class="stv">${head}${only}${tiles}<div class="sgr">${cols8(
+    'Words',
+    best(B, (b) => `Most in ${b.nm}: ${plu2(b.v, 'word')}`).replace(/^Most in (\w+day)/, 'Most on $1') || 'No words yet',
+    B,
+    'wide',
+  )}${cala}${
+    T.length > 4
+      ? cols8('Time of day', best(HR8, (b) => `Mostly from ${hr(b.h)} to ${hr((b.h + 1) % 24)}`) + (T.length < L.length ? `. ${plu2(L.length - T.length, 'note')} without a time left out` : ''), HR8)
+      : ''
+  }${L.length > 4 ? cols8('Day of the week', best(WD, (b) => `Mostly on ${b.nm}s`), WD, 'few') : ''}${rows8(tag ? 'Topics with it' : 'Topics', top((k) => !k), 'tall')}${rows8('Kinds', top((k) => k))}${out ? `<section class="sx"><h3>Stands out</h3>${out}</section>` : ''}</div><p class="smp">Words count on the day a note was created.${locked ? ` ${plu2(locked, 'locked note')} left out.` : ''}</p></div>`;
+  const cl = v.querySelector('.scal');
+  if (cl) cl.scrollLeft = cl.scrollWidth;
+}
+const plu2 = (n, a) => num(n) + ' ' + a + (n === 1 ? '' : 's');
+const stSay = (e) => {
+  const s = e && e.closest('.sx');
+  $('v')
+    .querySelectorAll('.sx .on')
+    .forEach((x) => x !== e && x.classList.remove('on'));
+  $('v')
+    .querySelectorAll('.sro')
+    .forEach((p) => {
+      const t = s && s.contains(p) ? e.dataset.say : p.dataset.rest;
+      if (p.textContent !== t) p.textContent = t;
+    });
+  if (e) e.classList.add('on');
+};
+$('v').addEventListener('pointerover', (e) => {
+  if (view !== 'stats' || e.pointerType !== 'mouse') return;
+  stSay(e.target.closest('[data-say]'));
+});
+$('v').addEventListener('pointerleave', () => view === 'stats' && stSay(null));
+$('v').addEventListener('keydown', (e) => {
+  const c = e.target.closest && e.target.closest('.sco');
+  if (!c || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
+  e.preventDefault();
+  const L = [...c.children],
+    i = L.findIndex((x) => x.classList.contains('on')),
+    n = e.key === 'ArrowRight' ? i + 1 : i < 0 ? L.length - 1 : i - 1;
+  c.previousElementSibling.setAttribute('aria-live', 'polite');
+  stSay(L[(n + L.length) % L.length]);
+});
+$('v').addEventListener('click', (e) => {
+  if (view !== 'stats') return;
+  const p = e.target.closest('[data-sp]'),
+    t = e.target.closest('[data-st8]');
+  if (p) {
+    SPR = p.dataset.sp;
+    ls('leaves-stats', SPR);
+    draw();
+  } else if (t) {
+    tag = t.dataset.st8;
+    gf = null;
+    loose = false;
+    go('index');
+  } else stSay(e.target.closest('[data-say]'));
+});
+A.scount = () => {
+  tag = q = fk = '';
+  fy = 0;
+  $('q').value = '';
+  draw();
+};
 /* What the person sees of the sync */
 const waiting = () =>
   SY.folder
@@ -9480,6 +9952,7 @@ let fd = null,
   IM = '';
 const typing = () => {
   const a = document.activeElement;
+  if (a && a.id === 'wlang') return true;
   return a && a.tagName === 'INPUT' && $('syb').contains(a) && a.value;
 };
 addEventListener('beforeinstallprompt', (e) => {
@@ -9509,7 +9982,7 @@ function syDraw() {
   else
     h += `<dl class="kv"><dt>Folder</dt><dd>${esc(SY.folder.name)}</dd><dt>Account</dt><dd>${esc(au.email || '')}</dd>${au.cid ? '<dt>Client ID</dt><dd>Your own</dd>' : ''}<dt>Notes</dt><dd>${N.filter(real).length}</dd></dl><div class="syr">${SY.err === 'nofold' ? '' : B('now', 'Sync now', 1)}${B('pick', 'Change folder')}${B('out', 'Sign out')}</div>`;
   h += `<h3>Bring in notes</h3><p>Choose a zip of Markdown notes, or text files from your device. Notes you already have are skipped.</p><input id="yin" type="file" accept=".zip,.md,.markdown,.txt" multiple hidden>${B('bring', IM || 'Choose files')}`;
-  h += groqUI(B) + alUI(B);
+  h += groqUI(B) + nearUI(B) + alUI(B);
   if (ip)
     h += `<h3>Install the app</h3><p>It gets its own icon and opens without internet.</p>${B('inst', 'Install')}`;
   else if (!homed && /iPad|iPhone|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
@@ -9670,6 +10143,7 @@ $('sy').addEventListener('click', async (e) => {
     paintSync();
     sync();
   } else if (['gon', 'goff', 'gall'].includes(y)) groqDo(y, b);
+  else if (/^w[a-z]+$/.test(y || '')) nearDo(y, b);
   else if (/^al/.test(y || '')) alDo(y);
   else if (y === 'bring') {
     if (!IM) $('yin').click();
@@ -9951,20 +10425,18 @@ function putAgain(old, s) {
 const tqSave = () => kvPut('trq', TQ.length ? TQ : undefined).catch(() => {});
 /* o.draft: words the browser guessed while you talked, replaced if you have not touched them */
 function wantText(n, o = {}) {
-  if (!GK || !n.audio || TQ.some((x) => x.id === n.id)) return;
+  if (!ears() || !n.audio || TQ.some((x) => x.id === n.id)) return;
   TQ.push({ id: n.id, draft: o.draft || '', ask: !!o.ask, again: !!o.again });
   tqSave();
-  if (cur === n && $('ed').open && !write) ed();
   textRun();
+  if (cur === n && $('ed').open && !write) ed();
 }
 async function textRun() {
-  if (tbusy || !GK || !TQ.length) return;
-  if (!navigator.onLine) {
-    return;
-  }
+  if (tbusy || !ears() || !TQ.length) return;
+  if (!navigator.onLine && !near()) return;
   tbusy = true;
   try {
-    while (TQ.length && GK) {
+    while (TQ.length && ears()) {
       const q = TQ[0],
         n = N.find((x) => x.id === q.id);
       if (!n || !n.audio) {
@@ -9974,14 +10446,19 @@ async function textRun() {
       }
       try {
         const b = await soundOf(n);
+        if (!b && !navigator.onLine) break;
         if (!b) {
           TQ.shift();
           tqSave();
           if (q.ask) toast("This recording isn't on this device yet.");
           continue;
         }
-        if (b.size > ai().big) throw oops('big');
-        const s = await aiHear(b);
+        let s;
+        if (near()) s = await nearHear(b, q);
+        else {
+          if (b.size > ai().big) throw oops('big');
+          s = await aiHear(b);
+        }
         TQ.shift();
         tqSave();
         // Locked while it was waiting: its text can't be touched now
@@ -10050,7 +10527,9 @@ async function textRun() {
         TQ.shift();
         tqSave();
         toast(
-          e.code === 'big'
+          e.near
+            ? e.near
+            : e.code === 'big'
             ? 'This recording is too long to send.'
             : ai().name + ' could not read this recording. It is still saved.',
         );
@@ -10073,7 +10552,7 @@ function groqUI(B) {
   return (
     '<h3>Write it out with AI</h3>' +
     (GK
-      ? `<p>On, with ${ai().name}. It turns voice notes and handwriting into text.${TQ.length ? ` ${TQ.length} waiting.` : ''}${tnote ? ' ' + esc(tnote) : ''}</p><div class="syr">${u ? B('gall', `Write down ${u} older ${u === 1 ? 'recording' : 'recordings'}`) : ''}${B('goff', 'Remove the key')}</div>`
+      ? `<p>On, with ${ai().name}. It turns ${near() ? 'handwriting into text. Voice notes are written out on this device.' : 'voice notes and handwriting into text.'}${TQ.length && !near() ? ` ${TQ.length} waiting.` : ''}${tnote ? ' ' + esc(tnote) : ''}</p><div class="syr">${u && !near() ? B('gall', `Write down ${u} older ${u === 1 ? 'recording' : 'recordings'}`) : ''}${B('goff', 'Remove the key')}</div>`
       : `<p>Turns voice notes into text, and usually reads handwriting better than Google Drive does. Paste your own key from <a href="https://console.groq.com/keys" target="_blank" rel="noopener">Groq</a> or <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Gemini</a>. Both are free up to a limit.</p><p>Your recordings and handwriting are sent to that company. With a free Gemini key, Google can use them to improve its products, so don't use it for private notes. The key stays on this device.</p><input id="gkey" class="fin dots" type="text" autocapitalize="off" placeholder="Paste the key" aria-label="Groq or Gemini key" autocomplete="off" spellcheck="false"><div class="syr">${B('gon', 'Turn on')}</div>`)
   );
 }
@@ -10101,12 +10580,12 @@ async function groqDo(y, b) {
     await kvPut('groq', k);
     document.activeElement.blur();
     syDraw();
-    toast('Voice notes and handwriting are now written out');
+    toast(near() ? 'Handwriting is now written out' : 'Voice notes and handwriting are now written out');
     textRun();
     inkText();
   } else if (y === 'goff') {
     GK = '';
-    TQ = [];
+    if (!near()) TQ = [];
     tnote = '';
     await kvPut('groq');
     tqSave();
@@ -10371,6 +10850,272 @@ $('as').addEventListener('keydown', (e) => {
   e.target.id === 'as1' ? $('as2').focus() : $('asb').querySelector('[data-as=code]').click();
 });
 $('as').addEventListener('close', () => $('sy').open && syDraw());
+/* Voice notes into text on this device, with a Whisper model file the person picks.
+   The engine is whisper.cpp in the whisper folder. Nothing is sent anywhere. */
+let WM = null, // what is known about the model: name, size, kind
+  WBY = 'near', // who writes voice notes out when there is also a key: near or far
+  WW = null,
+  WP = '',
+  WBUSY = '',
+  wrest = 0,
+  wfile = null;
+const near = () => !!WM && (!GK || WBY !== 'far'),
+  ears = () => !!GK || !!WM;
+const WL = [
+  ['auto', 'Find out by itself'],
+  ['en', 'English'],
+  ['ar', 'Arabic'],
+  ['ja', 'Japanese'],
+  ['fa', 'Persian'],
+  ['tr', 'Turkish'],
+  ['de', 'German'],
+  ['fr', 'French'],
+  ['es', 'Spanish'],
+];
+const wlang = () => ls('leaves-wlang') || 'auto';
+const earSays = (n) =>
+  near()
+    ? TQ[0] && TQ[0].id === n.id && tbusy
+      ? 'Writing it down on this device' + (WP ? ', ' + WP : '')
+      : 'Next in line'
+    : navigator.onLine
+      ? 'Writing it down'
+      : 'Waits for internet';
+/* The model has a storage of its own, apart from the notes */
+const wdb = (mode, f) =>
+  new Promise((ok, no) => {
+    const o = indexedDB.open('leaves-model', 1);
+    o.onupgradeneeded = () => o.result.createObjectStore('m');
+    o.onerror = () => no(o.error);
+    o.onsuccess = () => {
+      const t = o.result.transaction('m', mode),
+        r = f(t.objectStore('m'));
+      t.oncomplete = () => {
+        o.result.close();
+        ok(r.result);
+      };
+      t.onerror = t.onabort = () => {
+        o.result.close();
+        no(t.error || Error('storage'));
+      };
+    };
+  });
+const KIND8 = { 4: 'Tiny', 6: 'Base', 12: 'Small', 24: 'Medium', 32: 'Large' };
+// Reads the start of the file, so a wrong one is refused before it is copied
+async function modelOf(f) {
+  const b = await f.slice(0, 48).arrayBuffer();
+  if (b.byteLength < 48 || f.size < 1e6) return null;
+  const v = new DataView(b),
+    g = (i) => v.getInt32(i * 4, true);
+  if (g(0) !== 0x67676d6c || g(1) < 51000 || g(1) > 53000 || ![80, 128].includes(g(10))) return null;
+  return { name: f.name, size: f.size, kind: KIND8[g(5)] || 'Whisper', many: g(1) >= 51865 };
+}
+const noNear = (s) => Object.assign(Error('near'), { near: s });
+const wsleep = () => {
+  if (WW) WW.terminate();
+  WW = null;
+};
+function ask8(w, msg, move) {
+  return new Promise((ok, no) => {
+    w.onmessage = (e) => {
+      const d = e.data;
+      if (d.p !== undefined) {
+        WP = d.p + '%';
+        const x = $('twp');
+        if (x && cur && TQ[0] && TQ[0].id === cur.id) x.textContent = earSays(cur);
+      } else if (d.bad) no(Error(d.bad));
+      else ok(d);
+    };
+    w.onerror = (e) => {
+      e.preventDefault && e.preventDefault();
+      no(Error(e.message || 'worker'));
+    };
+    w.postMessage(msg, move || []);
+  });
+}
+async function wake8(blob) {
+  if (WW) return WW;
+  const go = async (threads) => {
+    const w = new Worker('whisper/worker.js');
+    try {
+      const r = await Promise.race([
+        ask8(w, { open: blob, threads }),
+        new Promise((_, no) => setTimeout(() => no(Error('slow')), 120000)),
+      ]);
+      w.many = r.ready === 2;
+      return w;
+    } catch (e) {
+      w.terminate();
+      throw e;
+    }
+  };
+  // Several cores need a page the browser keeps apart from others, which sw.js asks for
+  const t = self.crossOriginIsolated ? Math.max(1, Math.min(4, navigator.hardwareConcurrency || 1)) : 1;
+  try {
+    WW = await go(t);
+  } catch (e) {
+    if (t === 1 || e.message === 'model') throw e;
+    WW = await go(1);
+  }
+  return WW;
+}
+async function pcmOf(blob) {
+  const C = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  let a;
+  try {
+    a = await new C(1, 1, 16000).decodeAudioData(await blob.arrayBuffer());
+  } catch (e) {
+    throw noNear("This device can't open that recording. It is still saved.");
+  }
+  const x = new Float32Array(a.getChannelData(0));
+  for (let c = 1; c < a.numberOfChannels; c++) {
+    const y = a.getChannelData(c);
+    for (let i = 0; i < x.length; i++) x[i] += y[i];
+  }
+  if (a.numberOfChannels > 1) for (let i = 0; i < x.length; i++) x[i] /= a.numberOfChannels;
+  // Whisper leaves out sounds shorter than a second
+  if (x.length >= 17600) return x;
+  const y = new Float32Array(17600);
+  y.set(x);
+  return y;
+}
+// Whisper names sounds in brackets, such as [Music]. Those are not words.
+const clean9 = (s) =>
+  s
+    .replace(/\[[^\]\n]{1,40}\]|\((?:music|silence|applause|laughter|laughs|sighs|inaudible)[^)\n]{0,30}\)|[♪♫]/gi, ' ')
+    .replace(/[ \t]+/g, ' ')
+    .trim();
+async function nearHear(blob, q) {
+  // If the app was closed by the device in the middle of this twice, the model is too big for it
+  if ((q.tries || 0) >= 2)
+    throw noNear('This recording could not be written out here. Try a smaller model. The recording is still saved.');
+  q.tries = (q.tries || 0) + 1;
+  await tqSave();
+  clearTimeout(wrest);
+  WP = '';
+  try {
+    const x = await pcmOf(blob),
+      m = await wdb('readonly', (s) => s.get('model'));
+    if (!m) {
+      WM = null;
+      await kvPut('wmodel');
+      throw noNear('The model file is gone from this device. Choose it again in the Google Drive panel.');
+    }
+    const w = await wake8(m),
+      r = await ask8(w, { pcm: x, lang: w.many ? wlang() : 'en' }, [x.buffer]);
+    return clean9(r.text);
+  } catch (e) {
+    wsleep();
+    if (e.near) throw e;
+    // The engine comes from the app's own address the first time
+    if (!navigator.onLine && /importScripts|fetch|load|network/i.test(e.message)) {
+      q.tries = 0;
+      throw oops('net');
+    }
+    throw noNear(
+      'This device could not write out the recording. A smaller model may work. The recording is still saved.',
+    );
+  } finally {
+    WP = '';
+    // The model takes a lot of memory, so it goes when nothing is waiting
+    clearTimeout(wrest);
+    wrest = setTimeout(() => !tbusy && wsleep(), 45000);
+  }
+}
+const mb = (n) => (n >= 1e9 ? (n / 1e9).toFixed(1) + ' GB' : Math.round(n / 1e6) + ' MB');
+function nearUI(B) {
+  if (WBUSY) return `<h3>Write out voice notes on this device</h3><p role="status">${esc(WBUSY)}</p>`;
+  if (!WM)
+    return `<h3>Write out voice notes on this device</h3><p>Uses a Whisper model file, like the ones for whisper.cpp. Your recordings stay here and it works without internet. It's slower than Groq and makes more mistakes.</p><p>Get a file from <a href="https://huggingface.co/ggerganov/whisper.cpp/tree/main" target="_blank" rel="noopener">the whisper.cpp page</a>, then choose it here. For a phone or tablet, take <b>ggml-base-q5_1.bin</b> (about 60 MB). <b>ggml-small-q5_1.bin</b> (about 190 MB) is more accurate and slower.</p>${B('wpick', 'Choose a model file')}`;
+  const u = untold().length;
+  return `<h3>Write out voice notes on this device</h3><dl class="kv"><dt>Model</dt><dd dir="auto">${esc(WM.name)}</dd><dt>Size</dt><dd>${WM.kind}, ${mb(WM.size)}</dd></dl>${GK ? `<div class="seg wby" role="group" aria-label="Who writes voice notes out"><button data-y="wnear" aria-pressed="${near()}">This device</button><button data-y="wfar" aria-pressed="${!near()}">${ai().name}</button></div>` : ''}${WM.many ? `<label class="fl1" for="wlang">Language you speak</label><select id="wlang" class="fin">${WL.map(([k, l]) => `<option value="${k}" ${wlang() === k ? 'selected' : ''}>${l}</option>`).join('')}</select>` : '<p>This model only knows English.</p>'}${near() && TQ.length ? `<p>${TQ.length} waiting.</p>` : ''}<p>${hear === 'off' ? 'While you record, nothing listens but this device.' : `While you record, your browser's own speech service listens too. Choose Sound only there to keep the sound on this device.`}</p><div class="syr">${u && near() ? B('gall', `Write down ${u} older ${u === 1 ? 'recording' : 'recordings'}`) : ''}${B('wpick', 'Choose another file')}${B('wdel', 'Remove the model')}</div>`;
+}
+const wsay = (s) => {
+  WBUSY = s;
+  if ($('sy').open && !fd && !KY) syDraw();
+};
+async function nearTake(f) {
+  const m = await modelOf(f).catch(() => null);
+  if (!m) {
+    toast("That isn't a Whisper model Leaves can use. Its name should start with ggml and end with .bin.");
+    return;
+  }
+  if (m.size > 1.7e9) {
+    toast('This model is too big for a browser. Choose one under 1.7 GB.');
+    return;
+  }
+  if (tbusy && near()) {
+    toast('Wait until the recording is written out, then choose again.');
+    return;
+  }
+  const old = WM;
+  try {
+    wsay('Copying the model into Leaves.');
+    try {
+      const e = await navigator.storage.estimate();
+      if (e.quota - e.usage < m.size * 1.1) throw noNear('There is not enough free space for this model.');
+    } catch (e) {
+      if (e.near) throw e;
+    }
+    wsay('Trying the model. This can take a minute.');
+    wsleep();
+    // Tried before it is kept, so a broken file never replaces a good one
+    await wake8(f);
+    await wdb('readwrite', (s) => s.put(f, 'model'));
+    WM = m;
+    if (!old) {
+      // The point of this is to keep the sound here
+      hear = 'off';
+      ls('leaves-hear', hear);
+      hearUI();
+    }
+    await kvPut('wmodel', m);
+    wsay('');
+    toast('Voice notes are now written out on this device');
+    clearTimeout(wrest);
+    wrest = setTimeout(() => !tbusy && wsleep(), 45000);
+    textRun();
+  } catch (e) {
+    wsleep();
+    wsay('');
+    toast(
+      e.near ||
+        (!navigator.onLine
+          ? 'You need internet once, to get the part that runs the model.'
+          : e.name === 'QuotaExceededError'
+            ? 'There is not enough free space for this model.'
+            : "This model didn't start on this device. Try a smaller one."),
+    );
+  }
+}
+async function nearDo(y) {
+  if (y === 'wpick') {
+    // Not part of the panel, which may be drawn again while the person is still choosing
+    const i = (wfile = document.createElement('input'));
+    i.type = 'file';
+    i.onchange = () => i.files[0] && nearTake(i.files[0]);
+    i.click();
+  } else if (y === 'wnear' || y === 'wfar') {
+    WBY = y.slice(1);
+    await kvPut('wby', WBY);
+    syDraw();
+    textRun();
+  } else if (y === 'wdel') {
+    wsleep();
+    WM = null;
+    if (!GK) {
+      TQ = [];
+      tqSave();
+    }
+    await kvPut('wmodel');
+    await wdb('readwrite', (s) => s.delete('model')).catch(() => {});
+    syDraw();
+    toast('Model removed from this device');
+  }
+}
+$('sy').addEventListener('change', (e) => {
+  if (e.target.id === 'wlang') ls('leaves-wlang', e.target.value);
+});
 /* Start */
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   let had = !!navigator.serviceWorker.controller;
@@ -10443,11 +11188,11 @@ addEventListener(
       WANT = m[1];
       wantOpen();
       if (WANT) sync().then(wantOpen);
-    } else if (['#quick', '#talk', '#type', '#ink'].includes(location.hash)) {
+    } else if (['#quick', '#talk', '#type', '#ink', '#random'].includes(location.hash)) {
       const h = location.hash.slice(1);
       e.stopImmediatePropagation();
       history.replaceState(null, '', HOME);
-      h === 'quick' ? quick() : h === 'talk' ? talk() : h === 'ink' ? inkNew(null) : zenOpen('type', '');
+      h === 'quick' ? quick() : h === 'talk' ? talk() : h === 'ink' ? inkNew(null) : h === 'random' ? A.random() : zenOpen('type', '');
     }
   },
   true,
@@ -10457,7 +11202,7 @@ async function start() {
     h = location.hash.slice(1);
   const wm = h.match(/^open=([\w-]{10,})$/);
   if (wm) WANT = wm[1];
-  if (location.search || wm || ['quick', 'talk', 'type', 'ink'].includes(h))
+  if (location.search || wm || ['quick', 'talk', 'type', 'ink', 'random'].includes(h))
     history.replaceState(null, '', HOME + (location.search ? '' : ''));
   if (h === 'trash' || h === 'cols' || VS.some((x) => x[0] === h)) view = h;
   await alStart();
@@ -10470,6 +11215,8 @@ async function start() {
     SY.last = (await kvGet('last')) || 0;
     GK = (await kvGet('groq')) || '';
     TQ = (await kvGet('trq')) || [];
+    WM = (await kvGet('wmodel')) || null;
+    WBY = (await kvGet('wby')) || 'near';
     IQ = (await kvGet('inkq')) || [];
     COL = (await kvGet('cols')) || [];
     SEC = (await kvGet('secs')) || [];

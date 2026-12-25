@@ -36,5 +36,8 @@ write('index.html', page.replace('{{helper}}', ' ' + helper[1] if helper else ''
 h = hashlib.sha256()
 for name in ['index.html', 'app.js', 'look.js', 'config.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png']:
     h.update((OUT / name).read_bytes())
-write('sw.js', read(SRC / 'sw.js').replace('@@', h.hexdigest()[:10]))
+w = hashlib.sha256()
+for p in sorted((OUT / 'whisper').glob('*.*')):
+    w.update(p.read_bytes())
+write('sw.js', read(SRC / 'sw.js').replace('@@', h.hexdigest()[:10]).replace('%%', w.hexdigest()[:10]))
 print(f'Built version {h.hexdigest()[:10]} from {len(parts)} scripts. Sign-in helper: {helper[1] if helper else "none"}')

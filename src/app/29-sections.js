@@ -69,7 +69,7 @@ function secDraw() {
   const w = tagf($('sci').value),
     live = secLive(),
     i = live.indexOf(SED),
-    at = allTags().filter((x) => !yr(x[0]) || w),
+    at = treeTags().filter((x) => !yr(x[0]) || w),
     L = [...at.filter((x) => SED.tags.includes(x[0])), ...at.filter((x) => !SED.tags.includes(x[0]))].filter(
       (x) => !w || x[0].includes(w),
     );
@@ -118,7 +118,7 @@ $('sc8').addEventListener('click', (e) => {
     SED.ed = 1;
     const y = $('scc').scrollTop;
     b.setAttribute('aria-pressed', !on);
-    b.querySelector('small').textContent = allTags().find((z) => z[0] === t)[1];
+    b.querySelector('small').textContent = treeTags().find((z) => z[0] === t)[1];
     $('scc').scrollTop = y;
   } else if (x === 'up' || x === 'down') {
     const L = secLive(),

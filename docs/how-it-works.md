@@ -48,6 +48,7 @@ Only the fields a note needs are written.
 
 - `title` and `named` appear only when the file name can't match the title, for example because of a colon or because another note has that name. `named` is the file name Leaves chose, so it can tell when you rename the file in Drive. Then the file's new name becomes the title.
 - `photos` lists the second photo onwards. `voice`, `voice_seconds` and `voice_wave` belong to a recording.
+- Tags can sit inside others: `story/novel`.
 - `locked: true` marks an encrypted note. Its text is one `leaves-lock` block.
 - Fields from other apps are kept.
 
@@ -93,6 +94,7 @@ For older versions, Leaves asks Drive to keep the last version for good before e
 | `sw.js` | Stores the app for offline use |
 | `manifest.webmanifest`, `icon-*.png`, `logo.svg` | Installing and icons |
 | `privacy.html` | Privacy policy |
+| `whisper/` | The engine that runs a Whisper model on the device: [whisper.cpp](https://github.com/ggml-org/whisper.cpp) 1.9.6, MIT licence, built with `whisper/src/build.sh`. Only downloaded when someone chooses a model |
 | `helper/worker.js` | The sign-in helper, which runs on Cloudflare |
 | `src/` | The parts the app is built from |
 | `tests/` | Tests that use made-up notes and a stand-in for Google Drive |
@@ -118,6 +120,8 @@ For older versions, Leaves asks Drive to keep the last version for good before e
 
 The files in `app/` are joined in the order of their numbers and share one scope. So two files can't both declare the same name at the top level.
 
+`sw.js` also adds two headers (COOP and COEP) that GitHub Pages can't send. Browsers only let a Whisper model use several cores with them. Because of COEP, the page can't show pictures straight from other sites.
+
 The build gives `sw.js` a new version number whenever the app changes. Devices keep their stored copy until that number changes. `config.js` is fetched fresh when online, but run the build after changing it too, because the security line in `index.html` has to name your helper.
 
 ## Links into the app
@@ -130,7 +134,8 @@ Add these to the end of the app's address:
 | `#talk` | A voice note |
 | `#type` | The typewriter |
 | `#ink` | A page for handwriting |
-| `#index`, `#map`, `#cols`, `#trash` | That page |
+| `#random` | A random note |
+| `#index`, `#map`, `#stats`, `#cols`, `#trash` | That page |
 | `#open=FILE_ID` | One note, by its Google Drive file ID |
 
 ## Run it on your computer

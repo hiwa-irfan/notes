@@ -20,21 +20,28 @@ function sideNav() {
 }
 function sideTags(at) {
   if (!at.length) return '';
-  const row = ([t, c], s) =>
-      `<button draggable="true" ${typeof s === 'string' ? `data-in="${esc(s)}"` : ''} data-t="${esc(t)}" aria-pressed="${tag === t}" style="--c:var(--c${hue(t)})"><i></i><em dir="auto">${esc(t)}</em><span>${c}</span></button>`,
+  const row = ([t, c], s, top = t) => {
+      const K = kidsOf(at, t),
+        open = K.length && (FO['t/' + t] || under(tag, t)),
+        d = t.split('/').length - top.split('/').length;
+      return (
+        `<button draggable="true" ${typeof s === 'string' ? `data-in="${esc(s)}"` : ''} data-t="${esc(t)}" aria-pressed="${tag === t}" ${K.length ? `aria-expanded="${!!open}"` : ''} title="${esc(t)}" style="--c:var(--c${hue(t)});--d:${d}"><i></i><em dir="auto">${esc(d ? endOf(t) : t)}</em>${K.length ? `<b class="tfo" data-tfold="${esc(t)}" aria-hidden="true"></b>` : ''}<span>${c}</span></button>` +
+        (open ? K.map((k) => row(k, s, top)).join('') : '')
+      );
+    },
     S8 = secLive(),
     IN = new Set(S8.flatMap((s) => s.tags)),
-    fr = at.filter((x) => !IN.has(x[0])),
+    fr = at.filter((x) => !IN.has(x[0]) && !x[0].includes('/')),
     K = fr.filter((x) => KND.has(x[0])),
     Y = fr.filter((x) => yr(x[0])),
     P = fr.filter((x) => !KND.has(x[0]) && !yr(x[0]));
   if (FO.az) P.sort((a, b) => a[0].localeCompare(b[0]));
   const sec = (k, l, L, max, x) => {
       if (!L.length) return '';
-      let S = FO[k] ? L : L.filter((r) => r[0] === tag),
+      let S = FO[k] ? L : L.filter((r) => holds(r[0], tag)),
         more = '';
       if (FO[k] && max && L.length > max + 2) {
-        if (!FO.all) S = L.filter((r, i) => i < max || r[0] === tag);
+        if (!FO.all) S = L.filter((r, i) => i < max || holds(r[0], tag));
         more = `<button class="fmo" data-fall>${FO.all ? 'Show fewer' : `Show all ${L.length}`}</button>`;
       }
       return foldH(k, l, L.length, FO[k] ? x : '', 'x') + S.map((r) => row(r, 'x')).join('') + more;
@@ -42,7 +49,7 @@ function sideTags(at) {
     mine = S8.map((s) => {
       const k = 'u' + s.id;
       if (FO[k] === undefined) FO[k] = 1;
-      const L = at.filter((x) => s.tags.includes(x[0]));
+      const L = at.filter((x) => s.tags.includes(x[0]) && !s.tags.some((y) => under(x[0], y)));
       return (
         foldH(
           k,
@@ -51,7 +58,7 @@ function sideTags(at) {
           `<button class="fed" data-sec="${esc(s.id)}" aria-label="Edit ${esc(s.name)}">Edit</button>`,
           s.id,
         ) +
-        (FO[k] ? (L.length ? L : []) : L.filter((r) => r[0] === tag)).map((r) => row(r, s.id)).join('') +
+        (FO[k] ? (L.length ? L : []) : L.filter((r) => holds(r[0], tag))).map((r) => row(r, s.id)).join('') +
         (FO[k] && !L.length ? `<p class="fem">Drag tags here, or press Edit.</p>` : '')
       );
     }).join('');
@@ -72,6 +79,12 @@ function sideTags(at) {
   );
 }
 document.querySelector('nav').addEventListener('click', (e) => {
+  const f = e.target.closest('[data-tfold]');
+  if (f) {
+    e.stopPropagation();
+    tagFold(f.dataset.tfold);
+    return;
+  }
   const b = e.target.closest('[data-fold],[data-fall],[data-faz]');
   if (!b) return;
   e.stopPropagation();

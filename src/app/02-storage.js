@@ -329,7 +329,7 @@ if (chan)
     if (ch) draw();
   };
 if (chan) chan.postMessage({ hi: 1 });
-const inline = (b) => [...b.matchAll(/(^|\s)#([\p{L}\p{N}_-]+)/gu)].map((m) => m[2].toLowerCase());
+const inline = (b) => [...b.matchAll(HTAG)].map((m) => m[2].toLowerCase());
 const tagsOf = (n) => {
   const g = n.g.join();
   if (n._tb !== n.b || n._tg !== g) {
@@ -394,6 +394,8 @@ const yr = (t) => /^(19|20)\d\d$/.test(t),
     );
   };
 const hue = (t) => {
+    // A tag inside another one shares its colour
+    t = rootOf(t);
     let h = 7;
     for (const c of t) h = (h * 31 + c.codePointAt(0)) % 9973;
     return { story: 4, home: 1, journal: 0, letters: 3, travel: 2, words: 5, character: 6 }[t] ?? h % 7;

@@ -1,4 +1,6 @@
 const V = 'leaves-@@',
+  // The part that runs a Whisper model. Kept the first time it's used, and only fetched again when it changes.
+  W = 'lv-whisper-%%',
   F = [
     './',
     'index.html',
@@ -21,12 +23,25 @@ self.addEventListener('install', (e) =>
 self.addEventListener('activate', (e) =>
   e.waitUntil(
     (async () => {
-      for (const k of await caches.keys()) if (k.startsWith('leaves-') && k !== V) await caches.delete(k);
+      for (const k of await caches.keys()) if ((k.startsWith('leaves-') && k !== V) || (k.startsWith('lv-whisper-') && k !== W)) await caches.delete(k);
       await self.clients.claim();
       for (const c of await self.clients.matchAll()) c.postMessage('new');
     })(),
   ),
 );
+// Tells the browser to keep the app apart from other sites, which lets the Whisper model use several cores.
+// GitHub Pages can't send these headers itself.
+const apart = (r) => {
+  if (!r || !r.status || r.type === 'opaque' || r.type === 'opaqueredirect') return r;
+  const h = new Headers(r.headers);
+  h.set('Cross-Origin-Opener-Policy', 'same-origin');
+  h.set('Cross-Origin-Embedder-Policy', 'require-corp');
+  return new Response([101, 204, 205, 304].includes(r.status) ? null : r.body, {
+    status: r.status,
+    statusText: r.statusText,
+    headers: h,
+  });
+};
 self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url);
   if (
@@ -43,15 +58,23 @@ self.addEventListener('fetch', (e) => {
           const r = await fetch(e.request, { cache: 'no-cache' });
           if (r.ok) {
             c.put('config.js', r.clone());
-            return r;
+            return apart(r);
           }
         } catch (x) {}
+      }
+      if (u.pathname.includes('/whisper/')) {
+        const w = await caches.open(W),
+          k = await w.match(e.request, { ignoreSearch: true });
+        if (k) return apart(k);
+        const r = await fetch(e.request, { cache: 'no-cache' });
+        if (r.ok) await w.put(e.request, r.clone()).catch(() => {});
+        return apart(r);
       }
       const h = await c.match(
         e.request.mode === 'navigate' && /\/(index\.html)?$/.test(u.pathname) ? 'index.html' : e.request,
         { ignoreSearch: true },
       );
-      return h || fetch(e.request);
+      return apart(h || (await fetch(e.request)));
     })(),
   );
 });

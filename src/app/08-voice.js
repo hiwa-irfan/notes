@@ -233,7 +233,8 @@ const A = {
   up: () => {
     loose = false;
     gf = null;
-    tag = '';
+    // From an inner tag, back goes to the one around it
+    tag = upOf(tag);
     draw();
   },
   all: () => {
@@ -353,7 +354,7 @@ function press(e) {
     x.focus();
   } else if (d.g) {
     cur.g = cur.g.filter((t) => t !== d.g);
-    cur.b = cur.b.replace(/(^|\s)#([\p{L}\p{N}_-]+)/gu, (m, a, t) => (t.toLowerCase() === d.g ? a + t : m));
+    cur.b = cur.b.replace(HTAG, (m, a, t) => (t.toLowerCase() === d.g ? a + t : m));
     $('ex').value = cur.b;
     touch();
     ed();
@@ -383,12 +384,7 @@ document.addEventListener('keydown', (e) => {
   }
   if (t.id === 'gi' && (e.key === 'Enter' || e.key === ',')) {
     e.preventDefault();
-    const v = t.value
-      .trim()
-      .replace(/^#/, '')
-      .toLowerCase()
-      .replace(/\s+/g, '-')
-      .replace(/[^\p{L}\p{N}_-]/gu, '');
+    const v = tagf(t.value);
     if (v && !cur.g.includes(v)) {
       cur.g.push(v);
       touch();
@@ -409,6 +405,10 @@ document.addEventListener('keydown', (e) => {
     if (e.key === '/') {
       e.preventDefault();
       $('q').focus();
+    }
+    if (e.key === 'r' && !e.altKey) {
+      e.preventDefault();
+      A.random();
     }
   }
 });

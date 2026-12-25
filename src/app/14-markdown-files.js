@@ -84,7 +84,9 @@ const unq = (s) => {
       .trim()
       .toLowerCase()
       .replace(/\s+/g, '-')
-      .replace(/[^\p{L}\p{N}_/-]/gu, '');
+      .replace(/[^\p{L}\p{N}_/-]/gu, '')
+      .replace(/\/{2,}/g, '/')
+      .replace(/^\/|\/$/g, '');
 function fromText(txt, fn) {
   const o = { t: bare(fn), b: '', g: [], fm: '' };
   txt = txt.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');

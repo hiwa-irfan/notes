@@ -15,7 +15,7 @@ const plain = (n) => (n.t + '. ' + n.b).replace(/\[\[|\]\]|[*`#>]/g, ' ');
 function terms(L) {
   const M = new Map(),
     own = new Set([
-      ...allTags().map((t) => stem(t[0])),
+      ...allTags().flatMap((t) => t[0].split('/').map(stem)),
       ...N.filter((n) => n.t && !/^Voice note, /.test(n.t)).flatMap((n) =>
         (n.t.toLowerCase().match(/\p{L}{4,}/gu) || []).map(stem),
       ),
@@ -75,7 +75,7 @@ const KND = new Set(
 function themes(L) {
   const m = new Map();
   L.forEach((n) =>
-    tagsOf(n).forEach((t) => {
+    new Set(tagsOf(n).map(rootOf)).forEach((t) => {
       if (/^(19|20)\d\d$/.test(t)) return;
       m.has(t) ? m.get(t).push(n) : m.set(t, [n]);
     }),
@@ -301,12 +301,12 @@ function map(L0) {
   const v = $('v');
   v.innerHTML = `<div class="mg"><section class="mapw"><div class="mtr" id="mtr" role="group" aria-label="Where you are on the map"></div><div class="mks" id="mks" role="group" aria-label="Show only one kind"></div><div id="mapbox"><svg id="ml" aria-hidden="true"></svg><div id="mn"></div></div><div class="mys" id="mys" role="group" aria-label="Show only one year"></div></section><aside id="ms" aria-live="polite"></aside></div>`;
   const sm = $('mapbox').clientWidth < 620;
-  if (mkf && !L0.some((n) => tagsOf(n).includes(mkf))) mkf = '';
+  if (mkf && !L0.some((n) => inTag(n, mkf))) mkf = '';
   if (myf && !L0.some((n) => yrOf(n) === myf)) myf = 0;
   const bars = () => {
     const ky = L0.filter((n) => !myf || yrOf(n) === myf),
-      yk = L0.filter((n) => !mkf || tagsOf(n).includes(mkf)),
-      kc = KF.map((k) => [k, ky.filter((n) => tagsOf(n).includes(k)).length]).filter(
+      yk = L0.filter((n) => !mkf || inTag(n, mkf)),
+      kc = KF.map((k) => [k, ky.filter((n) => inTag(n, k)).length]).filter(
         (x) => x[1] || x[0] === mkf,
       ),
       K = $('mks');
@@ -714,7 +714,7 @@ function map(L0) {
       );
   };
   const filt = () => {
-    Lf = L0.filter((n) => (!mkf || tagsOf(n).includes(mkf)) && (!myf || yrOf(n) === myf));
+    Lf = L0.filter((n) => (!mkf || inTag(n, mkf)) && (!myf || yrOf(n) === myf));
     I = insight(Lf);
     if (
       (msel && msel[0] === 't' && !I.tags.some((x) => x.t === msel.slice(2))) ||

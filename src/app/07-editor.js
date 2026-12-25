@@ -42,6 +42,7 @@ function ed() {
   $('ed').dataset.hue = khue(n);
   $('ed').dataset.top = n.lk ? '' : ktop(n);
   $('es').textContent = wst8(n);
+  $('erd').hidden = RND !== n.id;
   $('ei').style.color = n.pin ? 'var(--go)' : '';
   $('ei').setAttribute('aria-pressed', !!n.pin);
   $('ep').hidden = write;
@@ -50,7 +51,7 @@ function ed() {
   $('em').innerHTML =
     shotsHtml(n) +
     (n.audio
-      ? `<div class="au"><audio controls src="${esc(snd(n))}"></audio>${GK ? (TQ.some((x) => x.id === n.id) ? '<p class="smp tw8">' + (navigator.onLine ? 'Writing it down' : 'Waits for internet') + '</p>' : plainOld(n.b) ? '<button class="b tw8" data-a="totext">Turn into text</button>' : '<button class="b tw8" data-a="again">Write it out again</button>') : '<button class="b tw8" data-a="toai">Write it out with AI</button>'}</div>`
+      ? `<div class="au"><audio controls src="${esc(snd(n))}"></audio>${ears() ? (TQ.some((x) => x.id === n.id) ? '<p class="smp tw8" id="twp">' + esc(earSays(n)) + '</p>' : plainOld(n.b) ? '<button class="b tw8" data-a="totext">Turn into text</button>' : '<button class="b tw8" data-a="again">Write it out again</button>') : '<button class="b tw8" data-a="toai">Write it out with AI</button>'}</div>`
       : '');
   $('tg').innerHTML =
     g
@@ -60,7 +61,7 @@ function ed() {
       )
       .join('') +
     '<input id="gi" list="gl" placeholder="Add a tag" aria-label="Add a tag" autocomplete="off"><datalist id="gl">' +
-    allTags()
+    treeTags()
       .map(([t]) => `<option value="${esc(t)}">`)
       .join('') +
     '</datalist>';

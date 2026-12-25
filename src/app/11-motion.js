@@ -37,7 +37,7 @@ const CUR = ':scope>[aria-current=page],:scope>[aria-pressed=true]',
     for (const id of ['navs', 'tags', 'bot']) pill($(id), $(id).querySelector(CUR), id);
     const s = $('v').querySelector('.sb');
     if (s) {
-      const k = 'sb' + (s.querySelector('[data-gb]') ? 'g' : 's');
+      const k = 'sb' + (s.querySelector('[data-gb]') ? 'g' : s.querySelector('[data-sp]') ? 'p' : 's');
       if (k !== PP.sb) delete PP[k];
       PP.sb = k;
       pill(s, s.querySelector(CUR), k);

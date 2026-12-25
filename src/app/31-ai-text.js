@@ -185,20 +185,18 @@ function putAgain(old, s) {
 const tqSave = () => kvPut('trq', TQ.length ? TQ : undefined).catch(() => {});
 /* o.draft: words the browser guessed while you talked, replaced if you have not touched them */
 function wantText(n, o = {}) {
-  if (!GK || !n.audio || TQ.some((x) => x.id === n.id)) return;
+  if (!ears() || !n.audio || TQ.some((x) => x.id === n.id)) return;
   TQ.push({ id: n.id, draft: o.draft || '', ask: !!o.ask, again: !!o.again });
   tqSave();
-  if (cur === n && $('ed').open && !write) ed();
   textRun();
+  if (cur === n && $('ed').open && !write) ed();
 }
 async function textRun() {
-  if (tbusy || !GK || !TQ.length) return;
-  if (!navigator.onLine) {
-    return;
-  }
+  if (tbusy || !ears() || !TQ.length) return;
+  if (!navigator.onLine && !near()) return;
   tbusy = true;
   try {
-    while (TQ.length && GK) {
+    while (TQ.length && ears()) {
       const q = TQ[0],
         n = N.find((x) => x.id === q.id);
       if (!n || !n.audio) {
@@ -208,14 +206,19 @@ async function textRun() {
       }
       try {
         const b = await soundOf(n);
+        if (!b && !navigator.onLine) break;
         if (!b) {
           TQ.shift();
           tqSave();
           if (q.ask) toast("This recording isn't on this device yet.");
           continue;
         }
-        if (b.size > ai().big) throw oops('big');
-        const s = await aiHear(b);
+        let s;
+        if (near()) s = await nearHear(b, q);
+        else {
+          if (b.size > ai().big) throw oops('big');
+          s = await aiHear(b);
+        }
         TQ.shift();
         tqSave();
         // Locked while it was waiting: its text can't be touched now
@@ -284,7 +287,9 @@ async function textRun() {
         TQ.shift();
         tqSave();
         toast(
-          e.code === 'big'
+          e.near
+            ? e.near
+            : e.code === 'big'
             ? 'This recording is too long to send.'
             : ai().name + ' could not read this recording. It is still saved.',
         );
@@ -307,7 +312,7 @@ function groqUI(B) {
   return (
     '<h3>Write it out with AI</h3>' +
     (GK
-      ? `<p>On, with ${ai().name}. It turns voice notes and handwriting into text.${TQ.length ? ` ${TQ.length} waiting.` : ''}${tnote ? ' ' + esc(tnote) : ''}</p><div class="syr">${u ? B('gall', `Write down ${u} older ${u === 1 ? 'recording' : 'recordings'}`) : ''}${B('goff', 'Remove the key')}</div>`
+      ? `<p>On, with ${ai().name}. It turns ${near() ? 'handwriting into text. Voice notes are written out on this device.' : 'voice notes and handwriting into text.'}${TQ.length && !near() ? ` ${TQ.length} waiting.` : ''}${tnote ? ' ' + esc(tnote) : ''}</p><div class="syr">${u && !near() ? B('gall', `Write down ${u} older ${u === 1 ? 'recording' : 'recordings'}`) : ''}${B('goff', 'Remove the key')}</div>`
       : `<p>Turns voice notes into text, and usually reads handwriting better than Google Drive does. Paste your own key from <a href="https://console.groq.com/keys" target="_blank" rel="noopener">Groq</a> or <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Gemini</a>. Both are free up to a limit.</p><p>Your recordings and handwriting are sent to that company. With a free Gemini key, Google can use them to improve its products, so don't use it for private notes. The key stays on this device.</p><input id="gkey" class="fin dots" type="text" autocapitalize="off" placeholder="Paste the key" aria-label="Groq or Gemini key" autocomplete="off" spellcheck="false"><div class="syr">${B('gon', 'Turn on')}</div>`)
   );
 }
@@ -335,12 +340,12 @@ async function groqDo(y, b) {
     await kvPut('groq', k);
     document.activeElement.blur();
     syDraw();
-    toast('Voice notes and handwriting are now written out');
+    toast(near() ? 'Handwriting is now written out' : 'Voice notes and handwriting are now written out');
     textRun();
     inkText();
   } else if (y === 'goff') {
     GK = '';
-    TQ = [];
+    if (!near()) TQ = [];
     tnote = '';
     await kvPut('groq');
     tqSave();
