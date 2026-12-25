@@ -30,7 +30,7 @@ with sync_playwright() as p:
     ck('one card colour in Snow',len(set(bgs()))==1,bgs());before=hues();seen.append(sorted(x[1] for x in before))
     pick('confetti');
     if SHOT:g.screenshot(path=f'{SHOT}/pickb{w}.png')
-    ck('groups',g.evaluate("[...document.querySelectorAll('#lb h5')].map(x=>x.textContent)")==['Calm','Easy on the eyes','For writing','Colourful','A colour for each note','A colour for each topic','Yours']);ck('nothing sticks out',g.evaluate("document.querySelector('#lb').scrollWidth<=document.querySelector('#lb').clientWidth"))
+    ck('groups',g.evaluate("[...document.querySelectorAll('#lb h5')].map(x=>x.textContent)")==['Calm','Easy on the eyes','For writing','Colourful','A colour for each note','A colour for each tag','Yours']);ck('nothing sticks out',g.evaluate("document.querySelector('#lb').scrollWidth<=document.querySelector('#lb').clientWidth"))
     for t in('confetti','fruit','reef','festival','tangerine','lagoon','flamingo','lime','violet','sky'):
       pick(t);g.click('[data-la=x]');g.wait_for_timeout(500);ck(t+': notes keep their place in the colours',hues()==before);n=len(set(bgs()));ck(t+' card colours',n==(len({x[1] for x in before}) if t in('confetti','fruit','reef','festival') else 1),n);g.wait_for_timeout(450)
       if SHOT:

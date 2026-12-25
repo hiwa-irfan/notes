@@ -92,7 +92,7 @@ function index(L) {
     return;
   }
   const head = `<div class="ixh"><div class="sb" role="group" aria-label="Arrange by">${[
-      ['topic', 'Topics'],
+      ['topic', 'Tags'],
       ['date', 'Timeline'],
       ['az', 'A to Z'],
     ]
@@ -151,11 +151,11 @@ function index(L) {
   v.innerHTML =
     head +
     (un.length
-      ? `<button class="srt" data-a="tidy"><span class="stk"><span class="sh s2"></span><span class="sh s1" dir="auto">${esc(name(un[0]))}</span></span><span class="stt"><b>${un.length} ${un.length === 1 ? 'note' : 'notes'} to sort</b><small>Give each one a topic, one at a time.</small></span><span class="nw">Sort</span></button>`
+      ? `<button class="srt" data-a="tidy"><span class="stk"><span class="sh s2"></span><span class="sh s1" dir="auto">${esc(name(un[0]))}</span></span><span class="stt"><b>${un.length} ${un.length === 1 ? 'note' : 'notes'} to sort</b><small>Give each one a tag, one at a time.</small></span><span class="nw">Sort</span></button>`
       : '') +
     pockets(G) +
     (KN.some((k) => L.some((n) => kind(n) === k[0]))
-      ? `<h3 class="kh">By kind</h3><div class="kds">${KN.map(([k, l, i]) => {
+      ? `<h3 class="kh">What’s in them</h3><div class="kds">${KN.map(([k, l, i]) => {
           const c = L.filter((n) => kind(n) === k).length;
           return c ? `<button data-gf="${k}">${ico(i)}${l}<small>${c}</small></button>` : '';
         }).join('')}</div>`

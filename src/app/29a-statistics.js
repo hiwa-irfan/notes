@@ -167,7 +167,7 @@ function stats(L0) {
     ).forEach((t) => yr(t) || t === rootOf(tag) || tg.set(t, (tg.get(t) || 0) + 1)),
   );
   const S = [...tg].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)),
-    top = (f) => S.filter((s) => f(KND.has(rootOf(s[0])))).slice(0, 8);
+    top = (f) => S.filter((s) => f(isKind(s[0]))).slice(0, 8);
   // Single notes and days that stand out
   const lng = L.reduce((a, n) => (wc(n) > wc(a) ? n : a)),
     lnk = L.reduce((a, n) => (joined(n).length > joined(a).length ? n : a)),
@@ -191,7 +191,7 @@ function stats(L0) {
     T.length > 4
       ? cols8('Time of day', best(HR8, (b) => `Mostly from ${hr(b.h)} to ${hr((b.h + 1) % 24)}`) + (T.length < L.length ? `. ${plu2(L.length - T.length, 'note')} without a time left out` : ''), HR8)
       : ''
-  }${L.length > 4 ? cols8('Day of the week', best(WD, (b) => `Mostly on ${b.nm}s`), WD, 'few') : ''}${rows8(tag ? 'Topics with it' : 'Topics', top((k) => !k), 'tall')}${rows8('Kinds', top((k) => k))}${out ? `<section class="sx"><h3>Stands out</h3>${out}</section>` : ''}</div><p class="smp">Words count on the day a note was created.${locked ? ` ${plu2(locked, 'locked note')} left out.` : ''}</p></div>`;
+  }${L.length > 4 ? cols8('Day of the week', best(WD, (b) => `Mostly on ${b.nm}s`), WD, 'few') : ''}${rows8(tag ? 'Tags with it' : 'Tags', top((k) => !k), 'tall')}${rows8('Kinds', top((k) => k))}${out ? `<section class="sx"><h3>Stands out</h3>${out}</section>` : ''}</div><p class="smp">Words count on the day a note was created.${locked ? ` ${plu2(locked, 'locked note')} left out.` : ''}</p></div>`;
   const cl = v.querySelector('.scal');
   if (cl) cl.scrollLeft = cl.scrollWidth;
 }

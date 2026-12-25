@@ -144,17 +144,15 @@ Type in the search box. It looks in titles, text and tags.
 
 Press a tag in an open note to see every note with it. The cross beside a tag at the bottom takes it off.
 
-Leaves knows three groups of tags:
+**Kinds** say what a note *is*, such as a poem, a story or a journal. Every other tag says what it's *about*. In an open note the kind has its own filled button before the tags: press it to choose or change the kind. In your files a kind is an ordinary tag, so it works in other apps too.
 
-- **Kinds**, what a note is: thought, poem, story, journal, letter, list and similar.
-- **Topics**, what it's about: any other tag.
-- **Years**, such as 2026.
+**Edit kinds** is in that menu, and beside **Kinds** in the tag list and on the **Index** page. You can add a kind, rename it, put the kinds in your own order, or take one off the list. A new name changes in every note, except locked ones. Taking a kind off the list keeps it as an ordinary tag. The dots beside any tag also have **Make it a kind**.
 
 **Tags inside tags:** write a slash, like `story/novel` or `#story/novel`. Opening **story** then shows everything in it, and you can go further in from there. On the map, the outer tag stands for all of them. To move a tag you already use, press the dots beside it in the list, then **Rename or move**. It changes every note with that tag, except locked ones, and you can undo it right after.
 
-**All your tags** are in the sidebar on a computer, and behind the **Tags** button at the top on a phone, with the number of notes in each. An arrow opens the tags inside a tag. Above the list you can find a tag, change the order, or open and close them all. The order can also keep kinds, topics and years apart. Each device remembers your choice.
+**All your tags** are in the sidebar on a computer, and behind the **Tags** button at the top on a phone, with the number of notes in each. An arrow opens the tags inside a tag. Above the list you can find a tag, change the order, or open and close them all. Kinds have their own group, and the order can also keep years apart. Each device remembers your choice.
 
-**Suggested tags:** when a note is clearly like others you've tagged, tags with a dashed outline appear beside **Add a tag**. Press one to add it. Often there are none, and a note that already has three topics gets none. Nothing is added by itself, and it all happens on your device, without AI. You can turn it off in Appearance.
+**Suggested tags:** when a note is clearly like others you've tagged, tags with a dashed outline appear beside **Add a tag**. Press one to add it. Often there are none, and a note that already has three tags besides its kind gets none. Nothing is added by itself, and it all happens on your device, without AI. You can turn it off in Appearance.
 
 **Pinned tags** stay at the top of the list, on every device. Press the dots beside a tag, or right-click it, then **Pin to the top**.
 
@@ -166,21 +164,21 @@ Leaves knows three groups of tags:
 
 **Your own sections:** press **New section**, give it a name and choose its tags. On a computer you can also drag a tag onto a section. A tag can be in one section at a time. On a phone, your sections are on the **Index** page. Deleting a section never deletes tags or notes.
 
-**The Index** shows your notes by topic, on a timeline, or from A to Z.
+**The Index** shows your notes by tag, on a timeline, or from A to Z.
 
-**To sort** holds notes without a topic, so you can go through them one by one.
+**To sort** holds notes without a tag, so you can go through them one by one.
 
 **Collections** are notes in an order you choose, such as the chapters of a story. You can read a collection as one piece and export it together.
 
 ## The map
 
-![The map, with topics joined by lines and a list of what stands out](images/map.png)
+![The map, with tags joined by lines and a list of what stands out](images/map.png)
 
-Each dot is a topic. A bigger dot means more notes, and a line joins topics that often appear together. Press a topic to see its notes. The side panel points out patterns, such as a topic that has gone quiet, questions you wrote down, and notes that may belong together.
+Each dot is a tag. A bigger dot means more notes, and a line joins tags that often appear together. Press a tag to see its notes. The side panel points out patterns, such as a tag that has gone quiet, questions you wrote down, and notes that may belong together.
 
 ## Statistics
 
-**Stats** counts your notes for the last 30 days, this year or all time: words, days you wrote, time of day, topics, and notes that stand out. Tap or point at a column to read it. With a tag open, it counts only that tag.
+**Stats** counts your notes for the last 30 days, this year or all time: words, days you wrote, time of day, tags, and notes that stand out. Tap or point at a column to read it. With a tag open, it counts only that tag.
 
 Words count on the day a note was created. Notes that came with a date but no time are left out of **Time of day**. Locked notes aren't counted.
 
@@ -252,9 +250,9 @@ Choose light, dark or the same as your device, a theme, and a font. The themes a
 - **Easy on the eyes** has warm or low-glare pages for long reading and late evenings.
 - **For writing** has a theme for finding ideas, one for stories and one for editing.
 - **A colour for each note** mixes the colours. A note keeps its colour on every device.
-- **A colour for each topic** uses the colour of a note's first topic. Notes without a topic stay plain, so you can see what still needs sorting. There are seven colours, so some topics share one.
+- **A colour for each tag** uses the colour of a note's first tag. Notes without a tag stay plain, so you can see what still needs sorting. There are seven colours, so some tags share one.
 
-You can also make your own theme, with one card colour, a colour for each note or a colour for each topic. Your look follows you to your other devices.
+You can also make your own theme, with one card colour, a colour for each note or a colour for each tag. Your look follows you to your other devices.
 
 ## Syncing
 

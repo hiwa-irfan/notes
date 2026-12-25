@@ -3785,7 +3785,8 @@ p .vp8 {
 <dialog id="tm8" class="sh8" aria-labelledby="tmh"><div class="lh"><h2 id="tmh">Rename or move</h2><button class="ic" data-tm="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="sb8"><label for="tmi"><h3>Name</h3></label><input id="tmi" class="fin" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80"><p class="smp">A slash puts a tag inside another one, like story/novel.</p><h3>Put it inside</h3><div id="tmc" class="chips"></div><p id="tmp" class="smp" role="status"></p><div class="syr"><button class="nw" data-tm="ok">Save</button></div></div></dialog>
 <dialog id="tp8" class="sh8" aria-labelledby="tph"><div class="lh"><h2 id="tph">Tags</h2><button class="ic" data-tpx aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="tf8"></div><div id="tpl" class="tls"></div></dialog>
 <dialog id="td8" class="sh8" aria-labelledby="tdh"><div class="lh"><h2 id="tdh">Tidy up tags</h2><button class="ic" data-tdx aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="tdb" class="sb8"></div></dialog>
-<dialog id="tgm" aria-label="Tag"></dialog>
+<dialog id="tgm" aria-label="Tag"></dialog><dialog id="kdm" aria-label="Kind of note"></dialog>
+<dialog id="kd8" class="sh8" aria-labelledby="kdh"><div class="lh"><h2 id="kdh">Kinds</h2><button class="nw" data-kc>Done</button></div><div class="sb8"><p class="smp">What a note is, like a poem or a journal. A new name changes in every note, except locked ones. Taking a kind off the list keeps it as an ordinary tag.</p><ul id="kdb"></ul></div><div class="kdf"><div id="kds" class="chips"></div><div class="cnw"><input id="kda" class="fin" placeholder="Add a kind" aria-label="Add a kind" dir="auto" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><button class="nw" id="kdg">Add</button></div></div></dialog>
 <style>
 #sc8 .lh {
   padding-right: 16px;
@@ -4608,6 +4609,175 @@ p .vp8 {
 }
 .tpn[aria-pressed='true'] {
   color: var(--go);
+}
+</style><style>
+/* The kind of a note: filled, so it doesn't look like a tag */
+.kdc {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 0 8px 0 13px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--c) 16%, var(--card));
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  transition: background 0.18s;
+}
+.kdc.no {
+  background: var(--field);
+  color: var(--soft);
+}
+.kdc:hover {
+  background: color-mix(in srgb, var(--c, var(--ink)) 24%, var(--card));
+}
+.kdc svg {
+  width: 17px;
+  height: 17px;
+  color: var(--soft);
+}
+#kdm {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  min-width: 226px;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px var(--edge),
+    0 12px 40px #00000029;
+}
+#kdm[open] {
+  display: flex;
+  flex-direction: column;
+}
+#kdm::backdrop {
+  background: transparent;
+}
+.kdl {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+}
+.kde {
+  flex: none;
+  padding: 6px;
+  border-top: 1px solid var(--line);
+}
+#kdm button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 42px;
+  padding: 0 12px;
+  border-radius: 10px;
+  text-align: start;
+}
+#kdm button:hover {
+  background: var(--field);
+}
+#kdm [aria-pressed='true'] {
+  font-weight: 600;
+}
+#kdm i,
+#kdb i {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--c);
+}
+#kdm .kdl span {
+  flex: 1;
+}
+#kdm svg {
+  flex: none;
+  width: 19px;
+  height: 19px;
+  color: var(--soft);
+}
+.kde button {
+  color: var(--soft);
+  font-size: 14.5px;
+}
+/* The list of kinds */
+#kd8 .lh {
+  padding-right: 16px;
+}
+#kdb {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+#kdb li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 48px;
+}
+#kdb input {
+  flex: 1;
+  min-width: 0;
+  min-height: 42px;
+  margin-inline-start: 4px;
+  padding: 0 8px;
+  border: 0;
+  outline: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--ink);
+  font: 400 16px/1.2 var(--ui);
+}
+#kdb input:hover {
+  background: var(--field);
+}
+#kdb input:focus {
+  background: var(--field);
+  box-shadow: 0 0 0 2px var(--go);
+}
+#kdb small {
+  min-width: 28px;
+  text-align: end;
+  font-size: 14px;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+#kdb .ic {
+  width: 42px;
+  height: 42px;
+}
+#kdb .ic svg {
+  width: 19px;
+  height: 19px;
+}
+#kdb .ic:disabled {
+  opacity: 0.25;
+}
+.kdf {
+  flex: none;
+  padding: 12px 22px calc(18px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+}
+#kds {
+  gap: 8px;
+}
+#kds:not(:empty) {
+  margin-bottom: 12px;
+}
+#kds small {
+  font-size: 13px;
+  color: var(--soft);
+}
+#kdg:disabled {
+  opacity: 0.45;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kdc {
+    transition: none;
+  }
 }
 </style>
 <dialog id="look" aria-label="Appearance"><div class="lh"><h2>Appearance</h2><button class="ic" data-la="x" aria-label="Close" autofocus><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="lb"></div></dialog>

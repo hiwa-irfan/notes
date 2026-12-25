@@ -379,7 +379,7 @@ document.addEventListener('keydown', (e) => {
     $('look').open ||
     $('zen').open ||
     $('qk').open ||
-    document.querySelector('.sh8[open],#rd[open],#pv[open]')
+    document.querySelector('.sh8[open],#rd[open],#pv[open],#kdm[open],#tgm[open]')
   )
     return;
   if (e.key === 'Escape' && $('ed').open && docked() && !$('rec').open) {

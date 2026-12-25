@@ -37,7 +37,7 @@ function open(n, w) {
 }
 function ed() {
   const n = cur,
-    g = tagsOf(n);
+    g = tagsOf(n).filter((t) => !isKind(t));
   stamps();
   $('eh').style = ncol(n);
   $('ed').dataset.hue = khue(n);
@@ -55,6 +55,7 @@ function ed() {
       ? `<div class="au"><audio controls src="${esc(snd(n))}"></audio>${ears() ? (TQ.some((x) => x.id === n.id) ? '<p class="smp tw8" id="twp">' + esc(earSays(n)) + '</p>' : plainOld(n.b) ? '<button class="b tw8" data-a="totext">Turn into text</button>' : '<button class="b tw8" data-a="again">Write it out again</button>') : '<button class="b tw8" data-a="toai">Write it out with AI</button>'}</div>`
       : '');
   $('tg').innerHTML =
+    (n.lk ? '' : kindSlot(n)) +
     g
       .map(
         (t) =>
@@ -127,6 +128,7 @@ $('ex').onblur = () =>
     if (
       cur &&
       document.hasFocus() &&
+      !$('kdm').open &&
       !$('ed').querySelector('.ft').contains(document.activeElement) &&
       document.activeElement !== $('ex') &&
       cur.b.trim()

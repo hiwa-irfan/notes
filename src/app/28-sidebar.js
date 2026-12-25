@@ -1,12 +1,12 @@
 /* The sidebar in sections that open and close */
 let FO = { pin: 1, org: 1, kind: 1, topic: 1, year: 0, ...JSON.parse(ls('leaves-fold') || '{}') };
-// How the tags are ordered. "grp" keeps kinds, topics and years apart.
+// How the tags are ordered. "grp" keeps years apart.
 const TSO = [
   ['most', 'Most used first'],
   ['few', 'Least used first'],
   ['az', 'A to Z'],
   ['za', 'Z to A'],
-  ['grp', 'By kind, topic and year'],
+  ['grp', 'Years in their own group'],
 ];
 let tso = ls('leaves-tagsort') || (FO.az ? 'az' : 'most'),
   tfq = '';
@@ -62,9 +62,9 @@ function sideTags(at) {
   const S8 = secLive(),
     IN = new Set([...S8.flatMap((s) => s.tags), ...PN]),
     fr = at.filter((x) => !IN.has(x[0]) && !x[0].includes('/')),
-    sec = (k, l, L) =>
+    sec = (k, l, L, x = '') =>
       L.length
-        ? foldH(k, l, L.length, '', 'x') +
+        ? foldH(k, l, L.length, x, 'x') +
           (FO[k] ? L : L.filter((r) => holds(r[0], tag))).map((r) => row(r, 'x')).join('')
         : '',
     mine = S8.map((s) => {
@@ -83,17 +83,19 @@ function sideTags(at) {
         (FO[k] && !L.length ? `<p class="fem">Drag tags here, or press Edit.</p>` : '')
       );
     }).join(''),
-    topic = fr.filter((x) => !KND.has(x[0]) && !yr(x[0]));
+    // Kinds are what a note is, so they stand apart from the tags
+    KL = kinds(),
+    kd = at.filter((x) => KL.includes(x[0]) && !IN.has(x[0]) && !KL.some((k) => under(x[0], k))),
+    rest = fr.filter((x) => !isKind(x[0]));
   return (
     (pins.length
       ? foldH('pin', 'Pinned', pins.length) + (FO.pin ? pins : pins.filter((r) => holds(r[0], tag))).map((r) => row(r)).join('')
       : '') +
     mine +
+    sec('kind', 'Kinds', kd, '<button class="fed" data-a="kinds" aria-label="Edit kinds">Edit</button>') +
     (tso === 'grp'
-      ? sec('kind', 'Kinds', fr.filter((x) => KND.has(x[0]))) +
-        sec('topic', topic.length < fr.length ? 'Topics' : 'Tags', topic) +
-        sec('year', 'Years', fr.filter((x) => yr(x[0])))
-      : sec('topic', 'Tags', fr)) +
+      ? sec('topic', 'Tags', rest.filter((x) => !yr(x[0]))) + sec('year', 'Years', rest.filter((x) => yr(x[0])))
+      : sec('topic', 'Tags', rest)) +
     '<button class="fnew" data-sec="">New section</button>' +
     (twins().length ? `<button class="ftd" data-a="tidytags">${ico('tags')}Tidy up tags<span>${twins().length}</span></button>` : '')
   );

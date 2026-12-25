@@ -2,7 +2,7 @@
 <h1 align="center">Leaves</h1>
 <p align="center">A notes app that keeps every note as a plain Markdown file in your own Google Drive.</p>
 
-![Leaves on a computer, with notes in columns and topics in the sidebar](docs/images/notes.png)
+![Leaves on a computer, with notes in columns and tags in the sidebar](docs/images/notes.png)
 
 *All pictures in these pages use invented notes.*
 
@@ -12,7 +12,7 @@
 - **Works offline.** Write without internet. Changes go to Drive when you're back online.
 - **Runs on phones, tablets and computers.** Install it from the browser. There's no app store.
 - **Writing, your way.** Full notes, quick notes, voice notes, handwriting with Apple Pencil, and a typewriter page.
-- **Easy to find things again.** Search that forgives typing mistakes, topics inside topics, your own sections, a timeline, a map and a random note.
+- **Easy to find things again.** Search that forgives typing mistakes, tags inside tags, your own sections, a timeline, a map and a random note.
 - **Voice notes into text on your own device.** Choose a Whisper model file, and recordings never leave it.
 - **Private when needed.** Lock a note with a password, and it's encrypted before it leaves your device.
 - **Easy to leave.** Export to Google Docs, Word, PDF, paper or Markdown.

@@ -185,14 +185,14 @@ function fltDraw(L) {
     ys = [...new Set(N.map((n) => new Date(made(n)).getFullYear()))].sort((a, b) => b - a),
     op = (v, l, s) =>
       `<option value="${esc(v)}" ${String(s) === String(v) ? 'selected' : ''}>${esc(l)}</option>`,
-    nm = { 'story-idea': 'Story ideas', story: 'Stories', 'dream-log': 'Dreams', journal: 'Journal' };
-  e.innerHTML = `<select id="fks" aria-label="Kind" class="${fk ? 'on' : ''}">${op('', 'Any kind', fk)}${KF.filter(
-    (k) => have.has(k),
+    nm = { 'story-idea': 'Story ideas', story: 'Stories', 'dream-log': 'Dreams', journal: 'Journal', poem: 'Poems', thought: 'Thoughts', letter: 'Letters', quote: 'Quotes' };
+  e.innerHTML = `<select id="fks" aria-label="Kind" class="${fk ? 'on' : ''}">${op('', 'Any kind', fk)}<optgroup label="Kinds">${kinds().filter(
+    (k) => have.has(rootOf(k)) && N.some((n) => inTag(n, k)),
   )
-    .map((k) => op(k, nm[k] || k[0].toUpperCase() + k.slice(1) + 's', fk))
+    .map((k) => op(k, nm[k] || kindName(k), fk))
     .join(
       '',
-    )}${N.some((n) => n.img) ? op('@photo', 'With a photo', fk) : ''}${N.some((n) => n.audio) ? op('@voice', 'With a recording', fk) : ''}${op('@list', 'Tick lists', fk)}${N.some((n) => n.lk) ? op('@lock', 'Locked', fk) : ''}</select><select id="fys" aria-label="Year" class="${fy ? 'on' : ''}">${op(0, 'Any year', fy)}${ys.map((y) => op(y, y, fy)).join('')}</select>${on ? `<span role="status">${L.length ? (fixq ? `No exact match. Showing <b dir="auto">${esc(fixq)}</b>, ` : '') + `${L.length} ${L.length === 1 ? 'note' : 'notes'}` : 'Nothing found'}</span><button class="b" id="fxc">Clear</button>` : ''}`;
+    )}</optgroup><optgroup label="What’s in them">${N.some((n) => n.img) ? op('@photo', 'With a photo', fk) : ''}${N.some((n) => n.audio) ? op('@voice', 'With a recording', fk) : ''}${op('@list', 'Tick lists', fk)}${N.some((n) => n.lk) ? op('@lock', 'Locked', fk) : ''}</optgroup></select><select id="fys" aria-label="Year" class="${fy ? 'on' : ''}">${op(0, 'Any year', fy)}${ys.map((y) => op(y, y, fy)).join('')}</select>${on ? `<span role="status">${L.length ? (fixq ? `No exact match. Showing <b dir="auto">${esc(fixq)}</b>, ` : '') + `${L.length} ${L.length === 1 ? 'note' : 'notes'}` : 'Nothing found'}</span><button class="b" id="fxc">Clear</button>` : ''}`;
 }
 $('flt').addEventListener('change', (e) => {
   if (e.target.id === 'fks') fk = e.target.value;

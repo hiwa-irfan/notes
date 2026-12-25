@@ -21,7 +21,7 @@ function tagMenu(t, x, y) {
   TGM = t;
   m.innerHTML =
     `<b dir="auto">${esc(t)}</b><button data-gm="pin">${ico('pin')}${on ? 'Take the pin off' : 'Pin to the top'}</button>` +
-    (yr(t) ? '' : `<button data-gm="move">${ico('pen')}Rename or move</button>`) +
+    (yr(t) ? '' : `<button data-gm="move">${ico('pen')}Rename or move</button><button data-gm="kind">${ico('tags')}${kinds().includes(t) ? 'Make it an ordinary tag' : 'Make it a kind'}</button>`) +
     `<button data-gm="off">${ico('cross')}Remove from all notes</button>`;
   m.showModal();
   m.style.left = Math.max(8, Math.min(x, innerWidth - m.offsetWidth - 8)) + 'px';
@@ -34,6 +34,7 @@ $('tgm').addEventListener('click', (e) => {
   if (b || e.target === $('tgm')) $('tgm').close();
   if (!b) return;
   if (b.dataset.gm === 'move') tagMoveOpen(t);
+  else if (b.dataset.gm === 'kind') kindMark(t, !kinds().includes(t));
   else if (b.dataset.gm === 'off')
     // The words stay in the text, only the # goes
     mvTags([[t, '']], (n) => `${t} removed from ${plu(n, 'note')}`);
@@ -97,7 +98,7 @@ const stem8 = (w) =>
 // A word in the text only counts when it usually comes with the tag. "One" and "life" are in many notes that aren't about them.
 function tells(n, t, c) {
   const w = norm8(endOf(t)).split(/[_-]+/).filter(Boolean);
-  if (c < 2 || KND.has(t) || STOP.has(w.join('')) || DULL.has(w.join('')) || w.join('').length < 4) return 0;
+  if (c < 2 || isKind(t) || STOP.has(w.join('')) || DULL.has(w.join('')) || w.join('').length < 4) return 0;
   const re = new RegExp('(?<![\\p{L}\\p{N}#/_-])' + w.map(stem8).join('[\\s_-]+') + '(?:s|es)?(?![\\p{L}\\p{N}])', 'u'),
     has = (o) => re.test(nx8(o));
   if (!has(n)) return 0;
@@ -115,7 +116,7 @@ function tells(n, t, c) {
 function fitting(n, k = 3) {
   if (n.lk || n.bin) return [];
   const mine = tagsOf(n),
-    topics = mine.filter((t) => !yr(t) && !KND.has(rootOf(t))).length;
+    topics = mine.filter((t) => !yr(t) && !isKind(t)).length;
   k = Math.min(k, 3 - topics);
   if (k < 1) return [];
   const at = treeTags().filter(([t]) => !yr(t) && !mine.some((x) => holds(t, x))),

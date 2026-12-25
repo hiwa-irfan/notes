@@ -151,7 +151,9 @@ function mvTags(M, say) {
     o.b2 = n.b;
     was.push(o);
   }
-  const S0 = SEC.filter((s) => !s.del && s.tags.some(hit)).map((s) => [s, s.tags]),
+  if (M.some(([a, b]) => b && kinds().some((k) => holds(a, k)))) kindOwn();
+  // A kind stays on its list when it is taken off all notes
+  const S0 = SEC.filter((s) => !s.del && s.tags.some(hit) && !(s.id === KIN8 && M.some((m) => !m[1]))).map((s) => [s, s.tags]),
     show = () => {
       save();
       if (cur && $('ed').open) {
@@ -160,6 +162,7 @@ function mvTags(M, say) {
       }
       draw();
       if ($('td8').open) twDraw();
+      if ($('kd8').open) kdDraw();
     };
   S0.forEach(([s]) => (s.tags = uni(s.tags)));
   tag = tag && mv(tag);

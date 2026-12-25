@@ -18,7 +18,7 @@ function soDraw(dir) {
   }
   if (!n) {
     $('sb0').innerHTML =
-      `<div class="sod">${ico('done')}<h2>All sorted</h2><p>New notes without a topic will wait here.</p><button class="nw" data-o="x">Done</button></div>`;
+      `<div class="sod">${ico('done')}<h2>All sorted</h2><p>New notes without a tag will wait here.</p><button class="nw" data-o="x">Done</button></div>`;
     $('sb0').querySelector('button').focus();
     return;
   }
@@ -27,7 +27,7 @@ function soDraw(dir) {
       .map((t) => t[0])
       .filter((t) => !g.includes(t));
   $('sb0').innerHTML =
-    `<div class="soh"><small>${sn + 1} of ${sq.length}</small><button class="ic" data-o="x" aria-label="Close">${ico('cross')}</button></div><div class="sow">${left > 2 ? '<div class="sh s3"></div>' : ''}${left > 1 ? '<div class="sh s2"></div>' : ''}<div class="sh s1" id="soc">${n.img ? `<img src="${esc(pic(n))}" alt="">` : ''}${n.t ? `<h3 dir="auto">${esc(n.t)}</h3>` : ''}${n.audio ? wave(n) : ''}<div class="md" dir="auto">${md(n.b)}</div></div></div><div class="sot">${g.map((t) => `<button class="chip gu" style="${col(t)}" data-o="t" data-q1="${esc(t)}">${esc(t)}</button>`).join('')}${rest.map((t) => `<button class="chip" style="${col(t)}" data-o="t" data-q1="${esc(t)}">${esc(t)}</button>`).join('')}</div><div class="sof"><input id="son" placeholder="New topic" aria-label="New topic" autocomplete="off"><button class="b" data-o="open">Open</button><button class="b" data-o="skip">Skip</button></div>`;
+    `<div class="soh"><small>${sn + 1} of ${sq.length}</small><button class="ic" data-o="x" aria-label="Close">${ico('cross')}</button></div><div class="sow">${left > 2 ? '<div class="sh s3"></div>' : ''}${left > 1 ? '<div class="sh s2"></div>' : ''}<div class="sh s1" id="soc">${n.img ? `<img src="${esc(pic(n))}" alt="">` : ''}${n.t ? `<h3 dir="auto">${esc(n.t)}</h3>` : ''}${n.audio ? wave(n) : ''}<div class="md" dir="auto">${md(n.b)}</div></div></div><div class="sot">${g.map((t) => `<button class="chip gu" style="${col(t)}" data-o="t" data-q1="${esc(t)}">${esc(t)}</button>`).join('')}${rest.map((t) => `<button class="chip" style="${col(t)}" data-o="t" data-q1="${esc(t)}">${esc(t)}</button>`).join('')}</div><div class="sof"><input id="son" placeholder="New tag" aria-label="New tag" autocomplete="off"><button class="b" data-o="open">Open</button><button class="b" data-o="skip">Skip</button></div>`;
   if (dir)
     an(
       $('soc'),

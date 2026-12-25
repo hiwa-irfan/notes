@@ -26,7 +26,7 @@ function lookDraw0() {
       `<label class="fl1">Name<input id="ln" maxlength="24" value="${esc(t.name)}"></label><h4>${D ? 'Dark' : 'Light'} colours</h4><div class="cols">${['Background', 'Cards', 'Text', 'Accent'].map((l, k) => `<label><input type="color" data-col="${k}" value="${p[k]}"><span>${l}</span></label>`).join('')}</div><p class="smp" id="lw" ${bad ? '' : 'hidden'}>The text is hard to read on these colours. Try a ${D ? 'lighter' : 'darker'} text.</p><h4>Card colours</h4><div class="seg">${[
         ['one', 'One'],
         ['note', 'Each note'],
-        ['topic', 'Each topic'],
+        ['topic', 'Each tag'],
       ]
         .map(([k, l]) => `<button data-lb="${k}" aria-pressed="${(t.m ? t.by || 'note' : 'one') === k}">${l}</button>`)
         .join('')}</div><h4>Corners</h4><input type="range" id="lc" min="0" max="26" value="${t.r}" aria-label="Corner roundness"><p class="smp">${t.own ? '' : `The ${D ? 'light' : 'dark'} version is made for you. `}Switch to ${D ? 'light' : 'dark'} to change it yourself.</p><div class="seg">${lookBtn('lm', 'light', 'Light')}${lookBtn('lm', 'dark', 'Dark')}</div><div class="lbs"><button class="b" data-la="done" aria-pressed="true">Done</button><button class="b" data-la="del">Delete theme</button></div>`;
@@ -41,7 +41,7 @@ function lookDraw0() {
    ['write', 'For writing'],
    ['bold', 'Colourful'],
    ['many', 'A colour for each note'],
-   ['topic', 'A colour for each topic'],
+   ['topic', 'A colour for each tag'],
  ]
    .map(([k, l]) => `<h5>${l}</h5><div class="sws">${Look.BASE.filter((x) => x.set === k).map(swat).join('')}</div>`)
    .join('')}<h5>Yours</h5><div class="sws">${Look.S.mine.map(swat).join('')}<button class="sw" data-la="new"><span class="pv add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><em>New theme</em></button></div>${mine ? '<div class="lbs"><button class="b" data-la="edit">Edit this theme</button></div>' : ''}

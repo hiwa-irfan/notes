@@ -65,13 +65,7 @@ let mp = null,
   myf = 0,
   MLAY = {};
 // What kind of writing a note is works as a filter. What it is about is the map.
-const KND = new Set(
-    'thought story-idea poem story journal letter dream-log essay speech quote lyrics reference list photo voice codes scrap'.split(
-      ' ',
-    ),
-  ),
-  KF = ['poem', 'story', 'story-idea', 'thought', 'journal', 'letter', 'dream-log', 'quote'],
-  yrOf = (n) => new Date(made(n)).getFullYear();
+const yrOf = (n) => new Date(made(n)).getFullYear();
 function themes(L) {
   const m = new Map();
   L.forEach((n) =>
@@ -83,7 +77,7 @@ function themes(L) {
   const all = [...m]
       .map(([t, ns]) => ({ t, ns }))
       .sort((a, b) => b.ns.length - a.ns.length || (a.t < b.t ? -1 : 1)),
-    k = all.filter((x) => !KND.has(x.t));
+    k = all.filter((x) => !isKind(x.t));
   return k.length >= 4 ? k : all;
 }
 const together = (a, b) => {
@@ -202,7 +196,7 @@ function mside() {
                 `<button class="mn3" data-k="t:${esc(o.t)}" style="${col(o.t)};--w:${Math.max(4, Math.round((o.c / ns.length) * 100))}%"><b dir="auto">${esc(o.t)}</b><i></i><small>${o.c}</small></button>`,
             )
             .join('')}`
-        : '<h3>Stands alone</h3><p>None of these notes share a topic with your others.</p>'
+        : '<h3>Stands alone</h3><p>None of these notes share a tag with your others.</p>'
     }${us.length ? `<h3>Words that keep coming up here</h3><div class="chips">${us.map((o) => `<button class="chip nt2" data-k="w:${esc(o.s)}">${esc(o.w)}</button>`).join('')}</div>` : ''}<h3>Notes</h3>${ns.slice(0, 5).map(row).join('')}<div class="mb"><button class="nw" data-k="write:${esc(x.t)}">Write about this</button><button class="b" data-k="open:${esc(x.t)}">See all</button></div>`;
   } else if (b && b[0] === 'w') {
     const o = I.T.find((t) => t.s === b.slice(2));
@@ -210,7 +204,7 @@ function mside() {
       msel = null;
       return mside();
     }
-    h = `<div class="mh">${back}<h2 dir="auto">${esc(o.w)}</h2></div><p>You mention this in ${plu(o.ns.length, 'note')}, but it has no note or topic of its own.</p>${o.ns
+    h = `<div class="mh">${back}<h2 dir="auto">${esc(o.w)}</h2></div><p>You mention this in ${plu(o.ns.length, 'note')}, but it has no note or tag of its own.</p>${o.ns
       .slice(0, 6)
       .map(
         (n) =>
@@ -218,7 +212,7 @@ function mside() {
       )
       .join(
         '',
-      )}<div class="mb"><button class="nw" data-k="about:${esc(o.s)}">Write about it</button><button class="b" data-k="topic:${esc(o.s)}">Make it a topic</button><button class="b qt" data-k="off:w:${esc(o.s)}">Not interesting</button></div>`;
+      )}<div class="mb"><button class="nw" data-k="about:${esc(o.s)}">Write about it</button><button class="b" data-k="topic:${esc(o.s)}">Make it a tag</button><button class="b qt" data-k="off:w:${esc(o.s)}">Not interesting</button></div>`;
   } else if (b && b[0] === 'p') {
     const p = I.good[+b.slice(2)];
     if (!p) {
@@ -278,7 +272,7 @@ function mside() {
             )
             .join('')}`
         : ''
-    }${I.tags.length > 4 ? `<h3>All topics</h3><div class="chips">${I.tags.map((x) => chipOf('t:' + x.t)).join('')}</div>` : ''}`;
+    }${I.tags.length > 4 ? `<h3>All tags</h3><div class="chips">${I.tags.map((x) => chipOf('t:' + x.t)).join('')}</div>` : ''}`;
   }
   s.innerHTML = h;
   s.scrollTop = 0;
@@ -306,7 +300,7 @@ function map(L0) {
   const bars = () => {
     const ky = L0.filter((n) => !myf || yrOf(n) === myf),
       yk = L0.filter((n) => !mkf || inTag(n, mkf)),
-      kc = KF.map((k) => [k, ky.filter((n) => inTag(n, k)).length]).filter(
+      kc = kinds().map((k) => [k, ky.filter((n) => inTag(n, k)).length]).filter(
         (x) => x[1] || x[0] === mkf,
       ),
       K = $('mks');
@@ -316,7 +310,7 @@ function map(L0) {
       kc
         .map(
           ([k, c]) =>
-            `<button data-mk="${k}" aria-pressed="${mkf === k}">${{ 'story-idea': 'Story ideas', story: 'Stories', 'dream-log': 'Dreams', journal: 'Journal' }[k] || Cap(k) + 's'}<small>${c}</small></button>`,
+            `<button data-mk="${esc(k)}" aria-pressed="${mkf === k}">${{ 'story-idea': 'Story ideas', story: 'Stories', 'dream-log': 'Dreams', journal: 'Journal', poem: 'Poems', thought: 'Thoughts', letter: 'Letters', quote: 'Quotes' }[k] || esc(kindName(k))}<small>${c}</small></button>`,
         )
         .join('');
     const ys = L0.map(yrOf),
@@ -573,7 +567,7 @@ function map(L0) {
     const l = (k) =>
       k[0] === 't' ? k.slice(2) : (I.T.find((o) => o.s === k.slice(2)) || { w: k.slice(2) }).w;
     $('mtr').innerHTML =
-      `<button data-k="home" ${mtrail.length ? '' : 'aria-current="true"'}>All topics</button>` +
+      `<button data-k="home" ${mtrail.length ? '' : 'aria-current="true"'}>All tags</button>` +
       mtrail
         .slice(-3)
         .map(
@@ -710,7 +704,7 @@ function map(L0) {
     if (!T.length)
       $('mn').insertAdjacentHTML(
         'beforeend',
-        '<p id="mnone">No topics here yet. Add tags to your notes and they show up on this map.</p>',
+        '<p id="mnone">No tags here yet. Add tags to your notes and they show up on this map.</p>',
       );
   };
   const filt = () => {

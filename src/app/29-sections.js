@@ -1,8 +1,9 @@
 /* Your own sections: a name and the tags you put under it. Kept in the collections file, so every device has them. */
-const PIN8 = 'pinned';
+const PIN8 = 'pinned',
+  KIN8 = 'kinds';
 let SEC = [],
   SED = null;
-const secLive = () => SEC.filter((s) => !s.del && s.id !== PIN8).sort((a, b) => a.n - b.n),
+const secLive = () => SEC.filter((s) => !s.del && s.id !== PIN8 && s.id !== KIN8).sort((a, b) => a.n - b.n),
   secOf = (t) => secLive().find((s) => s.tags.includes(t)),
   secGet = (id) => SEC.find((s) => s.id === id && !s.del),
   secSave = async (...S) => {
@@ -212,7 +213,13 @@ function pockets(G) {
     P = (L, big) =>
       `<div class="pkg">${L.map(([t, ns], i) => pocket(t, ns, big && i === 0 && ns.length > 2)).join('')}</div>`,
     add = `<button class="tb8 sadd" data-sec="">${XI.plus}New section</button>`;
-  if (!S.length) return P(G, true) + (G.length > 3 ? add : '');
+  // Kinds that are in none of your sections come last, under their own heading
+  const KP = G.filter((g) => isKind(g[0]) && !secOf(g[0])),
+    kh = KP.length
+      ? `<div class="ish"><h3>Kinds</h3><button class="tb8" data-a="kinds" aria-label="Edit kinds">Edit</button></div>${P(KP)}`
+      : '';
+  G = G.filter((g) => !KP.includes(g));
+  if (!S.length) return P(G, true) + (G.length > 3 ? add : '') + kh;
   const m = new Map(G),
     used = new Set();
   let h = '';
@@ -225,5 +232,5 @@ function pockets(G) {
     h += `<div class="ish"><h3 dir="auto">${esc(s.name)}</h3><button class="tb8" data-sec="${esc(s.id)}" aria-label="Edit ${esc(s.name)}">Edit</button></div>${L.length ? P(L) : '<p class="smp">No notes match in this section.</p>'}`;
   }
   const R = G.filter((g) => !used.has(g[0]));
-  return h + (R.length ? `<div class="ish"><h3>Everything else</h3></div>${P(R)}` : '') + add;
+  return h + (R.length ? `<div class="ish"><h3>Everything else</h3></div>${P(R)}` : '') + add + kh;
 }

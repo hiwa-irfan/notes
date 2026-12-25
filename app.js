@@ -644,7 +644,7 @@ const wave = (n) =>
   mmss = (x) => Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0');
 // Which of the six card colours a note has. It comes from the date it was made, so it's the same on every device.
 const khue = (n) => (Math.imul(Math.floor(made(n) / 6e4), 2654435761) >>> 16) % 6;
-// The colour of its first topic, the same as the dot. Nothing for a note without one, so those stand out as not sorted.
+// The colour of its first tag, the same as the dot. Nothing for a note without one, so those stand out as not sorted.
 const ktop = (n) => {
   const t = tagsOf(n)[0];
   return t ? hue(t) : '';
@@ -652,7 +652,7 @@ const ktop = (n) => {
 function card(n) {
   if (n.lk && !n.bin)
     return `<div data-f="${esc(n.id)}" data-hue="${khue(n)}" class="card lkd${slc(n)}" role="button" tabindex="0" data-n="${esc(n.id)}"><span class="tk" aria-hidden="true">${tickIco}</span><div class="lkc">${ico('lock8')}<span dir="auto">${esc(name(n))}</span></div><footer>${when(n)}</footer></div>`;
-  const g = tagsOf(n),
+  const g = kindFirst(tagsOf(n)),
     j = joined(n).length,
     w = words(n),
     k = n.img
@@ -912,7 +912,7 @@ function index(L) {
     return;
   }
   const head = `<div class="ixh"><div class="sb" role="group" aria-label="Arrange by">${[
-      ['topic', 'Topics'],
+      ['topic', 'Tags'],
       ['date', 'Timeline'],
       ['az', 'A to Z'],
     ]
@@ -971,11 +971,11 @@ function index(L) {
   v.innerHTML =
     head +
     (un.length
-      ? `<button class="srt" data-a="tidy"><span class="stk"><span class="sh s2"></span><span class="sh s1" dir="auto">${esc(name(un[0]))}</span></span><span class="stt"><b>${un.length} ${un.length === 1 ? 'note' : 'notes'} to sort</b><small>Give each one a topic, one at a time.</small></span><span class="nw">Sort</span></button>`
+      ? `<button class="srt" data-a="tidy"><span class="stk"><span class="sh s2"></span><span class="sh s1" dir="auto">${esc(name(un[0]))}</span></span><span class="stt"><b>${un.length} ${un.length === 1 ? 'note' : 'notes'} to sort</b><small>Give each one a tag, one at a time.</small></span><span class="nw">Sort</span></button>`
       : '') +
     pockets(G) +
     (KN.some((k) => L.some((n) => kind(n) === k[0]))
-      ? `<h3 class="kh">By kind</h3><div class="kds">${KN.map(([k, l, i]) => {
+      ? `<h3 class="kh">What’s in them</h3><div class="kds">${KN.map(([k, l, i]) => {
           const c = L.filter((n) => kind(n) === k).length;
           return c ? `<button data-gf="${k}">${ico(i)}${l}<small>${c}</small></button>` : '';
         }).join('')}</div>`
@@ -1001,7 +1001,7 @@ function soDraw(dir) {
   }
   if (!n) {
     $('sb0').innerHTML =
-      `<div class="sod">${ico('done')}<h2>All sorted</h2><p>New notes without a topic will wait here.</p><button class="nw" data-o="x">Done</button></div>`;
+      `<div class="sod">${ico('done')}<h2>All sorted</h2><p>New notes without a tag will wait here.</p><button class="nw" data-o="x">Done</button></div>`;
     $('sb0').querySelector('button').focus();
     return;
   }
@@ -1010,7 +1010,7 @@ function soDraw(dir) {
       .map((t) => t[0])
       .filter((t) => !g.includes(t));
   $('sb0').innerHTML =
-    `<div class="soh"><small>${sn + 1} of ${sq.length}</small><button class="ic" data-o="x" aria-label="Close">${ico('cross')}</button></div><div class="sow">${left > 2 ? '<div class="sh s3"></div>' : ''}${left > 1 ? '<div class="sh s2"></div>' : ''}<div class="sh s1" id="soc">${n.img ? `<img src="${esc(pic(n))}" alt="">` : ''}${n.t ? `<h3 dir="auto">${esc(n.t)}</h3>` : ''}${n.audio ? wave(n) : ''}<div class="md" dir="auto">${md(n.b)}</div></div></div><div class="sot">${g.map((t) => `<button class="chip gu" style="${col(t)}" data-o="t" data-q1="${esc(t)}">${esc(t)}</button>`).join('')}${rest.map((t) => `<button class="chip" style="${col(t)}" data-o="t" data-q1="${esc(t)}">${esc(t)}</button>`).join('')}</div><div class="sof"><input id="son" placeholder="New topic" aria-label="New topic" autocomplete="off"><button class="b" data-o="open">Open</button><button class="b" data-o="skip">Skip</button></div>`;
+    `<div class="soh"><small>${sn + 1} of ${sq.length}</small><button class="ic" data-o="x" aria-label="Close">${ico('cross')}</button></div><div class="sow">${left > 2 ? '<div class="sh s3"></div>' : ''}${left > 1 ? '<div class="sh s2"></div>' : ''}<div class="sh s1" id="soc">${n.img ? `<img src="${esc(pic(n))}" alt="">` : ''}${n.t ? `<h3 dir="auto">${esc(n.t)}</h3>` : ''}${n.audio ? wave(n) : ''}<div class="md" dir="auto">${md(n.b)}</div></div></div><div class="sot">${g.map((t) => `<button class="chip gu" style="${col(t)}" data-o="t" data-q1="${esc(t)}">${esc(t)}</button>`).join('')}${rest.map((t) => `<button class="chip" style="${col(t)}" data-o="t" data-q1="${esc(t)}">${esc(t)}</button>`).join('')}</div><div class="sof"><input id="son" placeholder="New tag" aria-label="New tag" autocomplete="off"><button class="b" data-o="open">Open</button><button class="b" data-o="skip">Skip</button></div>`;
   if (dir)
     an(
       $('soc'),
@@ -1148,13 +1148,7 @@ let mp = null,
   myf = 0,
   MLAY = {};
 // What kind of writing a note is works as a filter. What it is about is the map.
-const KND = new Set(
-    'thought story-idea poem story journal letter dream-log essay speech quote lyrics reference list photo voice codes scrap'.split(
-      ' ',
-    ),
-  ),
-  KF = ['poem', 'story', 'story-idea', 'thought', 'journal', 'letter', 'dream-log', 'quote'],
-  yrOf = (n) => new Date(made(n)).getFullYear();
+const yrOf = (n) => new Date(made(n)).getFullYear();
 function themes(L) {
   const m = new Map();
   L.forEach((n) =>
@@ -1166,7 +1160,7 @@ function themes(L) {
   const all = [...m]
       .map(([t, ns]) => ({ t, ns }))
       .sort((a, b) => b.ns.length - a.ns.length || (a.t < b.t ? -1 : 1)),
-    k = all.filter((x) => !KND.has(x.t));
+    k = all.filter((x) => !isKind(x.t));
   return k.length >= 4 ? k : all;
 }
 const together = (a, b) => {
@@ -1285,7 +1279,7 @@ function mside() {
                 `<button class="mn3" data-k="t:${esc(o.t)}" style="${col(o.t)};--w:${Math.max(4, Math.round((o.c / ns.length) * 100))}%"><b dir="auto">${esc(o.t)}</b><i></i><small>${o.c}</small></button>`,
             )
             .join('')}`
-        : '<h3>Stands alone</h3><p>None of these notes share a topic with your others.</p>'
+        : '<h3>Stands alone</h3><p>None of these notes share a tag with your others.</p>'
     }${us.length ? `<h3>Words that keep coming up here</h3><div class="chips">${us.map((o) => `<button class="chip nt2" data-k="w:${esc(o.s)}">${esc(o.w)}</button>`).join('')}</div>` : ''}<h3>Notes</h3>${ns.slice(0, 5).map(row).join('')}<div class="mb"><button class="nw" data-k="write:${esc(x.t)}">Write about this</button><button class="b" data-k="open:${esc(x.t)}">See all</button></div>`;
   } else if (b && b[0] === 'w') {
     const o = I.T.find((t) => t.s === b.slice(2));
@@ -1293,7 +1287,7 @@ function mside() {
       msel = null;
       return mside();
     }
-    h = `<div class="mh">${back}<h2 dir="auto">${esc(o.w)}</h2></div><p>You mention this in ${plu(o.ns.length, 'note')}, but it has no note or topic of its own.</p>${o.ns
+    h = `<div class="mh">${back}<h2 dir="auto">${esc(o.w)}</h2></div><p>You mention this in ${plu(o.ns.length, 'note')}, but it has no note or tag of its own.</p>${o.ns
       .slice(0, 6)
       .map(
         (n) =>
@@ -1301,7 +1295,7 @@ function mside() {
       )
       .join(
         '',
-      )}<div class="mb"><button class="nw" data-k="about:${esc(o.s)}">Write about it</button><button class="b" data-k="topic:${esc(o.s)}">Make it a topic</button><button class="b qt" data-k="off:w:${esc(o.s)}">Not interesting</button></div>`;
+      )}<div class="mb"><button class="nw" data-k="about:${esc(o.s)}">Write about it</button><button class="b" data-k="topic:${esc(o.s)}">Make it a tag</button><button class="b qt" data-k="off:w:${esc(o.s)}">Not interesting</button></div>`;
   } else if (b && b[0] === 'p') {
     const p = I.good[+b.slice(2)];
     if (!p) {
@@ -1361,7 +1355,7 @@ function mside() {
             )
             .join('')}`
         : ''
-    }${I.tags.length > 4 ? `<h3>All topics</h3><div class="chips">${I.tags.map((x) => chipOf('t:' + x.t)).join('')}</div>` : ''}`;
+    }${I.tags.length > 4 ? `<h3>All tags</h3><div class="chips">${I.tags.map((x) => chipOf('t:' + x.t)).join('')}</div>` : ''}`;
   }
   s.innerHTML = h;
   s.scrollTop = 0;
@@ -1389,7 +1383,7 @@ function map(L0) {
   const bars = () => {
     const ky = L0.filter((n) => !myf || yrOf(n) === myf),
       yk = L0.filter((n) => !mkf || inTag(n, mkf)),
-      kc = KF.map((k) => [k, ky.filter((n) => inTag(n, k)).length]).filter(
+      kc = kinds().map((k) => [k, ky.filter((n) => inTag(n, k)).length]).filter(
         (x) => x[1] || x[0] === mkf,
       ),
       K = $('mks');
@@ -1399,7 +1393,7 @@ function map(L0) {
       kc
         .map(
           ([k, c]) =>
-            `<button data-mk="${k}" aria-pressed="${mkf === k}">${{ 'story-idea': 'Story ideas', story: 'Stories', 'dream-log': 'Dreams', journal: 'Journal' }[k] || Cap(k) + 's'}<small>${c}</small></button>`,
+            `<button data-mk="${esc(k)}" aria-pressed="${mkf === k}">${{ 'story-idea': 'Story ideas', story: 'Stories', 'dream-log': 'Dreams', journal: 'Journal', poem: 'Poems', thought: 'Thoughts', letter: 'Letters', quote: 'Quotes' }[k] || esc(kindName(k))}<small>${c}</small></button>`,
         )
         .join('');
     const ys = L0.map(yrOf),
@@ -1656,7 +1650,7 @@ function map(L0) {
     const l = (k) =>
       k[0] === 't' ? k.slice(2) : (I.T.find((o) => o.s === k.slice(2)) || { w: k.slice(2) }).w;
     $('mtr').innerHTML =
-      `<button data-k="home" ${mtrail.length ? '' : 'aria-current="true"'}>All topics</button>` +
+      `<button data-k="home" ${mtrail.length ? '' : 'aria-current="true"'}>All tags</button>` +
       mtrail
         .slice(-3)
         .map(
@@ -1793,7 +1787,7 @@ function map(L0) {
     if (!T.length)
       $('mn').insertAdjacentHTML(
         'beforeend',
-        '<p id="mnone">No topics here yet. Add tags to your notes and they show up on this map.</p>',
+        '<p id="mnone">No tags here yet. Add tags to your notes and they show up on this map.</p>',
       );
   };
   const filt = () => {
@@ -1979,7 +1973,7 @@ function open(n, w) {
 }
 function ed() {
   const n = cur,
-    g = tagsOf(n);
+    g = tagsOf(n).filter((t) => !isKind(t));
   stamps();
   $('eh').style = ncol(n);
   $('ed').dataset.hue = khue(n);
@@ -1997,6 +1991,7 @@ function ed() {
       ? `<div class="au"><audio controls src="${esc(snd(n))}"></audio>${ears() ? (TQ.some((x) => x.id === n.id) ? '<p class="smp tw8" id="twp">' + esc(earSays(n)) + '</p>' : plainOld(n.b) ? '<button class="b tw8" data-a="totext">Turn into text</button>' : '<button class="b tw8" data-a="again">Write it out again</button>') : '<button class="b tw8" data-a="toai">Write it out with AI</button>'}</div>`
       : '');
   $('tg').innerHTML =
+    (n.lk ? '' : kindSlot(n)) +
     g
       .map(
         (t) =>
@@ -2069,6 +2064,7 @@ $('ex').onblur = () =>
     if (
       cur &&
       document.hasFocus() &&
+      !$('kdm').open &&
       !$('ed').querySelector('.ft').contains(document.activeElement) &&
       document.activeElement !== $('ex') &&
       cur.b.trim()
@@ -2683,7 +2679,7 @@ document.addEventListener('keydown', (e) => {
     $('look').open ||
     $('zen').open ||
     $('qk').open ||
-    document.querySelector('.sh8[open],#rd[open],#pv[open]')
+    document.querySelector('.sh8[open],#rd[open],#pv[open],#kdm[open],#tgm[open]')
   )
     return;
   if (e.key === 'Escape' && $('ed').open && docked() && !$('rec').open) {
@@ -2749,7 +2745,7 @@ function lookDraw0() {
       `<label class="fl1">Name<input id="ln" maxlength="24" value="${esc(t.name)}"></label><h4>${D ? 'Dark' : 'Light'} colours</h4><div class="cols">${['Background', 'Cards', 'Text', 'Accent'].map((l, k) => `<label><input type="color" data-col="${k}" value="${p[k]}"><span>${l}</span></label>`).join('')}</div><p class="smp" id="lw" ${bad ? '' : 'hidden'}>The text is hard to read on these colours. Try a ${D ? 'lighter' : 'darker'} text.</p><h4>Card colours</h4><div class="seg">${[
         ['one', 'One'],
         ['note', 'Each note'],
-        ['topic', 'Each topic'],
+        ['topic', 'Each tag'],
       ]
         .map(([k, l]) => `<button data-lb="${k}" aria-pressed="${(t.m ? t.by || 'note' : 'one') === k}">${l}</button>`)
         .join('')}</div><h4>Corners</h4><input type="range" id="lc" min="0" max="26" value="${t.r}" aria-label="Corner roundness"><p class="smp">${t.own ? '' : `The ${D ? 'light' : 'dark'} version is made for you. `}Switch to ${D ? 'light' : 'dark'} to change it yourself.</p><div class="seg">${lookBtn('lm', 'light', 'Light')}${lookBtn('lm', 'dark', 'Dark')}</div><div class="lbs"><button class="b" data-la="done" aria-pressed="true">Done</button><button class="b" data-la="del">Delete theme</button></div>`;
@@ -2764,7 +2760,7 @@ function lookDraw0() {
    ['write', 'For writing'],
    ['bold', 'Colourful'],
    ['many', 'A colour for each note'],
-   ['topic', 'A colour for each topic'],
+   ['topic', 'A colour for each tag'],
  ]
    .map(([k, l]) => `<h5>${l}</h5><div class="sws">${Look.BASE.filter((x) => x.set === k).map(swat).join('')}</div>`)
    .join('')}<h5>Yours</h5><div class="sws">${Look.S.mine.map(swat).join('')}<button class="sw" data-la="new"><span class="pv add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><em>New theme</em></button></div>${mine ? '<div class="lbs"><button class="b" data-la="edit">Edit this theme</button></div>' : ''}
@@ -6092,14 +6088,14 @@ function fltDraw(L) {
     ys = [...new Set(N.map((n) => new Date(made(n)).getFullYear()))].sort((a, b) => b - a),
     op = (v, l, s) =>
       `<option value="${esc(v)}" ${String(s) === String(v) ? 'selected' : ''}>${esc(l)}</option>`,
-    nm = { 'story-idea': 'Story ideas', story: 'Stories', 'dream-log': 'Dreams', journal: 'Journal' };
-  e.innerHTML = `<select id="fks" aria-label="Kind" class="${fk ? 'on' : ''}">${op('', 'Any kind', fk)}${KF.filter(
-    (k) => have.has(k),
+    nm = { 'story-idea': 'Story ideas', story: 'Stories', 'dream-log': 'Dreams', journal: 'Journal', poem: 'Poems', thought: 'Thoughts', letter: 'Letters', quote: 'Quotes' };
+  e.innerHTML = `<select id="fks" aria-label="Kind" class="${fk ? 'on' : ''}">${op('', 'Any kind', fk)}<optgroup label="Kinds">${kinds().filter(
+    (k) => have.has(rootOf(k)) && N.some((n) => inTag(n, k)),
   )
-    .map((k) => op(k, nm[k] || k[0].toUpperCase() + k.slice(1) + 's', fk))
+    .map((k) => op(k, nm[k] || kindName(k), fk))
     .join(
       '',
-    )}${N.some((n) => n.img) ? op('@photo', 'With a photo', fk) : ''}${N.some((n) => n.audio) ? op('@voice', 'With a recording', fk) : ''}${op('@list', 'Tick lists', fk)}${N.some((n) => n.lk) ? op('@lock', 'Locked', fk) : ''}</select><select id="fys" aria-label="Year" class="${fy ? 'on' : ''}">${op(0, 'Any year', fy)}${ys.map((y) => op(y, y, fy)).join('')}</select>${on ? `<span role="status">${L.length ? (fixq ? `No exact match. Showing <b dir="auto">${esc(fixq)}</b>, ` : '') + `${L.length} ${L.length === 1 ? 'note' : 'notes'}` : 'Nothing found'}</span><button class="b" id="fxc">Clear</button>` : ''}`;
+    )}</optgroup><optgroup label="What’s in them">${N.some((n) => n.img) ? op('@photo', 'With a photo', fk) : ''}${N.some((n) => n.audio) ? op('@voice', 'With a recording', fk) : ''}${op('@list', 'Tick lists', fk)}${N.some((n) => n.lk) ? op('@lock', 'Locked', fk) : ''}</optgroup></select><select id="fys" aria-label="Year" class="${fy ? 'on' : ''}">${op(0, 'Any year', fy)}${ys.map((y) => op(y, y, fy)).join('')}</select>${on ? `<span role="status">${L.length ? (fixq ? `No exact match. Showing <b dir="auto">${esc(fixq)}</b>, ` : '') + `${L.length} ${L.length === 1 ? 'note' : 'notes'}` : 'Nothing found'}</span><button class="b" id="fxc">Clear</button>` : ''}`;
 }
 $('flt').addEventListener('change', (e) => {
   if (e.target.id === 'fks') fk = e.target.value;
@@ -9114,13 +9110,13 @@ $('mo8').addEventListener('keydown', (e) => {
 });
 /* The sidebar in sections that open and close */
 let FO = { pin: 1, org: 1, kind: 1, topic: 1, year: 0, ...JSON.parse(ls('leaves-fold') || '{}') };
-// How the tags are ordered. "grp" keeps kinds, topics and years apart.
+// How the tags are ordered. "grp" keeps years apart.
 const TSO = [
   ['most', 'Most used first'],
   ['few', 'Least used first'],
   ['az', 'A to Z'],
   ['za', 'Z to A'],
-  ['grp', 'By kind, topic and year'],
+  ['grp', 'Years in their own group'],
 ];
 let tso = ls('leaves-tagsort') || (FO.az ? 'az' : 'most'),
   tfq = '';
@@ -9176,9 +9172,9 @@ function sideTags(at) {
   const S8 = secLive(),
     IN = new Set([...S8.flatMap((s) => s.tags), ...PN]),
     fr = at.filter((x) => !IN.has(x[0]) && !x[0].includes('/')),
-    sec = (k, l, L) =>
+    sec = (k, l, L, x = '') =>
       L.length
-        ? foldH(k, l, L.length, '', 'x') +
+        ? foldH(k, l, L.length, x, 'x') +
           (FO[k] ? L : L.filter((r) => holds(r[0], tag))).map((r) => row(r, 'x')).join('')
         : '',
     mine = S8.map((s) => {
@@ -9197,17 +9193,19 @@ function sideTags(at) {
         (FO[k] && !L.length ? `<p class="fem">Drag tags here, or press Edit.</p>` : '')
       );
     }).join(''),
-    topic = fr.filter((x) => !KND.has(x[0]) && !yr(x[0]));
+    // Kinds are what a note is, so they stand apart from the tags
+    KL = kinds(),
+    kd = at.filter((x) => KL.includes(x[0]) && !IN.has(x[0]) && !KL.some((k) => under(x[0], k))),
+    rest = fr.filter((x) => !isKind(x[0]));
   return (
     (pins.length
       ? foldH('pin', 'Pinned', pins.length) + (FO.pin ? pins : pins.filter((r) => holds(r[0], tag))).map((r) => row(r)).join('')
       : '') +
     mine +
+    sec('kind', 'Kinds', kd, '<button class="fed" data-a="kinds" aria-label="Edit kinds">Edit</button>') +
     (tso === 'grp'
-      ? sec('kind', 'Kinds', fr.filter((x) => KND.has(x[0]))) +
-        sec('topic', topic.length < fr.length ? 'Topics' : 'Tags', topic) +
-        sec('year', 'Years', fr.filter((x) => yr(x[0])))
-      : sec('topic', 'Tags', fr)) +
+      ? sec('topic', 'Tags', rest.filter((x) => !yr(x[0]))) + sec('year', 'Years', rest.filter((x) => yr(x[0])))
+      : sec('topic', 'Tags', rest)) +
     '<button class="fnew" data-sec="">New section</button>' +
     (twins().length ? `<button class="ftd" data-a="tidytags">${ico('tags')}Tidy up tags<span>${twins().length}</span></button>` : '')
   );
@@ -9483,7 +9481,9 @@ function mvTags(M, say) {
     o.b2 = n.b;
     was.push(o);
   }
-  const S0 = SEC.filter((s) => !s.del && s.tags.some(hit)).map((s) => [s, s.tags]),
+  if (M.some(([a, b]) => b && kinds().some((k) => holds(a, k)))) kindOwn();
+  // A kind stays on its list when it is taken off all notes
+  const S0 = SEC.filter((s) => !s.del && s.tags.some(hit) && !(s.id === KIN8 && M.some((m) => !m[1]))).map((s) => [s, s.tags]),
     show = () => {
       save();
       if (cur && $('ed').open) {
@@ -9492,6 +9492,7 @@ function mvTags(M, say) {
       }
       draw();
       if ($('td8').open) twDraw();
+      if ($('kd8').open) kdDraw();
     };
   S0.forEach(([s]) => (s.tags = uni(s.tags)));
   tag = tag && mv(tag);
@@ -9804,7 +9805,7 @@ function tagMenu(t, x, y) {
   TGM = t;
   m.innerHTML =
     `<b dir="auto">${esc(t)}</b><button data-gm="pin">${ico('pin')}${on ? 'Take the pin off' : 'Pin to the top'}</button>` +
-    (yr(t) ? '' : `<button data-gm="move">${ico('pen')}Rename or move</button>`) +
+    (yr(t) ? '' : `<button data-gm="move">${ico('pen')}Rename or move</button><button data-gm="kind">${ico('tags')}${kinds().includes(t) ? 'Make it an ordinary tag' : 'Make it a kind'}</button>`) +
     `<button data-gm="off">${ico('cross')}Remove from all notes</button>`;
   m.showModal();
   m.style.left = Math.max(8, Math.min(x, innerWidth - m.offsetWidth - 8)) + 'px';
@@ -9817,6 +9818,7 @@ $('tgm').addEventListener('click', (e) => {
   if (b || e.target === $('tgm')) $('tgm').close();
   if (!b) return;
   if (b.dataset.gm === 'move') tagMoveOpen(t);
+  else if (b.dataset.gm === 'kind') kindMark(t, !kinds().includes(t));
   else if (b.dataset.gm === 'off')
     // The words stay in the text, only the # goes
     mvTags([[t, '']], (n) => `${t} removed from ${plu(n, 'note')}`);
@@ -9880,7 +9882,7 @@ const stem8 = (w) =>
 // A word in the text only counts when it usually comes with the tag. "One" and "life" are in many notes that aren't about them.
 function tells(n, t, c) {
   const w = norm8(endOf(t)).split(/[_-]+/).filter(Boolean);
-  if (c < 2 || KND.has(t) || STOP.has(w.join('')) || DULL.has(w.join('')) || w.join('').length < 4) return 0;
+  if (c < 2 || isKind(t) || STOP.has(w.join('')) || DULL.has(w.join('')) || w.join('').length < 4) return 0;
   const re = new RegExp('(?<![\\p{L}\\p{N}#/_-])' + w.map(stem8).join('[\\s_-]+') + '(?:s|es)?(?![\\p{L}\\p{N}])', 'u'),
     has = (o) => re.test(nx8(o));
   if (!has(n)) return 0;
@@ -9898,7 +9900,7 @@ function tells(n, t, c) {
 function fitting(n, k = 3) {
   if (n.lk || n.bin) return [];
   const mine = tagsOf(n),
-    topics = mine.filter((t) => !yr(t) && !KND.has(rootOf(t))).length;
+    topics = mine.filter((t) => !yr(t) && !isKind(t)).length;
   k = Math.min(k, 3 - topics);
   if (k < 1) return [];
   const at = treeTags().filter(([t]) => !yr(t) && !mine.some((x) => holds(t, x))),
@@ -10043,11 +10045,197 @@ $('td8').addEventListener('click', (e) => {
     draw();
   }
 });
+/* Kinds: what a note is, such as a poem or a journal. A kind is a tag from this list, so the files stay plain. The list is yours to change. */
+// It travels with the sections, as one more record. Without one, these are the kinds.
+const KIN0 = 'poem story story-idea thought journal letter dream-log essay speech quote lyrics reference list photo voice codes scrap'.split(' '),
+  kindRec = () => SEC.find((s) => s.id === KIN8 && !s.del),
+  kinds = () => (kindRec() || { tags: KIN0 }).tags,
+  // poem/short is a poem too
+  isKind = (t) => kinds().some((k) => holds(k, t)),
+  kindsOf = (n) => tagsOf(n).filter(isKind),
+  kindName = (k) => Cap(endOf(k).replace(/[-_]+/g, ' ')),
+  // On cards and in notes the kind comes first
+  kindFirst = (g) => [...g.filter(isKind), ...g.filter((t) => !isKind(t))];
+const kindOwn = () => {
+  let s = SEC.find((x) => x.id === KIN8);
+  if (!s) {
+    s = { id: KIN8, name: 'Kinds', tags: [...KIN0], n: 0, at: 0 };
+    SEC.push(s);
+  } else if (s.del) {
+    delete s.del;
+    s.tags = [...KIN0];
+  }
+  return s;
+};
+function kindsSet(L) {
+  const s = kindOwn();
+  s.tags = [...new Set(L)];
+  secSave(s);
+  if (cur && $('ed').open) ed();
+  if ($('kd8').open) kdDraw();
+}
+function kindMark(t, on) {
+  const was = kinds();
+  kindsSet(on ? [...was, t] : was.filter((k) => k !== t));
+  toast(on ? `${t} is a kind now` : `${t} is an ordinary tag now`, () => kindsSet(was));
+}
+/* The kind of the open note */
+const kindSlot = (n) =>
+  (kindsOf(n).length ? kindsOf(n) : [''])
+    .map(
+      (t) =>
+        `<button class="kdc ${t ? '' : 'no'}" data-kd="${esc(t)}" aria-haspopup="dialog" ${t ? `style="${col(t)}" aria-label="Kind: ${esc(kindName(t))}. Press to change"` : 'aria-label="Choose what kind of note this is"'}>${t ? esc(kindName(t)) : 'Kind'}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>`,
+    )
+    .join('');
+let KDT = '',
+  KDW = null;
+function kindMenu(b) {
+  // Whoever was writing goes on writing, at the same place
+  KDW = document.activeElement === $('ex') ? [$('ex').selectionStart, $('ex').selectionEnd] : null;
+  const m = $('kdm'),
+    t = (KDT = b.dataset.kd),
+    k0 = kinds().find((k) => t && holds(k, t)),
+    r = b.getBoundingClientRect();
+  m.innerHTML =
+    `<div class="kdl">${kinds()
+      .map(
+        (k) =>
+          `<button data-kp="${esc(k)}" style="${col(k)}" aria-pressed="${k === k0}"><i></i><span dir="auto">${esc(kindName(k))}</span>${k === k0 ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>' : ''}</button>`,
+      )
+      .join('')}</div><div class="kde">` +
+    (t ? `<button data-ks>${ico('notes')}See all of this kind</button><button data-kp="">${ico('cross')}No kind</button>` : '') +
+    `<button data-ke>${ico('pen')}Edit kinds</button></div>`;
+  m.showModal();
+  const up = r.top - 12,
+    down = innerHeight - r.bottom - 12;
+  m.style.maxHeight = Math.min(430, Math.max(up, down)) + 'px';
+  m.style.left = Math.max(8, Math.min(r.left, innerWidth - m.offsetWidth - 8)) + 'px';
+  m.style.top = (up >= down ? Math.max(8, r.top - 6 - m.offsetHeight) : r.bottom + 6) + 'px';
+  const on = m.querySelector('[aria-pressed=true]');
+  on && on.scrollIntoView({ block: 'center' });
+}
+function kindPut(n, old, k) {
+  // Where the kind stands in the text it changes there. Otherwise it is one of the note's tags.
+  if (old) {
+    n.g = [...new Set(n.g.map((t) => (t === old ? k : t)))].filter(Boolean);
+    n.b = n.b.replace(HTAG, (m, a, t) => (t.toLowerCase() === old ? a + (k ? '#' + k : t) : m));
+  }
+  if (k && !tagsOf(n).includes(k)) n.g = [k, ...n.g];
+}
+$('tg').addEventListener('mousedown', (e) => e.target.closest('[data-kd]') && e.preventDefault());
+$('tg').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-kd]');
+  if (!b || !cur) return;
+  e.stopPropagation();
+  kindMenu(b);
+});
+$('kdm').addEventListener('close', () => {
+  if (!KDW || !cur || $('kd8').open || !$('ed').open) return;
+  const [a, b] = KDW;
+  KDW = null;
+  write = true;
+  $('ep').hidden = true;
+  $('ex').hidden = false;
+  $('ex').focus({ preventScroll: true });
+  $('ex').setSelectionRange(a, b);
+});
+$('kdm').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const b = e.target.closest('button'),
+    t = KDT;
+  if (b || e.target === $('kdm')) $('kdm').close();
+  if (!b) return;
+  const d = b.dataset;
+  if (d.ke !== undefined) kdOpen();
+  else if (d.ks !== undefined) tagGo(kinds().find((k) => holds(k, t)) || t);
+  else if (cur && !(t && d.kp && holds(d.kp, t))) {
+    kindPut(cur, t, d.kp);
+    $('ex').value = cur.b;
+    touch();
+    ed();
+  }
+});
+/* The list of kinds */
+function kdDraw() {
+  const at = new Map(treeTags()),
+    L = kinds(),
+    w = tagf($('kda').value);
+  $('kdb').innerHTML = L.length
+    ? L.map(
+        (k, i) =>
+          `<li style="${col(k)}"><i></i><input data-kn="${esc(k)}" value="${esc(k)}" aria-label="Name of the kind ${esc(k)}" dir="auto" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><small>${at.get(k) || 0}</small><button class="ic" data-ku="${esc(k)}" aria-label="Move ${esc(k)} up" ${i ? '' : 'disabled'}><svg viewBox="0 0 24 24"><path d="M12 19V6M6 11.500 12 5.500l6 6"/></svg></button><button class="ic" data-kx="${esc(k)}" aria-label="Take ${esc(k)} off the list" title="Take off the list">${ico('cross')}</button></li>`,
+      ).join('')
+    : '<li class="smp">No kinds. Add one below.</li>';
+  $('kds').innerHTML = w
+    ? [...at.keys()]
+        .filter((t) => !yr(t) && !isKind(t) && t !== w && t.includes(w))
+        .slice(0, 8)
+        .map((t) => `<button class="chip" style="${col(t)}" data-kq="${esc(t)}">${esc(t)}<small>${at.get(t)}</small></button>`)
+        .join('')
+    : '';
+  $('kdg').disabled = !w || L.includes(w) || yr(w);
+}
+function kdOpen() {
+  $('kda').value = '';
+  kdDraw();
+  $('kd8').showModal();
+}
+A.kinds = kdOpen;
+function kdName(x) {
+  const k = x.dataset.kn,
+    to = tagf(x.value);
+  if (!to || to === k || yr(to) || holds(k, to)) {
+    x.value = k;
+    return;
+  }
+  // The new name goes into every note that has the old one
+  mvTags([[k, to]], (n) => (n ? `${k} is now ${to}, in ${plu(n, 'note')}` : `${k} is now ${to}`));
+}
+function kdAdd(t) {
+  if (!t || kinds().includes(t) || yr(t)) return;
+  $('kda').value = '';
+  kindsSet([...kinds(), t]);
+  $('kdb').lastElementChild.scrollIntoView({ block: 'nearest' });
+}
+$('kda').oninput = kdDraw;
+$('kd8').addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' || e.isComposing) return;
+  if (e.target.id === 'kda') {
+    e.preventDefault();
+    kdAdd(tagf(e.target.value));
+  } else if (e.target.dataset.kn) {
+    e.preventDefault();
+    e.target.blur();
+  }
+});
+$('kdb').addEventListener('change', (e) => e.target.dataset.kn && kdName(e.target));
+$('kd8').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const b = e.target.closest('button');
+  if (e.target === $('kd8') || (b && b.dataset.kc !== undefined)) return $('kd8').close();
+  if (!b) return;
+  const d = b.dataset;
+  if (b.id === 'kdg') {
+    kdAdd(tagf($('kda').value));
+    $('kda').focus();
+  } else if (d.kq) kdAdd(d.kq);
+  else if (d.kx) kindMark(d.kx, false);
+  else if (d.ku) {
+    const L = [...kinds()],
+      i = L.indexOf(d.ku);
+    if (i < 1) return;
+    [L[i - 1], L[i]] = [L[i], L[i - 1]];
+    kindsSet(L);
+    const y = [...$('kdb').querySelectorAll('[data-ku]')].find((x) => x.dataset.ku === d.ku);
+    y && !y.disabled && y.focus();
+  }
+});
 /* Your own sections: a name and the tags you put under it. Kept in the collections file, so every device has them. */
-const PIN8 = 'pinned';
+const PIN8 = 'pinned',
+  KIN8 = 'kinds';
 let SEC = [],
   SED = null;
-const secLive = () => SEC.filter((s) => !s.del && s.id !== PIN8).sort((a, b) => a.n - b.n),
+const secLive = () => SEC.filter((s) => !s.del && s.id !== PIN8 && s.id !== KIN8).sort((a, b) => a.n - b.n),
   secOf = (t) => secLive().find((s) => s.tags.includes(t)),
   secGet = (id) => SEC.find((s) => s.id === id && !s.del),
   secSave = async (...S) => {
@@ -10257,7 +10445,13 @@ function pockets(G) {
     P = (L, big) =>
       `<div class="pkg">${L.map(([t, ns], i) => pocket(t, ns, big && i === 0 && ns.length > 2)).join('')}</div>`,
     add = `<button class="tb8 sadd" data-sec="">${XI.plus}New section</button>`;
-  if (!S.length) return P(G, true) + (G.length > 3 ? add : '');
+  // Kinds that are in none of your sections come last, under their own heading
+  const KP = G.filter((g) => isKind(g[0]) && !secOf(g[0])),
+    kh = KP.length
+      ? `<div class="ish"><h3>Kinds</h3><button class="tb8" data-a="kinds" aria-label="Edit kinds">Edit</button></div>${P(KP)}`
+      : '';
+  G = G.filter((g) => !KP.includes(g));
+  if (!S.length) return P(G, true) + (G.length > 3 ? add : '') + kh;
   const m = new Map(G),
     used = new Set();
   let h = '';
@@ -10270,7 +10464,7 @@ function pockets(G) {
     h += `<div class="ish"><h3 dir="auto">${esc(s.name)}</h3><button class="tb8" data-sec="${esc(s.id)}" aria-label="Edit ${esc(s.name)}">Edit</button></div>${L.length ? P(L) : '<p class="smp">No notes match in this section.</p>'}`;
   }
   const R = G.filter((g) => !used.has(g[0]));
-  return h + (R.length ? `<div class="ish"><h3>Everything else</h3></div>${P(R)}` : '') + add;
+  return h + (R.length ? `<div class="ish"><h3>Everything else</h3></div>${P(R)}` : '') + add + kh;
 }
 /* Statistics: what is in the notes, in numbers. Counted here on the device, each time the page opens.
    Words count on the day the note was made, because that is the only day every note has. */
@@ -10441,7 +10635,7 @@ function stats(L0) {
     ).forEach((t) => yr(t) || t === rootOf(tag) || tg.set(t, (tg.get(t) || 0) + 1)),
   );
   const S = [...tg].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)),
-    top = (f) => S.filter((s) => f(KND.has(rootOf(s[0])))).slice(0, 8);
+    top = (f) => S.filter((s) => f(isKind(s[0]))).slice(0, 8);
   // Single notes and days that stand out
   const lng = L.reduce((a, n) => (wc(n) > wc(a) ? n : a)),
     lnk = L.reduce((a, n) => (joined(n).length > joined(a).length ? n : a)),
@@ -10465,7 +10659,7 @@ function stats(L0) {
     T.length > 4
       ? cols8('Time of day', best(HR8, (b) => `Mostly from ${hr(b.h)} to ${hr((b.h + 1) % 24)}`) + (T.length < L.length ? `. ${plu2(L.length - T.length, 'note')} without a time left out` : ''), HR8)
       : ''
-  }${L.length > 4 ? cols8('Day of the week', best(WD, (b) => `Mostly on ${b.nm}s`), WD, 'few') : ''}${rows8(tag ? 'Topics with it' : 'Topics', top((k) => !k), 'tall')}${rows8('Kinds', top((k) => k))}${out ? `<section class="sx"><h3>Stands out</h3>${out}</section>` : ''}</div><p class="smp">Words count on the day a note was created.${locked ? ` ${plu2(locked, 'locked note')} left out.` : ''}</p></div>`;
+  }${L.length > 4 ? cols8('Day of the week', best(WD, (b) => `Mostly on ${b.nm}s`), WD, 'few') : ''}${rows8(tag ? 'Tags with it' : 'Tags', top((k) => !k), 'tall')}${rows8('Kinds', top((k) => k))}${out ? `<section class="sx"><h3>Stands out</h3>${out}</section>` : ''}</div><p class="smp">Words count on the day a note was created.${locked ? ` ${plu2(locked, 'locked note')} left out.` : ''}</p></div>`;
   const cl = v.querySelector('.scal');
   if (cl) cl.scrollLeft = cl.scrollWidth;
 }
