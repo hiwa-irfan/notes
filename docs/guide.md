@@ -158,6 +158,8 @@ Press a tag in an open note to see every note with it. The cross beside a tag at
 
 **To get rid of a tag,** press its dots, then **Remove from all notes**. Words in the text stay, only the `#` goes. You can undo it right after.
 
+**New tags from a list:** if someone, such as an AI assistant, made a list of new tags for your notes, open the Google Drive panel and choose the file under **Bring in notes**. Leaves shows how many notes change and asks first. Only tags change, and **Put the old tags back** appears in the same place, on the device you used.
+
 **Tidy up tags** appears below the list when two tags look like the same one, such as `poem` and `poems`, `to-do` and `todo`, or a typing mistake. Choose the name to keep and merge them, or keep them apart. You can undo a merge right after.
 
 **Two tags at once:** open one, then hold Ctrl (Cmd on a Mac) and press another. Or type both in the search box, like `#travel #food`.

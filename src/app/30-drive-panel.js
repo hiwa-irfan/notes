@@ -122,7 +122,7 @@ function syDraw() {
   else if (!SY.folder) h += `<div class="syr">${B('pick', 'Choose a folder', 1)}</div>`;
   else
     h += `<dl class="kv"><dt>Folder</dt><dd>${esc(SY.folder.name)}</dd><dt>Account</dt><dd>${esc(au.email || '')}</dd>${au.cid ? '<dt>Client ID</dt><dd>Your own</dd>' : ''}<dt>Notes</dt><dd>${N.filter(real).length}</dd></dl><div class="syr">${SY.err === 'nofold' ? '' : B('now', 'Sync now', 1)}${B('pick', 'Change folder')}${B('out', 'Sign out')}</div>`;
-  h += `<h3>Bring in notes</h3><p>Choose a zip of Markdown notes, or text files from your device. Notes you already have are skipped.</p><input id="yin" type="file" accept=".zip,.md,.markdown,.txt" multiple hidden>${B('bring', IM || 'Choose files')}`;
+  h += `<h3>Bring in notes</h3><p>Choose a zip of Markdown notes, or text files from your device. Notes you already have are skipped.</p><input id="yin" type="file" accept=".zip,.md,.markdown,.txt,.json" multiple hidden>${B('bring', IM || 'Choose files')}${TWAS ? `<h3>Tags changed from a list</h3><p>${plu(TWAS.notes.length, 'note')} got new tags on ${dmy(TWAS.at, 1)}. Notes you changed again since then keep what you gave them.</p>${B('tback', 'Put the old tags back')}` : ''}`;
   h += groqUI(B) + nearUI(B) + alUI(B);
   if (ip)
     h += `<h3>Install the app</h3><p>It gets its own icon and opens without internet.</p>${B('inst', 'Install')}`;
@@ -288,6 +288,10 @@ $('sy').addEventListener('click', async (e) => {
   else if (/^al/.test(y || '')) alDo(y);
   else if (y === 'bring') {
     if (!IM) $('yin').click();
+  } else if (y === 'tback') {
+    b.disabled = true;
+    await planBack();
+    syDraw();
   } else if (y === 'pick') {
     if (!navigator.onLine) {
       toast('You need internet to choose a folder.');
@@ -336,6 +340,11 @@ $('sy').addEventListener('click', async (e) => {
 $('sy').addEventListener('change', async (e) => {
   if (e.target.id !== 'yin' || !e.target.files.length) return;
   const F = [...e.target.files];
+  if (F.length === 1 && isPlan(F[0])) {
+    await planAsk(F[0]);
+    e.target.value = '';
+    return;
+  }
   IM = 'Reading them';
   syDraw();
   try {

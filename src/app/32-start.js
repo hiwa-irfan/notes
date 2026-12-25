@@ -102,6 +102,7 @@ async function start() {
     IQ = (await kvGet('inkq')) || [];
     COL = (await kvGet('cols')) || [];
     SEC = (await kvGet('secs')) || [];
+    TWAS = await kvGet('tagsWas');
     KEYS = (await kvGet('lock')) || [];
     BIO = (await kvGet('bio')) || null;
     goneWipe();
