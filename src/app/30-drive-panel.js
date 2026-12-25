@@ -9,7 +9,7 @@ const waiting = () =>
 function syPart() {
   if (!SY.run) return null;
   const u = SY.up,
-    [did, of, t, w] = u ? [u.n, u.n + waiting() + (u.now && !due(u.now) ? 1 : 0), u.t, 'Sending'] : [SY.got, SY.total, SY.t0, 'Reading'];
+    [did, of, t, w] = u ? [u.n, u.n + waiting() + [...u.now].filter((n) => !due(n)).length, u.t, 'Sending'] : [SY.got, SY.total, SY.t0, 'Reading'];
   if (!(of > (u ? 5 : 20))) return null;
   const s = (Date.now() - t) / 1000,
     m = did > 9 && s > 5 ? ((s / did) * (of - did)) / 60 : 0,

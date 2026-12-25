@@ -485,6 +485,22 @@ async function sendNote(n) {
       { method: 'POST', ...multi(meta, blob, 'text/markdown') },
       [409],
     );
+  if (r.status === 409 && !n.x) {
+    // An earlier try did reach Drive, but its answer got lost. The first version there is what we sent,
+    // so anything after it is someone else's and must not be covered.
+    const id = n.nf,
+      f = await (await api(`files/${id}?fields=${FIE}`)).json(),
+      v = (await (await api(`files/${id}/revisions?pageSize=1000&fields=revisions(id,md5Checksum)`)).json())
+        .revisions;
+    n.f = id;
+    n.nf = null;
+    n.fn = f.name;
+    if (f.name === fn) n.ft = t;
+    n.md5 = v && v.length ? v[0].md5Checksum : f.md5Checksum;
+    n.rv = f.modifiedTime;
+    await saveNow();
+    return sendNote(n);
+  }
   if (r.status === 409) {
     const id = n.nf,
       { id: _, parents: __, createdTime: ___, ...m } = meta;
@@ -568,25 +584,54 @@ async function pushMany() {
   }
   if (stop) throw stop;
 }
+const HALT = ['net', 'auth', 'secret', 'help', 'full', 'off'];
+async function sendOne(n) {
+  if (!N.includes(n) || SY.up.bad.has(n)) return;
+  try {
+    SY.up.now.add(n);
+    await sendNote(n);
+    if (!due(n)) SY.up.n++;
+  } catch (e) {
+    if (HALT.includes(e.code)) throw e;
+    SY.bad++;
+    SY.up.bad.add(n);
+    n._e = e.message;
+  } finally {
+    SY.up.now.delete(n);
+  }
+  paintSync();
+}
+// Many changed notes at once (new tags, say): five at a time. Only notes that keep their file and its name, with nothing else to send.
+const MANY = 30;
+async function pushChanged() {
+  const ok = (n) =>
+      n !== cur &&
+      due(n) &&
+      n.f &&
+      !n.x &&
+      !n.lk &&
+      wantName(n) === n.fn &&
+      [n.img, n.audio, ...(n.im || [])].every((d) => !d || d.id),
+    L = N.filter(ok);
+  if (L.length < MANY) return;
+  let stop = null;
+  await pool(L, 5, async (n) => {
+    if (stop || !ok(n)) return;
+    try {
+      await sendOne(n);
+    } catch (e) {
+      stop = e;
+    }
+  });
+  if (stop) throw stop;
+}
 async function push() {
   SY.bad = 0;
-  SY.up = { n: 0, t: Date.now() };
+  SY.up = { n: 0, t: Date.now(), now: new Set(), bad: new Set() };
   SY.many = N.filter(due).length > 30;
   await pushMany();
-  for (const n of N.filter(due)) {
-    if (!N.includes(n)) continue;
-    try {
-      SY.up.now = n;
-      await sendNote(n);
-      SY.up.now = null;
-      if (!due(n)) SY.up.n++;
-    } catch (e) {
-      if (['net', 'auth', 'secret', 'help', 'full', 'off'].includes(e.code)) throw e;
-      SY.bad++;
-      n._e = e.message;
-    }
-    paintSync();
-  }
+  await pushChanged();
+  for (const n of N.filter(due)) await sendOne(n);
   let d = 0;
   for (const [f, o] of DEL) {
     if (Date.now() - o.t < 6500) {
