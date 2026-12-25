@@ -1,0 +1,261 @@
+/* Suggestions while writing */
+#ac {
+  position: fixed;
+  inset: auto;
+  z-index: 40;
+  margin: 0;
+  padding: 5px;
+  border: 0;
+  width: max-content;
+  min-width: 190px;
+  max-width: min(340px, calc(100vw - 16px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  font: 400 15px/1.3 var(--ui);
+  text-align: start;
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 10px 30px #0000002b;
+}
+#ac[hidden] {
+  display: none;
+}
+#ac > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+#ac > div:hover {
+  background: color-mix(in srgb, var(--field) 60%, transparent);
+}
+#ac > [aria-selected='true'] {
+  background: var(--field);
+}
+#ac i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+}
+#ac span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#ac small {
+  font-size: inherit;
+  color: var(--soft);
+}
+#ac em {
+  margin-inline-start: auto;
+  padding-inline-start: 14px;
+  font-style: normal;
+  font-size: 13px;
+  color: var(--soft);
+}
+#zen.tw #ac {
+  --field: color-mix(in srgb, var(--la) 24%, var(--rm));
+  --soft: color-mix(in srgb, var(--wd) 62%, var(--rm));
+  background: color-mix(in srgb, var(--la) 9%, var(--rm));
+  color: var(--wd);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--la) 34%, var(--rm));
+}
+/* The bar above the tags */
+.tf8 {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-top: 16px;
+}
+.tf8[hidden] {
+  display: none;
+}
+.tf8 input {
+  flex: 1;
+  min-width: 0;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 0;
+  outline: 0;
+  border-radius: 8px;
+  background: var(--field);
+  color: var(--ink);
+  font: 400 14px/1.2 var(--ui);
+  -webkit-appearance: none;
+  appearance: none;
+}
+.tf8 input:focus-visible {
+  box-shadow: 0 0 0 2px var(--go);
+}
+.tf8 .ic {
+  position: relative;
+  justify-content: center;
+  width: 32px;
+  height: 34px;
+  min-height: 34px;
+  padding: 0;
+}
+.tf8 .ic[hidden] {
+  display: none;
+}
+.tf8 .ic svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+.tf8 select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 16px;
+}
+.tf8 label:focus-within {
+  box-shadow: 0 0 0 2px var(--go);
+}
+.tls .fem {
+  padding: 10px;
+  color: var(--soft);
+  font-size: 14px;
+}
+/* The same list as a sheet on a phone */
+#tp8 .tf8 {
+  margin: 2px 14px 6px 22px;
+}
+#tp8 .tf8 input {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  font-size: 16px;
+}
+#tp8 .tf8 .ic {
+  width: 44px;
+  height: 44px;
+}
+#tp8 .tf8 .ic svg {
+  width: 21px;
+  height: 21px;
+}
+#tpl {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 12px calc(20px + env(safe-area-inset-bottom));
+}
+#tpl button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 10px;
+  border-radius: 10px;
+  text-align: start;
+}
+#tpl button[data-t] {
+  padding-inline-start: calc(10px + var(--d, 0) * 22px);
+}
+#tpl button[aria-pressed='true'] {
+  background: var(--field);
+  font-weight: 500;
+}
+#tpl i {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--c);
+}
+#tpl em {
+  flex: 1;
+  text-align: left;
+  font-style: normal;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#tpl span {
+  min-width: 26px;
+  text-align: end;
+  font-size: 14px;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+#tpl .tfo {
+  width: 46px;
+  height: 46px;
+}
+#tpl .tfo::before {
+  width: 8px;
+  height: 8px;
+}
+#tpl .fh .fed {
+  flex: none;
+  width: auto;
+}
+#tpl .fnew {
+  color: var(--soft);
+  font-size: 14px;
+}
+@media (max-width: 820px) {
+  #tp8 {
+    height: 82vh;
+    height: 82dvh;
+  }
+}
+#mt .mtg {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  margin-inline-end: 4px;
+  border-radius: 18px;
+  background: var(--field);
+  color: var(--ink);
+  font-weight: 500;
+}
+.mtg svg {
+  width: 17px;
+  height: 17px;
+}
+/* Tags at the bottom of a note: press one to open it, the cross takes it off */
+.tgc8 {
+  gap: 0;
+  padding-inline-start: 13px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  color: var(--ink);
+}
+.tgc8 button {
+  min-height: 34px;
+  padding: 0 4px 0 7px;
+}
+.tgc8 button:first-child:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tgc8 [data-g] {
+  min-width: 34px;
+  padding: 0;
+  font-size: 17px;
+  color: var(--soft);
+}
+.tgc8 [data-g]:hover {
+  color: var(--ink);
+}
+.hs[data-gt] {
+  cursor: pointer;
+}
+.hs[data-gt]:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

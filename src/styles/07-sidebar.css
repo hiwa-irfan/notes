@@ -34,19 +34,6 @@
 .fh [data-fold][aria-expanded='true']::before {
   transform: rotate(45deg) translate(-1.5px, -1.5px);
 }
-.fh .fso {
-  flex: none;
-  width: auto;
-  font-weight: 400 !important;
-}
-.fh .fso:hover {
-  background: var(--field);
-}
-.fmo {
-  font-size: 14px;
-  font-weight: 400 !important;
-  padding-left: 28px !important;
-}
 #tags em {
   font-style: normal;
   overflow: hidden;

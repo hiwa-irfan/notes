@@ -1,6 +1,16 @@
 /* The sidebar in sections that open and close */
-let FO = { org: 1, kind: 1, topic: 1, year: 0, all: 0, az: 0, ...JSON.parse(ls('leaves-fold') || '{}') };
-const TOPN = 10;
+let FO = { org: 1, kind: 1, topic: 1, year: 0, ...JSON.parse(ls('leaves-fold') || '{}') };
+// How the tags are ordered. "grp" keeps kinds, topics and years apart.
+const TSO = [
+  ['most', 'Most used first'],
+  ['few', 'Least used first'],
+  ['az', 'A to Z'],
+  ['za', 'Z to A'],
+  ['grp', 'By kind, topic and year'],
+];
+let tso = ls('leaves-tagsort') || (FO.az ? 'az' : 'most'),
+  tfq = '';
+if (!TSO.some((x) => x[0] === tso)) tso = 'most';
 const foldH = (k, l, c, x = '', into = '') =>
   `<div class="fh" ${into ? `data-in="${esc(into)}"` : ''}><button data-fold="${esc(k)}" aria-expanded="${!!FO[k]}">${l}${FO[k] ? '' : `<span>${c}</span>`}</button>${x}</div>`;
 function sideNav() {
@@ -18,34 +28,42 @@ function sideNav() {
       .join('')
   );
 }
+const tagOrder = (at) => {
+  const nm = (a, b) => a[0].localeCompare(b[0], undefined, { numeric: true });
+  if (tso === 'az') return [...at].sort(nm);
+  if (tso === 'za') return [...at].sort((a, b) => nm(b, a));
+  if (tso === 'few') return [...at].sort((a, b) => a[1] - b[1] || nm(a, b));
+  return at;
+};
 function sideTags(at) {
   if (!at.length) return '';
-  const row = ([t, c], s, top = t) => {
+  at = tagOrder(at);
+  const w = norm8(tfq.replace(/^#/, '').trim()),
+    row = ([t, c], s, top = t) => {
       const K = kidsOf(at, t),
-        open = K.length && (FO['t/' + t] || under(tag, t)),
+        open = K.length && (w || FO['t/' + t] || under(tag, t)),
         d = t.split('/').length - top.split('/').length;
       return (
         `<button draggable="true" ${typeof s === 'string' ? `data-in="${esc(s)}"` : ''} data-t="${esc(t)}" aria-pressed="${tag === t}" ${K.length ? `aria-expanded="${!!open}"` : ''} title="${esc(t)}" style="--c:var(--c${hue(t)});--d:${d}"><i></i><em dir="auto">${esc(d ? endOf(t) : t)}</em>${K.length ? `<b class="tfo" data-tfold="${esc(t)}" aria-hidden="true"></b>` : ''}<span>${c}</span></button>` +
         (open ? K.map((k) => row(k, s, top)).join('') : '')
       );
-    },
-    S8 = secLive(),
+    };
+  if (w) {
+    // Looking for a tag: what matches, with the tags around it to show where it is
+    const hit = at.filter((x) => norm8(x[0]).includes(w)).map((x) => x[0]);
+    at = at.filter((x) => hit.some((h) => holds(x[0], h)));
+    return at.length
+      ? at.filter((x) => !x[0].includes('/')).map((r) => row(r)).join('')
+      : '<p class="fem">No tag like that.</p>';
+  }
+  const S8 = secLive(),
     IN = new Set(S8.flatMap((s) => s.tags)),
     fr = at.filter((x) => !IN.has(x[0]) && !x[0].includes('/')),
-    K = fr.filter((x) => KND.has(x[0])),
-    Y = fr.filter((x) => yr(x[0])),
-    P = fr.filter((x) => !KND.has(x[0]) && !yr(x[0]));
-  if (FO.az) P.sort((a, b) => a[0].localeCompare(b[0]));
-  const sec = (k, l, L, max, x) => {
-      if (!L.length) return '';
-      let S = FO[k] ? L : L.filter((r) => holds(r[0], tag)),
-        more = '';
-      if (FO[k] && max && L.length > max + 2) {
-        if (!FO.all) S = L.filter((r, i) => i < max || holds(r[0], tag));
-        more = `<button class="fmo" data-fall>${FO.all ? 'Show fewer' : `Show all ${L.length}`}</button>`;
-      }
-      return foldH(k, l, L.length, FO[k] ? x : '', 'x') + S.map((r) => row(r, 'x')).join('') + more;
-    },
+    sec = (k, l, L) =>
+      L.length
+        ? foldH(k, l, L.length, '', 'x') +
+          (FO[k] ? L : L.filter((r) => holds(r[0], tag))).map((r) => row(r, 'x')).join('')
+        : '',
     mine = S8.map((s) => {
       const k = 'u' + s.id;
       if (FO[k] === undefined) FO[k] = 1;
@@ -58,44 +76,136 @@ function sideTags(at) {
           `<button class="fed" data-sec="${esc(s.id)}" aria-label="Edit ${esc(s.name)}">Edit</button>`,
           s.id,
         ) +
-        (FO[k] ? (L.length ? L : []) : L.filter((r) => holds(r[0], tag))).map((r) => row(r, s.id)).join('') +
+        (FO[k] ? L : L.filter((r) => holds(r[0], tag))).map((r) => row(r, s.id)).join('') +
         (FO[k] && !L.length ? `<p class="fem">Drag tags here, or press Edit.</p>` : '')
       );
-    }).join('');
+    }).join(''),
+    topic = fr.filter((x) => !KND.has(x[0]) && !yr(x[0]));
   return (
     mine +
-    sec('kind', 'Kinds', K) +
-    sec(
-      'topic',
-      K.length ? 'Topics' : 'Tags',
-      P,
-      TOPN,
-      P.length > 3
-        ? `<button class="fso" data-faz aria-label="Order of topics: ${FO.az ? 'A to Z' : 'most used first'}. Press to change">${FO.az ? 'A to Z' : 'Most used'}</button>`
-        : '',
-    ) +
-    sec('year', 'Years', Y) +
+    (tso === 'grp'
+      ? sec('kind', 'Kinds', fr.filter((x) => KND.has(x[0]))) +
+        sec('topic', topic.length < fr.length ? 'Topics' : 'Tags', topic) +
+        sec('year', 'Years', fr.filter((x) => yr(x[0])))
+      : sec('topic', 'Tags', fr)) +
     '<button class="fnew" data-sec="">New section</button>'
   );
 }
-document.querySelector('nav').addEventListener('click', (e) => {
-  const f = e.target.closest('[data-tfold]');
-  if (f) {
-    e.stopPropagation();
-    tagFold(f.dataset.tfold);
-    return;
-  }
-  const b = e.target.closest('[data-fold],[data-fall],[data-faz]');
-  if (!b) return;
-  e.stopPropagation();
-  const d = b.dataset,
-    s = d.fold ? `[data-fold=${d.fold}]` : d.fall !== undefined ? '[data-fall]' : '[data-faz]';
-  if (d.fold) FO[d.fold] = FO[d.fold] ? 0 : 1;
-  else if (d.fall !== undefined) FO.all = FO.all ? 0 : 1;
-  else FO.az = FO.az ? 0 : 1;
+// The bar above the tags: find one, order them, open or close them all
+const tagBars = () => document.querySelectorAll('.tf8');
+tagBars().forEach((b) => {
+  b.innerHTML = `<input type="search" placeholder="Find a tag" aria-label="Find a tag" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><label class="ic" title="Order of the tags">${ico('sort')}<select aria-label="Order of the tags">${TSO.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></label><button class="ic" data-tall></button>`;
+});
+const tagTops = (at) => at.filter((x) => kidsOf(at, x[0]).length).map((x) => x[0]);
+function tagPane(at) {
+  const h = sideTags(at),
+    P = tagTops(at),
+    open = P.some((t) => FO['t/' + t]);
+  $('tags').innerHTML = h;
+  if ($('tp8').open) $('tpl').innerHTML = h;
+  tagBars().forEach((b) => {
+    const i = b.querySelector('input'),
+      a = b.querySelector('[data-tall]'),
+      l = open ? 'Close all tags' : 'Open all tags';
+    b.hidden = !at.length;
+    if (i.value !== tfq) i.value = tfq;
+    b.querySelector('select').value = tso;
+    a.hidden = !P.length;
+    if (a.title !== l) {
+      a.innerHTML = ico(open ? 'fold' : 'unfold');
+      a.title = l;
+      a.setAttribute('aria-label', l);
+    }
+  });
+}
+const keepFold = () => {
   ls('leaves-fold', JSON.stringify(FO));
   chrome();
   marks();
-  const x = document.querySelector('nav ' + s);
-  x && x.focus({ preventScroll: true });
+};
+for (const box of [document.querySelector('nav'), $('tp8')]) {
+  box.addEventListener('input', (e) => {
+    if (!e.target.matches('.tf8 input')) return;
+    tfq = e.target.value;
+    chrome();
+    marks();
+  });
+  box.addEventListener('change', (e) => {
+    if (!e.target.matches('.tf8 select')) return;
+    tso = e.target.value;
+    ls('leaves-tagsort', tso);
+    FO.topic = 1;
+    keepFold();
+  });
+  box.addEventListener('keydown', (e) => {
+    if (!e.target.matches('.tf8 input') || e.isComposing) return;
+    const L = [...box.querySelectorAll('.tls [data-t]')],
+      w = norm8(tfq.replace(/^#/, '').trim());
+    if (e.key === 'Enter' && w) {
+      e.preventDefault();
+      const b = L.find((x) => norm8(endOf(x.dataset.t)).startsWith(w)) || L.find((x) => norm8(x.dataset.t).includes(w));
+      if (b) b.click();
+    } else if (e.key === 'Escape' && tfq) {
+      e.preventDefault();
+      e.stopPropagation();
+      tfq = '';
+      chrome();
+      marks();
+    } else if (e.key === 'ArrowDown' && L[0]) {
+      e.preventDefault();
+      L[0].focus();
+    }
+  });
+  box.addEventListener('click', (e) => {
+    const f = e.target.closest('[data-tfold]');
+    if (f) {
+      e.stopPropagation();
+      if (!tfq.trim()) tagFold(f.dataset.tfold);
+      return;
+    }
+    const b = e.target.closest('[data-fold],[data-tall]');
+    if (!b) return;
+    e.stopPropagation();
+    const k = b.dataset.fold;
+    if (k) FO[k] = FO[k] ? 0 : 1;
+    else {
+      const P = tagTops(treeTags()),
+        open = P.some((t) => FO['t/' + t]);
+      P.forEach((t) => (open ? delete FO['t/' + t] : (FO['t/' + t] = 1)));
+    }
+    keepFold();
+    const x = k && [...box.querySelectorAll('[data-fold]')].find((y) => y.dataset.fold === k);
+    x && x.focus({ preventScroll: true });
+  });
+}
+/* On a phone the same list opens as a sheet */
+A.tags = () => {
+  $('tp8').showModal();
+  chrome();
+  const on = $('tpl').querySelector('[aria-pressed=true]');
+  $('tpl').scrollTop = 0;
+  if (on) on.scrollIntoView({ block: 'center' });
+};
+$('tp8').addEventListener('click', (e) => {
+  if (e.target.closest('[data-tfold]')) return;
+  if (e.target === $('tp8') || e.target.closest('[data-t],[data-tpx]')) $('tp8').close();
 });
+$('tp8').addEventListener('close', () => {
+  tfq = '';
+  chrome();
+  marks();
+});
+/* Opens a tag from inside a note */
+function tagGo(t) {
+  if (!docked() && $('ed').open) $('ed').close();
+  q = fk = '';
+  fy = 0;
+  $('q').value = '';
+  loose = false;
+  gf = null;
+  tag = t;
+  if (view === 'notes' || view === 'index') {
+    draw();
+    scrollTo(0, 0);
+  } else go('notes');
+}

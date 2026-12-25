@@ -1,12 +1,13 @@
 /* one note */
 const TL = [
+  ['#', 'Tag'],
+  ['[[', 'Link note'],
   ['# ', 'Heading'],
   ['**', 'Bold'],
   ['*', 'Italic'],
   ['- ', 'Bullets'],
   ['- [ ] ', 'Tick list'],
   ['> ', 'Quote'],
-  ['[[', 'Link note'],
 ];
 $('tl').innerHTML =
   TL.map(([m, l]) => `<button data-m="${esc(m)}">${l}</button>`).join('') +
@@ -57,14 +58,10 @@ function ed() {
     g
       .map(
         (t) =>
-          `<button class="chip" style="${col(t)}" data-g="${esc(t)}" aria-label="Remove tag ${esc(t)}">${esc(t)} ×</button>`,
+          `<span class="chip tgc8" style="${col(t)}"><button data-gt="${esc(t)}" title="Show every note with this tag">${esc(t)}</button><button data-g="${esc(t)}" aria-label="Remove tag ${esc(t)}">×</button></span>`,
       )
       .join('') +
-    '<input id="gi" list="gl" placeholder="Add a tag" aria-label="Add a tag" autocomplete="off"><datalist id="gl">' +
-    treeTags()
-      .map(([t]) => `<option value="${esc(t)}">`)
-      .join('') +
-    '</datalist>';
+    '<input id="gi" placeholder="Add a tag" aria-label="Add a tag" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">';
   const j = joined(n);
   $('el').innerHTML = j.length
     ? '<h4>Linked notes</h4><div class="chips">' +
@@ -122,7 +119,6 @@ $('ex').oninput = () => {
   cur.b = $('ex').value;
   touch();
   $('es').textContent = wst8(cur);
-  sug();
 };
 $('ex').onblur = () =>
   setTimeout(() => {
@@ -134,7 +130,6 @@ $('ex').onblur = () =>
       cur.b.trim()
     ) {
       write = false;
-      $('sug').hidden = true;
       ed();
     }
   }, 150);
@@ -153,15 +148,6 @@ function carry(e) {
     x.setRangeText('\n' + (m[2] ? +m[2] + 1 + '. ' : m[1].replace(/[xX]/, ' ')), p, x.selectionEnd, 'end');
   x.oninput();
 }
-function sug() {
-  const x = $('ex'),
-    m = x.value.slice(0, x.selectionStart).match(/\[\[([^\]\n]*)$/);
-  const L = m
-    ? N.filter((n) => n !== cur && n.t && n.t.toLowerCase().includes(m[1].toLowerCase())).slice(0, 6)
-    : [];
-  $('sug').hidden = !L.length;
-  $('sug').innerHTML = L.map((n) => `<button data-p="${esc(n.t)}">${esc(n.t)}</button>`).join('');
-}
 function mark(m) {
   write = true;
   ed();
@@ -171,7 +157,15 @@ function mark(m) {
     b = x.selectionEnd,
     s = x.value.slice(a, b);
   if (m === '[[') {
-    x.setRangeText('[[', a, b, 'end');
+    put8(x, a, b, '[[' + s + ']]', s ? undefined : a + 2);
+    acFor(x);
+    return;
+  } else if (m === '#') {
+    // Selected words become the tag
+    const g = tagf(s);
+    put8(x, a, b, (/(^|\s)$/.test(x.value.slice(0, a)) ? '' : ' ') + '#' + g);
+    acFor(x);
+    return;
   } else if (m[0] === '*') {
     x.setRangeText(m + (s || 'text') + m, a, b, 'end');
     if (!s) x.setSelectionRange(a + m.length, a + m.length + 4);

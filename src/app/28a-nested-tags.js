@@ -58,9 +58,7 @@ function tagFold(t) {
     tag = t;
     draw();
   } else FO[k] ? delete FO[k] : (FO[k] = 1);
-  ls('leaves-fold', JSON.stringify(FO));
-  chrome();
-  marks();
+  keepFold();
 }
 document.querySelector('nav').addEventListener('keydown', (e) => {
   const b = e.target.closest('[data-t][aria-expanded]');

@@ -274,6 +274,11 @@ function press(e) {
     play(pb.dataset.play);
     return true;
   }
+  const gt = e.target.closest('[data-gt]');
+  if (gt && gt.closest('#ep,#tg')) {
+    tagGo(gt.dataset.gt);
+    return true;
+  }
   const l = e.target.closest('[data-l]');
   if (l && l.closest('#ep')) {
     const t = l.dataset.l;
@@ -281,7 +286,7 @@ function press(e) {
     return true;
   }
   const b = e.target.closest(
-    '[data-a],[data-v],[data-t],[data-n],[data-s],[data-gb],[data-gf],[data-q],[data-nt],[data-m],[data-p],[data-g]',
+    '[data-a],[data-v],[data-t],[data-n],[data-s],[data-gb],[data-gf],[data-q],[data-nt],[data-m],[data-g]',
   );
   if (!b) {
     if (e.type === 'click' && e.target.closest('#ep')) {
@@ -300,6 +305,13 @@ function press(e) {
       tag = '';
     }
     view === d.v ? draw() : go(d.v);
+  } else if (d.t && (e.ctrlKey || e.metaKey) && tag && tag !== d.t) {
+    // Ctrl adds a second tag to the search, or takes it out again
+    const w = '#' + d.t,
+      L = q.split(/\s+/).filter(Boolean);
+    q = (L.includes(w) ? L.filter((x) => x !== w) : [...L, w]).join(' ');
+    $('q').value = q;
+    draw();
   } else if (d.t) {
     tag = tag === d.t ? '' : d.t;
     if (view === 'index') {
@@ -345,14 +357,7 @@ function press(e) {
       });
     }
   } else if (d.m) mark(d.m);
-  else if (d.p) {
-    const x = $('ex'),
-      p = x.selectionStart,
-      s = x.value.lastIndexOf('[[', p);
-    x.setRangeText('[[' + d.p + ']]', s, p, 'end');
-    x.oninput();
-    x.focus();
-  } else if (d.g) {
+  else if (d.g) {
     cur.g = cur.g.filter((t) => t !== d.g);
     cur.b = cur.b.replace(HTAG, (m, a, t) => (t.toLowerCase() === d.g ? a + t : m));
     $('ex').value = cur.b;
@@ -363,7 +368,7 @@ function press(e) {
 }
 document.addEventListener('click', press);
 document.addEventListener('mousedown', (e) => {
-  if (e.target.closest('.tl,#sug')) e.preventDefault();
+  if (e.target.closest('.tl')) e.preventDefault();
 });
 document.addEventListener('keydown', (e) => {
   const t = e.target;
@@ -393,7 +398,7 @@ document.addEventListener('keydown', (e) => {
     $('gi').focus();
     return;
   }
-  if ((e.key === 'Enter' || e.key === ' ') && t.matches && t.matches('.card,.ck,.lk')) {
+  if ((e.key === 'Enter' || e.key === ' ') && t.matches && t.matches('.card,.ck,.lk,.hs')) {
     e.preventDefault();
     press(e);
   }

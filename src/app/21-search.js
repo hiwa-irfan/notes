@@ -111,14 +111,23 @@ const terms8 = () => norm8(q).split(/\s+/).filter(Boolean),
               ? !!n.lk
               : inTag(n, fk)));
 let TM = [];
+// #story finds notes with that tag, or a tag inside it. While you're still typing, the start of a tag is enough.
+const tagTerm = (w) => {
+  const t = w.slice(1),
+    all = new Set(N.flatMap((n) => tagsOf(n).flatMap(chain)).map(norm8));
+  if (all.has(t)) return (n) => tagsOf(n).some((x) => holds(t, norm8(x)));
+  if ([...all].some((x) => x.startsWith(t))) return (n) => tagsOf(n).some((x) => norm8(x).startsWith(t));
+  return (n) => nx8(n).includes(w);
+};
 function seek8(P, ask = q) {
-  let w = norm8(ask).split(/\s+/).filter(Boolean);
-  let L = P.filter((n) => w.every((x) => nx8(n).includes(x)));
+  let w = norm8(ask).replace(/(^|\s)tag:\s*#?(?=\S)/g, '$1#').split(/\s+/).filter(Boolean);
+  const has = new Map(w.map((x) => [x, /^#./.test(x) ? tagTerm(x) : (n) => nx8(n).includes(x)]));
+  let L = P.filter((n) => w.every((x) => has.get(x)(n)));
   fixq = '';
   if (!L.length && w.length) {
-    const v = w.map((x) => (P.some((n) => nx8(n).includes(x)) ? x : guess8(x) || x));
+    const v = w.map((x) => (P.some(has.get(x)) ? x : guess8(x) || x));
     if (v.join() !== w.join()) {
-      const M = P.filter((n) => v.every((x) => nx8(n).includes(x)));
+      const M = P.filter((n) => v.every((x) => (has.get(x) || ((o) => nx8(o).includes(x)))(n)));
       if (M.length) {
         L = M;
         fixq = v.join(' ');
@@ -128,7 +137,7 @@ function seek8(P, ask = q) {
   }
   TM = w;
   if (w.length) {
-    const s = (n) => (w.every((x) => n._x1.includes(x)) ? 2 : w.some((x) => n._x1.includes(x)) ? 1 : 0);
+    const s = (n) => (nx8(n), w.every((x) => n._x1.includes(x)) ? 2 : w.some((x) => n._x1.includes(x)) ? 1 : 0);
     return L.sort((a, b) => s(b) - s(a) || b.at - a.at);
   }
   return L.sort((a, b) => b.at - a.at);

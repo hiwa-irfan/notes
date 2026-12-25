@@ -30,6 +30,10 @@ const I = {
     back: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
     pin: '<path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8"/>',
     full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+    sort: '<path d="M7 4v16M3.500 16.500 7 20l3.500-3.500M13 6h8M13 12h6M13 18h4"/>',
+    fold: '<path d="m7 4 5 5 5-5M7 20l5-5 5 5"/>',
+    unfold: '<path d="m7 9 5-5 5 5M7 15l5 5 5-5"/>',
+    tags: '<path d="M9.500 4 7.500 20M16.500 4l-2 16M4.500 9h16M3.500 15h16"/>',
     copy: '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5a1.5 1.5 0 0 0-1.5-1.5h-9A1.5 1.5 0 0 0 4 5v9.500A1.500 1.500 0 0 0 5.500 16H8"/>',
     bin: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
   },
@@ -531,7 +535,12 @@ const il = (s) =>
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/\*([^*\s][^*]*)\*/g, '<em>$1</em>')
     .replace(/\[\[([^\]]+)\]\]/g, '<span class="lk" role="link" tabindex="0" data-l="$1">$1</span>')
-    .replace(HTAG, '$1<span class="hs">#$2</span>');
+    .replace(HTAG, (m, a, t) =>
+      // In an open note a tag can be pressed. On a card the card itself is the button.
+      LNK
+        ? `${a}<span class="hs" role="link" tabindex="0" data-gt="${t.toLowerCase()}">#${t}</span>`
+        : `${a}<span class="hs">#${t}</span>`,
+    );
 function md(b) {
   const o = [];
   let L = null,
@@ -762,8 +771,9 @@ function chrome() {
       ([v, l]) =>
         `<button data-v="${v}" ${view === v && !(v === 'index' && loose) ? 'aria-current="page"' : ''}>${l}${v === 'notes' ? `<span>${N.length}</span>` : ''}</button>`,
     ).join('') + sideNav();
-  $('tags').innerHTML = sideTags(at);
+  tagPane(at);
   $('mt').innerHTML =
+    (at.length ? `<button class="mtg" data-a="tags" aria-haspopup="dialog">${ico('tags')}Tags</button>` : '') +
     `<button data-a="all" aria-pressed="${!tag && !(view === 'index' && loose)}">Everything</button>` +
     barTags(at)
       .map((t) => `<button data-t="${esc(t)}" aria-pressed="${tag === t}">${esc(barName(t))}</button>`)
@@ -1955,13 +1965,14 @@ document.addEventListener(
 );
 /* one note */
 const TL = [
+  ['#', 'Tag'],
+  ['[[', 'Link note'],
   ['# ', 'Heading'],
   ['**', 'Bold'],
   ['*', 'Italic'],
   ['- ', 'Bullets'],
   ['- [ ] ', 'Tick list'],
   ['> ', 'Quote'],
-  ['[[', 'Link note'],
 ];
 $('tl').innerHTML =
   TL.map(([m, l]) => `<button data-m="${esc(m)}">${l}</button>`).join('') +
@@ -2012,14 +2023,10 @@ function ed() {
     g
       .map(
         (t) =>
-          `<button class="chip" style="${col(t)}" data-g="${esc(t)}" aria-label="Remove tag ${esc(t)}">${esc(t)} ×</button>`,
+          `<span class="chip tgc8" style="${col(t)}"><button data-gt="${esc(t)}" title="Show every note with this tag">${esc(t)}</button><button data-g="${esc(t)}" aria-label="Remove tag ${esc(t)}">×</button></span>`,
       )
       .join('') +
-    '<input id="gi" list="gl" placeholder="Add a tag" aria-label="Add a tag" autocomplete="off"><datalist id="gl">' +
-    treeTags()
-      .map(([t]) => `<option value="${esc(t)}">`)
-      .join('') +
-    '</datalist>';
+    '<input id="gi" placeholder="Add a tag" aria-label="Add a tag" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">';
   const j = joined(n);
   $('el').innerHTML = j.length
     ? '<h4>Linked notes</h4><div class="chips">' +
@@ -2077,7 +2084,6 @@ $('ex').oninput = () => {
   cur.b = $('ex').value;
   touch();
   $('es').textContent = wst8(cur);
-  sug();
 };
 $('ex').onblur = () =>
   setTimeout(() => {
@@ -2089,7 +2095,6 @@ $('ex').onblur = () =>
       cur.b.trim()
     ) {
       write = false;
-      $('sug').hidden = true;
       ed();
     }
   }, 150);
@@ -2108,15 +2113,6 @@ function carry(e) {
     x.setRangeText('\n' + (m[2] ? +m[2] + 1 + '. ' : m[1].replace(/[xX]/, ' ')), p, x.selectionEnd, 'end');
   x.oninput();
 }
-function sug() {
-  const x = $('ex'),
-    m = x.value.slice(0, x.selectionStart).match(/\[\[([^\]\n]*)$/);
-  const L = m
-    ? N.filter((n) => n !== cur && n.t && n.t.toLowerCase().includes(m[1].toLowerCase())).slice(0, 6)
-    : [];
-  $('sug').hidden = !L.length;
-  $('sug').innerHTML = L.map((n) => `<button data-p="${esc(n.t)}">${esc(n.t)}</button>`).join('');
-}
 function mark(m) {
   write = true;
   ed();
@@ -2126,7 +2122,15 @@ function mark(m) {
     b = x.selectionEnd,
     s = x.value.slice(a, b);
   if (m === '[[') {
-    x.setRangeText('[[', a, b, 'end');
+    put8(x, a, b, '[[' + s + ']]', s ? undefined : a + 2);
+    acFor(x);
+    return;
+  } else if (m === '#') {
+    // Selected words become the tag
+    const g = tagf(s);
+    put8(x, a, b, (/(^|\s)$/.test(x.value.slice(0, a)) ? '' : ' ') + '#' + g);
+    acFor(x);
+    return;
   } else if (m[0] === '*') {
     x.setRangeText(m + (s || 'text') + m, a, b, 'end');
     if (!s) x.setSelectionRange(a + m.length, a + m.length + 4);
@@ -2595,6 +2599,11 @@ function press(e) {
     play(pb.dataset.play);
     return true;
   }
+  const gt = e.target.closest('[data-gt]');
+  if (gt && gt.closest('#ep,#tg')) {
+    tagGo(gt.dataset.gt);
+    return true;
+  }
   const l = e.target.closest('[data-l]');
   if (l && l.closest('#ep')) {
     const t = l.dataset.l;
@@ -2602,7 +2611,7 @@ function press(e) {
     return true;
   }
   const b = e.target.closest(
-    '[data-a],[data-v],[data-t],[data-n],[data-s],[data-gb],[data-gf],[data-q],[data-nt],[data-m],[data-p],[data-g]',
+    '[data-a],[data-v],[data-t],[data-n],[data-s],[data-gb],[data-gf],[data-q],[data-nt],[data-m],[data-g]',
   );
   if (!b) {
     if (e.type === 'click' && e.target.closest('#ep')) {
@@ -2621,6 +2630,13 @@ function press(e) {
       tag = '';
     }
     view === d.v ? draw() : go(d.v);
+  } else if (d.t && (e.ctrlKey || e.metaKey) && tag && tag !== d.t) {
+    // Ctrl adds a second tag to the search, or takes it out again
+    const w = '#' + d.t,
+      L = q.split(/\s+/).filter(Boolean);
+    q = (L.includes(w) ? L.filter((x) => x !== w) : [...L, w]).join(' ');
+    $('q').value = q;
+    draw();
   } else if (d.t) {
     tag = tag === d.t ? '' : d.t;
     if (view === 'index') {
@@ -2666,14 +2682,7 @@ function press(e) {
       });
     }
   } else if (d.m) mark(d.m);
-  else if (d.p) {
-    const x = $('ex'),
-      p = x.selectionStart,
-      s = x.value.lastIndexOf('[[', p);
-    x.setRangeText('[[' + d.p + ']]', s, p, 'end');
-    x.oninput();
-    x.focus();
-  } else if (d.g) {
+  else if (d.g) {
     cur.g = cur.g.filter((t) => t !== d.g);
     cur.b = cur.b.replace(HTAG, (m, a, t) => (t.toLowerCase() === d.g ? a + t : m));
     $('ex').value = cur.b;
@@ -2684,7 +2693,7 @@ function press(e) {
 }
 document.addEventListener('click', press);
 document.addEventListener('mousedown', (e) => {
-  if (e.target.closest('.tl,#sug')) e.preventDefault();
+  if (e.target.closest('.tl')) e.preventDefault();
 });
 document.addEventListener('keydown', (e) => {
   const t = e.target;
@@ -2714,7 +2723,7 @@ document.addEventListener('keydown', (e) => {
     $('gi').focus();
     return;
   }
-  if ((e.key === 'Enter' || e.key === ' ') && t.matches && t.matches('.card,.ck,.lk')) {
+  if ((e.key === 'Enter' || e.key === ' ') && t.matches && t.matches('.card,.ck,.lk,.hs')) {
     e.preventDefault();
     press(e);
   }
@@ -6029,14 +6038,23 @@ const terms8 = () => norm8(q).split(/\s+/).filter(Boolean),
               ? !!n.lk
               : inTag(n, fk)));
 let TM = [];
+// #story finds notes with that tag, or a tag inside it. While you're still typing, the start of a tag is enough.
+const tagTerm = (w) => {
+  const t = w.slice(1),
+    all = new Set(N.flatMap((n) => tagsOf(n).flatMap(chain)).map(norm8));
+  if (all.has(t)) return (n) => tagsOf(n).some((x) => holds(t, norm8(x)));
+  if ([...all].some((x) => x.startsWith(t))) return (n) => tagsOf(n).some((x) => norm8(x).startsWith(t));
+  return (n) => nx8(n).includes(w);
+};
 function seek8(P, ask = q) {
-  let w = norm8(ask).split(/\s+/).filter(Boolean);
-  let L = P.filter((n) => w.every((x) => nx8(n).includes(x)));
+  let w = norm8(ask).replace(/(^|\s)tag:\s*#?(?=\S)/g, '$1#').split(/\s+/).filter(Boolean);
+  const has = new Map(w.map((x) => [x, /^#./.test(x) ? tagTerm(x) : (n) => nx8(n).includes(x)]));
+  let L = P.filter((n) => w.every((x) => has.get(x)(n)));
   fixq = '';
   if (!L.length && w.length) {
-    const v = w.map((x) => (P.some((n) => nx8(n).includes(x)) ? x : guess8(x) || x));
+    const v = w.map((x) => (P.some(has.get(x)) ? x : guess8(x) || x));
     if (v.join() !== w.join()) {
-      const M = P.filter((n) => v.every((x) => nx8(n).includes(x)));
+      const M = P.filter((n) => v.every((x) => (has.get(x) || ((o) => nx8(o).includes(x)))(n)));
       if (M.length) {
         L = M;
         fixq = v.join(' ');
@@ -6046,7 +6064,7 @@ function seek8(P, ask = q) {
   }
   TM = w;
   if (w.length) {
-    const s = (n) => (w.every((x) => n._x1.includes(x)) ? 2 : w.some((x) => n._x1.includes(x)) ? 1 : 0);
+    const s = (n) => (nx8(n), w.every((x) => n._x1.includes(x)) ? 2 : w.some((x) => n._x1.includes(x)) ? 1 : 0);
     return L.sort((a, b) => s(b) - s(a) || b.at - a.at);
   }
   return L.sort((a, b) => b.at - a.at);
@@ -9115,8 +9133,18 @@ $('mo8').addEventListener('keydown', (e) => {
   }
 });
 /* The sidebar in sections that open and close */
-let FO = { org: 1, kind: 1, topic: 1, year: 0, all: 0, az: 0, ...JSON.parse(ls('leaves-fold') || '{}') };
-const TOPN = 10;
+let FO = { org: 1, kind: 1, topic: 1, year: 0, ...JSON.parse(ls('leaves-fold') || '{}') };
+// How the tags are ordered. "grp" keeps kinds, topics and years apart.
+const TSO = [
+  ['most', 'Most used first'],
+  ['few', 'Least used first'],
+  ['az', 'A to Z'],
+  ['za', 'Z to A'],
+  ['grp', 'By kind, topic and year'],
+];
+let tso = ls('leaves-tagsort') || (FO.az ? 'az' : 'most'),
+  tfq = '';
+if (!TSO.some((x) => x[0] === tso)) tso = 'most';
 const foldH = (k, l, c, x = '', into = '') =>
   `<div class="fh" ${into ? `data-in="${esc(into)}"` : ''}><button data-fold="${esc(k)}" aria-expanded="${!!FO[k]}">${l}${FO[k] ? '' : `<span>${c}</span>`}</button>${x}</div>`;
 function sideNav() {
@@ -9134,34 +9162,42 @@ function sideNav() {
       .join('')
   );
 }
+const tagOrder = (at) => {
+  const nm = (a, b) => a[0].localeCompare(b[0], undefined, { numeric: true });
+  if (tso === 'az') return [...at].sort(nm);
+  if (tso === 'za') return [...at].sort((a, b) => nm(b, a));
+  if (tso === 'few') return [...at].sort((a, b) => a[1] - b[1] || nm(a, b));
+  return at;
+};
 function sideTags(at) {
   if (!at.length) return '';
-  const row = ([t, c], s, top = t) => {
+  at = tagOrder(at);
+  const w = norm8(tfq.replace(/^#/, '').trim()),
+    row = ([t, c], s, top = t) => {
       const K = kidsOf(at, t),
-        open = K.length && (FO['t/' + t] || under(tag, t)),
+        open = K.length && (w || FO['t/' + t] || under(tag, t)),
         d = t.split('/').length - top.split('/').length;
       return (
         `<button draggable="true" ${typeof s === 'string' ? `data-in="${esc(s)}"` : ''} data-t="${esc(t)}" aria-pressed="${tag === t}" ${K.length ? `aria-expanded="${!!open}"` : ''} title="${esc(t)}" style="--c:var(--c${hue(t)});--d:${d}"><i></i><em dir="auto">${esc(d ? endOf(t) : t)}</em>${K.length ? `<b class="tfo" data-tfold="${esc(t)}" aria-hidden="true"></b>` : ''}<span>${c}</span></button>` +
         (open ? K.map((k) => row(k, s, top)).join('') : '')
       );
-    },
-    S8 = secLive(),
+    };
+  if (w) {
+    // Looking for a tag: what matches, with the tags around it to show where it is
+    const hit = at.filter((x) => norm8(x[0]).includes(w)).map((x) => x[0]);
+    at = at.filter((x) => hit.some((h) => holds(x[0], h)));
+    return at.length
+      ? at.filter((x) => !x[0].includes('/')).map((r) => row(r)).join('')
+      : '<p class="fem">No tag like that.</p>';
+  }
+  const S8 = secLive(),
     IN = new Set(S8.flatMap((s) => s.tags)),
     fr = at.filter((x) => !IN.has(x[0]) && !x[0].includes('/')),
-    K = fr.filter((x) => KND.has(x[0])),
-    Y = fr.filter((x) => yr(x[0])),
-    P = fr.filter((x) => !KND.has(x[0]) && !yr(x[0]));
-  if (FO.az) P.sort((a, b) => a[0].localeCompare(b[0]));
-  const sec = (k, l, L, max, x) => {
-      if (!L.length) return '';
-      let S = FO[k] ? L : L.filter((r) => holds(r[0], tag)),
-        more = '';
-      if (FO[k] && max && L.length > max + 2) {
-        if (!FO.all) S = L.filter((r, i) => i < max || holds(r[0], tag));
-        more = `<button class="fmo" data-fall>${FO.all ? 'Show fewer' : `Show all ${L.length}`}</button>`;
-      }
-      return foldH(k, l, L.length, FO[k] ? x : '', 'x') + S.map((r) => row(r, 'x')).join('') + more;
-    },
+    sec = (k, l, L) =>
+      L.length
+        ? foldH(k, l, L.length, '', 'x') +
+          (FO[k] ? L : L.filter((r) => holds(r[0], tag))).map((r) => row(r, 'x')).join('')
+        : '',
     mine = S8.map((s) => {
       const k = 'u' + s.id;
       if (FO[k] === undefined) FO[k] = 1;
@@ -9174,47 +9210,139 @@ function sideTags(at) {
           `<button class="fed" data-sec="${esc(s.id)}" aria-label="Edit ${esc(s.name)}">Edit</button>`,
           s.id,
         ) +
-        (FO[k] ? (L.length ? L : []) : L.filter((r) => holds(r[0], tag))).map((r) => row(r, s.id)).join('') +
+        (FO[k] ? L : L.filter((r) => holds(r[0], tag))).map((r) => row(r, s.id)).join('') +
         (FO[k] && !L.length ? `<p class="fem">Drag tags here, or press Edit.</p>` : '')
       );
-    }).join('');
+    }).join(''),
+    topic = fr.filter((x) => !KND.has(x[0]) && !yr(x[0]));
   return (
     mine +
-    sec('kind', 'Kinds', K) +
-    sec(
-      'topic',
-      K.length ? 'Topics' : 'Tags',
-      P,
-      TOPN,
-      P.length > 3
-        ? `<button class="fso" data-faz aria-label="Order of topics: ${FO.az ? 'A to Z' : 'most used first'}. Press to change">${FO.az ? 'A to Z' : 'Most used'}</button>`
-        : '',
-    ) +
-    sec('year', 'Years', Y) +
+    (tso === 'grp'
+      ? sec('kind', 'Kinds', fr.filter((x) => KND.has(x[0]))) +
+        sec('topic', topic.length < fr.length ? 'Topics' : 'Tags', topic) +
+        sec('year', 'Years', fr.filter((x) => yr(x[0])))
+      : sec('topic', 'Tags', fr)) +
     '<button class="fnew" data-sec="">New section</button>'
   );
 }
-document.querySelector('nav').addEventListener('click', (e) => {
-  const f = e.target.closest('[data-tfold]');
-  if (f) {
-    e.stopPropagation();
-    tagFold(f.dataset.tfold);
-    return;
-  }
-  const b = e.target.closest('[data-fold],[data-fall],[data-faz]');
-  if (!b) return;
-  e.stopPropagation();
-  const d = b.dataset,
-    s = d.fold ? `[data-fold=${d.fold}]` : d.fall !== undefined ? '[data-fall]' : '[data-faz]';
-  if (d.fold) FO[d.fold] = FO[d.fold] ? 0 : 1;
-  else if (d.fall !== undefined) FO.all = FO.all ? 0 : 1;
-  else FO.az = FO.az ? 0 : 1;
+// The bar above the tags: find one, order them, open or close them all
+const tagBars = () => document.querySelectorAll('.tf8');
+tagBars().forEach((b) => {
+  b.innerHTML = `<input type="search" placeholder="Find a tag" aria-label="Find a tag" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><label class="ic" title="Order of the tags">${ico('sort')}<select aria-label="Order of the tags">${TSO.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></label><button class="ic" data-tall></button>`;
+});
+const tagTops = (at) => at.filter((x) => kidsOf(at, x[0]).length).map((x) => x[0]);
+function tagPane(at) {
+  const h = sideTags(at),
+    P = tagTops(at),
+    open = P.some((t) => FO['t/' + t]);
+  $('tags').innerHTML = h;
+  if ($('tp8').open) $('tpl').innerHTML = h;
+  tagBars().forEach((b) => {
+    const i = b.querySelector('input'),
+      a = b.querySelector('[data-tall]'),
+      l = open ? 'Close all tags' : 'Open all tags';
+    b.hidden = !at.length;
+    if (i.value !== tfq) i.value = tfq;
+    b.querySelector('select').value = tso;
+    a.hidden = !P.length;
+    if (a.title !== l) {
+      a.innerHTML = ico(open ? 'fold' : 'unfold');
+      a.title = l;
+      a.setAttribute('aria-label', l);
+    }
+  });
+}
+const keepFold = () => {
   ls('leaves-fold', JSON.stringify(FO));
   chrome();
   marks();
-  const x = document.querySelector('nav ' + s);
-  x && x.focus({ preventScroll: true });
+};
+for (const box of [document.querySelector('nav'), $('tp8')]) {
+  box.addEventListener('input', (e) => {
+    if (!e.target.matches('.tf8 input')) return;
+    tfq = e.target.value;
+    chrome();
+    marks();
+  });
+  box.addEventListener('change', (e) => {
+    if (!e.target.matches('.tf8 select')) return;
+    tso = e.target.value;
+    ls('leaves-tagsort', tso);
+    FO.topic = 1;
+    keepFold();
+  });
+  box.addEventListener('keydown', (e) => {
+    if (!e.target.matches('.tf8 input') || e.isComposing) return;
+    const L = [...box.querySelectorAll('.tls [data-t]')],
+      w = norm8(tfq.replace(/^#/, '').trim());
+    if (e.key === 'Enter' && w) {
+      e.preventDefault();
+      const b = L.find((x) => norm8(endOf(x.dataset.t)).startsWith(w)) || L.find((x) => norm8(x.dataset.t).includes(w));
+      if (b) b.click();
+    } else if (e.key === 'Escape' && tfq) {
+      e.preventDefault();
+      e.stopPropagation();
+      tfq = '';
+      chrome();
+      marks();
+    } else if (e.key === 'ArrowDown' && L[0]) {
+      e.preventDefault();
+      L[0].focus();
+    }
+  });
+  box.addEventListener('click', (e) => {
+    const f = e.target.closest('[data-tfold]');
+    if (f) {
+      e.stopPropagation();
+      if (!tfq.trim()) tagFold(f.dataset.tfold);
+      return;
+    }
+    const b = e.target.closest('[data-fold],[data-tall]');
+    if (!b) return;
+    e.stopPropagation();
+    const k = b.dataset.fold;
+    if (k) FO[k] = FO[k] ? 0 : 1;
+    else {
+      const P = tagTops(treeTags()),
+        open = P.some((t) => FO['t/' + t]);
+      P.forEach((t) => (open ? delete FO['t/' + t] : (FO['t/' + t] = 1)));
+    }
+    keepFold();
+    const x = k && [...box.querySelectorAll('[data-fold]')].find((y) => y.dataset.fold === k);
+    x && x.focus({ preventScroll: true });
+  });
+}
+/* On a phone the same list opens as a sheet */
+A.tags = () => {
+  $('tp8').showModal();
+  chrome();
+  const on = $('tpl').querySelector('[aria-pressed=true]');
+  $('tpl').scrollTop = 0;
+  if (on) on.scrollIntoView({ block: 'center' });
+};
+$('tp8').addEventListener('click', (e) => {
+  if (e.target.closest('[data-tfold]')) return;
+  if (e.target === $('tp8') || e.target.closest('[data-t],[data-tpx]')) $('tp8').close();
 });
+$('tp8').addEventListener('close', () => {
+  tfq = '';
+  chrome();
+  marks();
+});
+/* Opens a tag from inside a note */
+function tagGo(t) {
+  if (!docked() && $('ed').open) $('ed').close();
+  q = fk = '';
+  fy = 0;
+  $('q').value = '';
+  loose = false;
+  gf = null;
+  tag = t;
+  if (view === 'notes' || view === 'index') {
+    draw();
+    scrollTo(0, 0);
+  } else go('notes');
+}
 /* Tags inside tags, written with a slash: story/novel is inside story. Opening a tag shows everything inside it too. */
 const rootOf = (t) => t.split('/')[0],
   endOf = (t) => t.slice(t.lastIndexOf('/') + 1),
@@ -9275,9 +9403,7 @@ function tagFold(t) {
     tag = t;
     draw();
   } else FO[k] ? delete FO[k] : (FO[k] = 1);
-  ls('leaves-fold', JSON.stringify(FO));
-  chrome();
-  marks();
+  keepFold();
 }
 document.querySelector('nav').addEventListener('keydown', (e) => {
   const b = e.target.closest('[data-t][aria-expanded]');
@@ -9382,6 +9508,277 @@ function tmGo() {
     if (S0.length) secSave(...S0.map((x) => x[0]));
   });
 }
+/* Suggestions while writing: # lists your tags, [[ lists your notes. The same list helps in the tag box of a note and in search. */
+const AC = document.createElement('div'),
+  WRT = new Set(['ex', 'qt', 'zt']);
+AC.id = 'ac';
+AC.hidden = true;
+AC.setAttribute('role', 'listbox');
+AC.setAttribute('aria-label', 'Suggestions');
+// The top layer keeps the list from being cut off by a small window. Older browsers get a plain one.
+if (AC.showPopover) AC.setAttribute('popover', 'manual');
+let ac = null;
+// Changes the text like typing does, so Ctrl+Z still works
+function put8(x, a, b, s, at) {
+  x.focus({ preventScroll: true });
+  x.setSelectionRange(a, b);
+  let ok = a === b && !s;
+  try {
+    ok = ok || document.execCommand(s ? 'insertText' : 'delete', false, s);
+  } catch (e) {}
+  if (!ok) {
+    x.setRangeText(s, a, b, 'end');
+    x.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  if (at !== undefined) x.setSelectionRange(at, at);
+}
+function acHide() {
+  if (!ac) return;
+  const x = ac.x;
+  ac = null;
+  AC.hidden = true;
+  if (AC.hidePopover)
+    try {
+      AC.hidePopover();
+    } catch (e) {}
+  x.removeAttribute('aria-activedescendant');
+}
+// 0: starts with it. 1: a part inside starts with it. 2: it is somewhere in the middle.
+const rank8 = (s, w) =>
+    s.startsWith(w) ? 0 : s.split(/[\s/_-]+/).some((p) => p.startsWith(w)) ? 1 : s.includes(w) ? 2 : 9,
+  best8 = (L, w, key) =>
+    L.map((v, i) => [w ? rank8(norm8(key(v)), w) : 0, i, v])
+      .filter((r) => r[0] < 9)
+      .sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+// What is being typed at the cursor, if it asks for suggestions
+function acAsk(x) {
+  if (x.id === 'gi') return { k: 'g', w: x.value, a: 0, b: x.value.length };
+  if (x.selectionStart !== x.selectionEnd) return null;
+  const p = x.selectionStart,
+    pre = x.value.slice(0, p),
+    post = x.value.slice(p);
+  let m;
+  if (WRT.has(x.id) && (m = pre.match(/\[\[([^\[\]\n]*)$/)))
+    return { k: 'n', w: m[1], a: m.index, b: p + (post.match(/^[^\[\]\n]*\]\]/) || post.match(/^\]?/))[0].length };
+  if ((WRT.has(x.id) || x.id === 'q') && (m = pre.match(/(?:^|\s|\btag:)#([\p{L}\p{N}_/-]*)$/u)))
+    return { k: 't', w: m[1], a: p - m[1].length, b: p + post.match(/^[\p{L}\p{N}_/-]*/u)[0].length };
+  return null;
+}
+function acFor(x) {
+  const c = acAsk(x);
+  if (!c) return acHide();
+  let L,
+    on = 0;
+  if (c.k === 'n') {
+    const R = best8(
+      N.filter((n) => n !== cur && n.t && !n.lk).sort((a, b) => b.at - a.at),
+      norm8(c.w.trim()),
+      (n) => n.t,
+    ).slice(0, 30);
+    L = R.map((r) => ({ v: r[2].t }));
+    if (R.length && R[0][0] > 1) on = -1;
+  } else {
+    const typed = tagf(c.w),
+      whole = x.value.slice(c.a, c.b).toLowerCase(),
+      mine = c.k === 'g' ? tagsOf(cur) : [],
+      // The word being typed is already in this note, but isn't a tag of yours yet
+      half = (t, n) => c.k === 't' && x.id !== 'q' && cur && whole && n === 1 && holds(t, whole) && inTag(cur, t),
+      at = treeTags().filter(([t, n]) => !mine.includes(t) && !half(t, n)),
+      // A year only comes up when you type from its start
+      R = best8(at, norm8(typed), (r) => r[0]).filter((r) => !/^\d+$/.test(typed) || r[0] === 0);
+    L = R.slice(0, 40).map((r) => ({ v: r[2][0], c: r[2][1] }));
+    if (R.length && R[0][0] > 1) on = -1;
+    if (c.k === 'g') {
+      if (typed && !mine.includes(typed) && !L.some((o) => o.v === typed)) L.push({ v: typed, nu: 1 });
+      if (!typed) on = -1;
+      else if (on < 0 || !R.length) on = L.findIndex((o) => o.nu);
+    }
+    // Finished already: Enter should start a new line
+    if (c.k === 't' && L.length === 1 && L[0].v === typed) return acHide();
+    const same = L.findIndex((o) => o.v === typed && !o.nu);
+    if (same > 0) L.unshift(...L.splice(same, 1));
+    if (same >= 0) on = c.k === 't' && x.id !== 'q' ? -1 : 0;
+  }
+  if (!L.length) return acHide();
+  const host = x.closest('dialog') || document.body;
+  if (AC.parentNode !== host) {
+    acHide();
+    host.append(AC);
+  }
+  ac = { x, c, L, on };
+  AC.innerHTML = L.map((o, i) => {
+    if (c.k === 'n') return `<div role="option" id="ac${i}" data-ac="${i}" dir="auto">${esc(o.v)}</div>`;
+    const u = upOf(o.v);
+    return `<div role="option" id="ac${i}" data-ac="${i}" style="${col(o.v)}"><i></i><span dir="auto">${o.nu ? 'New tag: ' : ''}${u ? `<small>${esc(u)}/</small>` : ''}${esc(endOf(o.v))}</span>${o.c ? `<em>${o.c}</em>` : ''}</div>`;
+  }).join('');
+  AC.hidden = false;
+  if (AC.showPopover && !AC.matches(':popover-open')) AC.showPopover();
+  acOn(on);
+  acPlace();
+}
+function acOn(i) {
+  ac.on = i;
+  [...AC.children].forEach((e, j) => e.setAttribute('aria-selected', j === i));
+  if (i >= 0) {
+    ac.x.setAttribute('aria-activedescendant', 'ac' + i);
+    AC.children[i].scrollIntoView({ block: 'nearest' });
+  } else {
+    ac.x.removeAttribute('aria-activedescendant');
+    AC.scrollTop = 0;
+  }
+}
+// Where a letter of a text box is on the screen, found with an invisible copy of the box
+function spot8(x, p) {
+  const r = x.getBoundingClientRect();
+  if (x.tagName !== 'TEXTAREA') return { x: r.left, t: r.top, b: r.bottom };
+  const s = getComputedStyle(x),
+    d = document.createElement('div'),
+    m = document.createElement('span');
+  for (const k of 'fontFamily fontSize fontWeight fontStyle lineHeight letterSpacing wordSpacing textAlign textIndent direction unicodeBidi paddingTop paddingRight paddingBottom paddingLeft'.split(' '))
+    d.style[k] = s[k];
+  Object.assign(d.style, {
+    position: 'fixed',
+    left: r.left + 'px',
+    top: r.top - x.scrollTop + 'px',
+    width: x.clientWidth + 'px',
+    boxSizing: 'border-box',
+    visibility: 'hidden',
+    whiteSpace: 'pre-wrap',
+    overflowWrap: 'break-word',
+  });
+  m.textContent = x.value.slice(p, p + 1).trim() || '\u200b';
+  d.append(x.value.slice(0, p), m);
+  // On the page itself, away from windows that are still moving in
+  document.body.append(d);
+  const q8 = m.getBoundingClientRect();
+  d.remove();
+  return { x: q8.left, t: q8.top, b: q8.bottom };
+}
+function acPlace() {
+  if (!ac) return;
+  const v = window.visualViewport,
+    top = v ? v.offsetTop : 0,
+    H8 = v ? v.height : innerHeight,
+    W = innerWidth,
+    s = spot8(ac.x, ac.c.a),
+    below = top + H8 - s.b - 12,
+    above = s.t - top - 12,
+    want = Math.min(268, AC.scrollHeight + 2),
+    up = below < Math.min(want, 170) && above > below;
+  // Scrolled away with the text
+  if (s.b < top - 4 || s.t > top + H8) return acHide();
+  AC.style.maxHeight = Math.max(90, Math.min(268, up ? above : below)) + 'px';
+  AC.style.left = Math.max(8, Math.min(s.x - 12, W - AC.offsetWidth - 8)) + 'px';
+  AC.style.top = (up ? s.t - 6 - AC.offsetHeight : s.b + 6) + 'px';
+}
+function acPick(i) {
+  const { x, c, L } = ac,
+    o = L[i];
+  acHide();
+  if (c.k === 'g') {
+    if (!tagsOf(cur).includes(o.v)) {
+      cur.g.push(o.v);
+      touch();
+    }
+    ed();
+    $('gi').focus();
+    return;
+  }
+  if (c.k === 'n') put8(x, c.a, c.b, '[[' + o.v + ']]');
+  else {
+    const sp = /^\s/.test(x.value.slice(c.b));
+    put8(x, c.a, c.b, o.v + (sp ? '' : ' '));
+    if (sp) x.setSelectionRange(x.selectionEnd + 1, x.selectionEnd + 1);
+  }
+  acHide();
+}
+document.addEventListener('input', (e) => {
+  const x = e.target;
+  if (WRT.has(x.id) || x.id === 'q' || x.id === 'gi') acFor(x);
+});
+document.addEventListener('focusin', (e) => {
+  if (e.target.id === 'gi') acFor(e.target);
+  else if (ac && e.target !== ac.x) acHide();
+});
+document.addEventListener('focusout', (e) => ac && e.target === ac.x && acHide());
+// Moving the cursor away from the word closes the list
+document.addEventListener('selectionchange', () => {
+  if (!ac || ac.c.k === 'g') return;
+  const c = acAsk(ac.x);
+  if (!c || c.k !== ac.c.k || c.a !== ac.c.a) acHide();
+});
+document.addEventListener('scroll', (e) => ac && e.target !== AC && acPlace(), true);
+addEventListener('resize', acPlace);
+window.visualViewport && visualViewport.addEventListener('resize', acPlace);
+AC.addEventListener('mousedown', (e) => e.preventDefault());
+AC.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const b = e.target.closest('[data-ac]');
+  if (b && ac) acPick(+b.dataset.ac);
+});
+document.addEventListener(
+  'keydown',
+  (e) => {
+    if (!ac || e.target !== ac.x || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+    const n = ac.L.length;
+    if (e.key === 'ArrowDown') acOn((ac.on + 1) % n);
+    else if (e.key === 'ArrowUp') acOn(ac.on < 1 ? n - 1 : ac.on - 1);
+    else if ((e.key === 'Enter' || e.key === 'Tab') && !e.shiftKey && ac.on >= 0) acPick(ac.on);
+    else if (e.key === 'Escape') acHide();
+    else return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  },
+  true,
+);
+/* Brackets close themselves */
+const PAIR = { '(': ')', '[': ']', '{': '}' },
+  SHUT = new Set(Object.values(PAIR)),
+  // Not in front of a word, and not in a sad face
+  mayPair = (v, p) => /^($|[\s)\]}.,:;!?،؛؟])/.test(v.slice(p, p + 1)) && !/(^|\s)[:;]-?$/.test(v.slice(Math.max(0, p - 3), p));
+document.addEventListener('beforeinput', (e) => {
+  const x = e.target;
+  if (!WRT.has(x.id) || !e.cancelable || e.isComposing) return;
+  const v = x.value,
+    a = x.selectionStart,
+    b = x.selectionEnd,
+    d = e.data;
+  if (e.inputType === 'insertText' && PAIR[d]) {
+    if (a !== b) {
+      // Selected words go inside the brackets
+      e.preventDefault();
+      put8(x, a, b, d + v.slice(a, b) + PAIR[d]);
+      x.setSelectionRange(a + 1, b + 1);
+    } else if (mayPair(v, a)) {
+      e.preventDefault();
+      put8(x, a, a, d + PAIR[d], a + 1);
+    } else return;
+    acFor(x);
+  } else if (e.inputType === 'insertText' && SHUT.has(d) && a === b && v[a] === d) {
+    // Typing the closing one steps over it, unless one more is needed
+    const l = v.slice(v.lastIndexOf('\n', a - 1) + 1, (v.indexOf('\n', a) + 1 || v.length + 1) - 1),
+      o = Object.keys(PAIR).find((k) => PAIR[k] === d);
+    if (l.split(o).length > l.split(d).length) return;
+    e.preventDefault();
+    x.setSelectionRange(a + 1, a + 1);
+  } else if (e.inputType === 'deleteContentBackward' && a === b && a && PAIR[v[a - 1]] && PAIR[v[a - 1]] === v[a]) {
+    e.preventDefault();
+    put8(x, a - 1, a + 1, '');
+    acFor(x);
+  }
+});
+// Some phone keyboards don't let a letter be stopped. There the closing bracket is added right after.
+document.addEventListener('input', (e) => {
+  const x = e.target,
+    d = (e.data || '').slice(-1);
+  if (!WRT.has(x.id) || e.inputType !== 'insertCompositionText' || !PAIR[d]) return;
+  setTimeout(() => {
+    const p = x.selectionStart;
+    if (p === x.selectionEnd && x.value[p - 1] === d && mayPair(x.value, p) && !/(^|\s)[:;]-?\($/.test(x.value.slice(Math.max(0, p - 4), p)))
+      put8(x, p, p, PAIR[d], p);
+    acFor(x);
+  }, 0);
+});
 /* Your own sections: a name and the tags you put under it. Kept in the collections file, so every device has them. */
 let SEC = [],
   SED = null;

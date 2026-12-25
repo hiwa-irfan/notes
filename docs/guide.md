@@ -49,6 +49,8 @@ Press **Write** (the pen on a phone). There's no save button for a note: it save
 | Handwriting | |
 | Date and time | |
 
+Brackets close themselves: type `(`, `[` or `{` and the other half appears. With words selected, they go inside the brackets. After `[[`, your notes come up to choose from.
+
 - **Quick note** is a small box for one thought. On a computer, press Ctrl Enter to save it.
 - **Focus** is a blank page with nothing else on it.
 - **Typewriter** is a dark page lit by a lamp from below. A small metal guide shows where the next letter lands. You can change its colours.
@@ -124,6 +126,7 @@ A note can hold several photos. They're made smaller before saving, to about 1,6
 
 Type in the search box. It looks in titles, text and tags.
 
+- `#story` finds notes with that tag, and with any tag inside it. `tag:#story` works too.
 - Accents don't matter, and Arabic and Kurdish spellings of the same letter match.
 - If nothing matches, Leaves tries the closest word you've used and tells you.
 - Below the box you can narrow it to one kind, notes with a photo or recording, tick lists, or one year.
@@ -134,7 +137,14 @@ Type in the search box. It looks in titles, text and tags.
 
 ## Organise
 
-**Tags** are the base of everything. Add them at the bottom of a note. Leaves treats them in three groups:
+**Tags** are the base of everything. There are two ways to add one:
+
+- **While you write:** type `#` and the start of a tag. Your tags come up beside the cursor. Tap one, or press Enter or Tab. Keep typing to make a new one. This works in quick notes, on the focus page and in the typewriter too. On a phone, the **Tag** button types the `#` for you.
+- **At the bottom of a note:** press **Add a tag** and choose or type one.
+
+Press a tag in an open note to see every note with it. The cross beside a tag at the bottom takes it off.
+
+Leaves knows three groups of tags:
 
 - **Kinds**, what a note is: thought, poem, story, journal, letter, list and similar.
 - **Topics**, what it's about: any other tag.
@@ -142,7 +152,9 @@ Type in the search box. It looks in titles, text and tags.
 
 **Tags inside tags:** write a slash, like `story/novel` or `#story/novel`. Opening **story** then shows everything in it, and you can go further in from there. On the map, the outer tag stands for all of them. To move a tag you already use, open it on the **Index** page and press **Rename or move**. It changes every note with that tag, except locked ones, and you can undo it right after.
 
-**The sidebar** on a computer groups tags into sections that open and close. Each device remembers which are open.
+**All your tags** are in the sidebar on a computer, and behind the **Tags** button at the top on a phone, with the number of notes in each. An arrow opens the tags inside a tag. Above the list you can find a tag, change the order, or open and close them all. The order can also keep kinds, topics and years apart. Each device remembers your choice.
+
+**Two tags at once:** open one, then hold Ctrl (Cmd on a Mac) and press another. Or type both in the search box, like `#travel #food`.
 
 **Your own sections:** press **New section**, give it a name and choose its tags. On a computer you can also drag a tag onto a section. A tag can be in one section at a time. On a phone, your sections are on the **Index** page. Deleting a section never deletes tags or notes.
 

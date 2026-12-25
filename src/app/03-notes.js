@@ -62,7 +62,12 @@ const il = (s) =>
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/\*([^*\s][^*]*)\*/g, '<em>$1</em>')
     .replace(/\[\[([^\]]+)\]\]/g, '<span class="lk" role="link" tabindex="0" data-l="$1">$1</span>')
-    .replace(HTAG, '$1<span class="hs">#$2</span>');
+    .replace(HTAG, (m, a, t) =>
+      // In an open note a tag can be pressed. On a card the card itself is the button.
+      LNK
+        ? `${a}<span class="hs" role="link" tabindex="0" data-gt="${t.toLowerCase()}">#${t}</span>`
+        : `${a}<span class="hs">#${t}</span>`,
+    );
 function md(b) {
   const o = [];
   let L = null,
@@ -293,8 +298,9 @@ function chrome() {
       ([v, l]) =>
         `<button data-v="${v}" ${view === v && !(v === 'index' && loose) ? 'aria-current="page"' : ''}>${l}${v === 'notes' ? `<span>${N.length}</span>` : ''}</button>`,
     ).join('') + sideNav();
-  $('tags').innerHTML = sideTags(at);
+  tagPane(at);
   $('mt').innerHTML =
+    (at.length ? `<button class="mtg" data-a="tags" aria-haspopup="dialog">${ico('tags')}Tags</button>` : '') +
     `<button data-a="all" aria-pressed="${!tag && !(view === 'index' && loose)}">Everything</button>` +
     barTags(at)
       .map((t) => `<button data-t="${esc(t)}" aria-pressed="${tag === t}">${esc(barName(t))}</button>`)
