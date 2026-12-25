@@ -46,6 +46,7 @@ function lookDraw0() {
    .map(([k, l]) => `<h5>${l}</h5><div class="sws">${Look.BASE.filter((x) => x.set === k).map(swat).join('')}</div>`)
    .join('')}<h5>Yours</h5><div class="sws">${Look.S.mine.map(swat).join('')}<button class="sw" data-la="new"><span class="pv add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><em>New theme</em></button></div>${mine ? '<div class="lbs"><button class="b" data-la="edit">Edit this theme</button></div>' : ''}
  <h4>Front page</h4><label class="xc"><input type="checkbox" id="ldy" ${ls('leaves-day') === 'off' ? '' : 'checked'}><span>Show an old note from this day</span></label>
+ <h4>Tags</h4><label class="xc"><input type="checkbox" id="lhn" ${ls('leaves-hints') === 'off' ? '' : 'checked'}><span>Suggest tags under a note</span></label>
  <h4>Font</h4><div class="fts">${Look.FONTS.map((f) => lookBtn('lf', f[0], `<span style='font-family:${f[2].includes('"') ? f[2] : f[2].includes(' ') ? `"${f[2]}"` : f[2]}'>${f[1]}</span>`)).join('')}</div>`;
 }
 const lookOpen = () => {

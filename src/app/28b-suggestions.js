@@ -73,7 +73,8 @@ function acFor(x) {
       mine = c.k === 'g' ? tagsOf(cur) : [],
       // The word being typed is already in this note, but isn't a tag of yours yet
       half = (t, n) => c.k === 't' && x.id !== 'q' && cur && whole && n === 1 && holds(t, whole) && inTag(cur, t),
-      at = treeTags().filter(([t, n]) => !mine.includes(t) && !half(t, n)),
+      PN = pinned(),
+      at = (typed ? treeTags() : [...treeTags()].sort((a, b) => PN.includes(b[0]) - PN.includes(a[0]))).filter(([t, n]) => !mine.includes(t) && !half(t, n)),
       // A year only comes up when you type from its start
       R = best8(at, norm8(typed), (r) => r[0]).filter((r) => !/^\d+$/.test(typed) || r[0] === 0);
     L = R.slice(0, 40).map((r) => ({ v: r[2][0], c: r[2][1] }));

@@ -61,7 +61,8 @@ function ed() {
           `<span class="chip tgc8" style="${col(t)}"><button data-gt="${esc(t)}" title="Show every note with this tag">${esc(t)}</button><button data-g="${esc(t)}" aria-label="Remove tag ${esc(t)}">×</button></span>`,
       )
       .join('') +
-    '<input id="gi" placeholder="Add a tag" aria-label="Add a tag" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">';
+    '<input id="gi" placeholder="Add a tag" aria-label="Add a tag" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><span id="tsg"></span>';
+  hintSoon(180);
   const j = joined(n);
   $('el').innerHTML = j.length
     ? '<h4>Linked notes</h4><div class="chips">' +
@@ -82,6 +83,7 @@ const touch = () => {
   save();
   stamps();
   later();
+  hintSoon(1100);
 };
 const undock = () => {
   document.body.classList.remove('dock');

@@ -23,7 +23,9 @@ const barTags = (at) => {
       o.push(t);
       if (tag && holds(t, tag)) kidsOf(at, t).forEach((x) => go(x[0]));
     };
-  at.filter((x) => !x[0].includes('/')).forEach((x) => go(x[0]));
+  const P = pinned(),
+    T = at.filter((x) => !x[0].includes('/')).map((x) => x[0]);
+  T.filter((t) => P.includes(t)).concat(T.filter((t) => !P.includes(t))).forEach(go);
   return o;
 };
 const barName = (t) => (t.includes('/') ? '/ ' + endOf(t) : t);
@@ -95,12 +97,13 @@ function tmDraw() {
         : `${plu(c, 'note')} will change.` + (at.some((x) => x[0] === to) ? ` “${to}” exists already, so they become one tag.` : '');
   $('tm8').querySelector('[data-tm=ok]').disabled = !to || to === TMV || under(to, TMV);
 }
-A.tagmove = () => {
-  TMV = tag;
-  $('tmi').value = tag;
+function tagMoveOpen(t) {
+  TMV = t;
+  $('tmi').value = t;
   tmDraw();
   $('tm8').showModal();
-};
+}
+A.tagmove = () => tagMoveOpen(tag);
 $('tmi').oninput = tmDraw;
 $('tmi').onkeydown = (e) => {
   if (e.key === 'Enter' && !e.isComposing) {
@@ -123,21 +126,29 @@ function tmGo() {
   const from = TMV,
     to = tmTo();
   if (!to || holds(from, to)) return;
-  const mv = (t) => (holds(from, t) ? to + t.slice(from.length) : t),
+  $('tm8').close();
+  mvTags([[from, to]], (n) => `${plu(n, 'note')} moved to ${to}`);
+}
+// Changes tags in every note at once, with what is inside them. M is a list of [old name, new name].
+function mvTags(M, say) {
+  const mv = (t) => {
+      const m = M.find(([a]) => holds(a, t));
+      return m ? m[1] + t.slice(m[0].length) : t;
+    },
+    hit = (t) => mv(t) !== t,
     uni = (L) => [...new Set(L.map(mv))],
-    was = [];
+    was = [],
+    tag0 = tag;
   for (const n of N) {
-    if (n.lk || !inTag(n, from)) continue;
+    if (n.lk || !tagsOf(n).some(hit)) continue;
     const o = { n, g: n.g, b: n.b };
     n.g = uni(n.g);
-    n.b = n.b.replace(HTAG, (m, a, t) => (holds(from, t.toLowerCase()) ? a + '#' + mv(t.toLowerCase()) : m));
+    n.b = n.b.replace(HTAG, (m, a, t) => (hit(t.toLowerCase()) ? a + '#' + mv(t.toLowerCase()) : m));
     o.g2 = n.g.join();
     o.b2 = n.b;
     was.push(o);
   }
-  const S0 = secLive()
-      .filter((s) => s.tags.some((t) => holds(from, t)))
-      .map((s) => [s, s.tags]),
+  const S0 = SEC.filter((s) => !s.del && s.tags.some(hit)).map((s) => [s, s.tags]),
     show = () => {
       save();
       if (cur && $('ed').open) {
@@ -145,20 +156,20 @@ function tmGo() {
         ed();
       }
       draw();
+      if ($('td8').open) twDraw();
     };
   S0.forEach(([s]) => (s.tags = uni(s.tags)));
-  tag = to;
-  $('tm8').close();
+  tag = tag && mv(tag);
   show();
   if (S0.length) secSave(...S0.map((x) => x[0]));
-  toast(`${plu(was.length, 'note')} moved to ${to}`, () => {
+  toast(say(was.length), () => {
     // Only notes nobody touched since then go back
     was.forEach((o) => {
       if (o.n.g.join() === o.g2) o.n.g = o.g;
       if (o.n.b === o.b2) o.n.b = o.b;
     });
     S0.forEach(([s, t]) => (s.tags = t));
-    tag = from;
+    tag = tag0;
     show();
     if (S0.length) secSave(...S0.map((x) => x[0]));
   });

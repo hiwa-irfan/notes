@@ -1,7 +1,8 @@
 /* Your own sections: a name and the tags you put under it. Kept in the collections file, so every device has them. */
+const PIN8 = 'pinned';
 let SEC = [],
   SED = null;
-const secLive = () => SEC.filter((s) => !s.del).sort((a, b) => a.n - b.n),
+const secLive = () => SEC.filter((s) => !s.del && s.id !== PIN8).sort((a, b) => a.n - b.n),
   secOf = (t) => secLive().find((s) => s.tags.includes(t)),
   secGet = (id) => SEC.find((s) => s.id === id && !s.del),
   secSave = async (...S) => {

@@ -150,9 +150,15 @@ Leaves knows three groups of tags:
 - **Topics**, what it's about: any other tag.
 - **Years**, such as 2026.
 
-**Tags inside tags:** write a slash, like `story/novel` or `#story/novel`. Opening **story** then shows everything in it, and you can go further in from there. On the map, the outer tag stands for all of them. To move a tag you already use, open it on the **Index** page and press **Rename or move**. It changes every note with that tag, except locked ones, and you can undo it right after.
+**Tags inside tags:** write a slash, like `story/novel` or `#story/novel`. Opening **story** then shows everything in it, and you can go further in from there. On the map, the outer tag stands for all of them. To move a tag you already use, press the dots beside it in the list, then **Rename or move**. It changes every note with that tag, except locked ones, and you can undo it right after.
 
 **All your tags** are in the sidebar on a computer, and behind the **Tags** button at the top on a phone, with the number of notes in each. An arrow opens the tags inside a tag. Above the list you can find a tag, change the order, or open and close them all. The order can also keep kinds, topics and years apart. Each device remembers your choice.
+
+**Suggested tags:** when a note is like others you've tagged, or names one of your tags, up to three tags with a dashed outline appear beside **Add a tag**. Press one to add it. Nothing is added by itself, and it all happens on your device, without AI. You can turn it off in Appearance.
+
+**Pinned tags** stay at the top of the list, on every device. Press the dots beside a tag, or right-click it, then **Pin to the top**.
+
+**Tidy up tags** appears below the list when two tags look like the same one, such as `poem` and `poems`, `to-do` and `todo`, or a typing mistake. Choose the name to keep and merge them, or keep them apart. You can undo a merge right after.
 
 **Two tags at once:** open one, then hold Ctrl (Cmd on a Mac) and press another. Or type both in the search box, like `#travel #food`.
 

@@ -259,3 +259,160 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+/* The dots of a tag */
+.tls .tmo8 {
+  display: none;
+  flex: none;
+  place-items: center;
+  color: var(--soft);
+}
+.tls .tmo8 svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+#tpl .tmo8 {
+  display: grid;
+  width: 40px;
+  height: 46px;
+  margin-inline-end: -10px;
+}
+@media (hover: hover) {
+  #tags button[data-t]:hover .tmo8 {
+    display: grid;
+    width: 24px;
+    height: 32px;
+    margin: 0 -6px 0 0;
+  }
+  #tags button[data-t]:hover > span {
+    display: none;
+  }
+  #tags .tmo8:hover {
+    color: var(--ink);
+  }
+}
+.tls [data-t] {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#tgm {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 6px;
+  min-width: 200px;
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 1px var(--edge),
+    0 12px 40px #00000029;
+}
+#tgm::backdrop {
+  background: transparent;
+}
+#tgm > b {
+  display: block;
+  max-width: 240px;
+  padding: 6px 12px 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--soft);
+}
+#tgm button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px 0 12px;
+  border-radius: 9px;
+  text-align: start;
+}
+#tgm button:hover {
+  background: var(--field);
+}
+#tgm svg {
+  width: 19px;
+  height: 19px;
+  color: var(--soft);
+}
+.tls .ftd {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--soft);
+}
+.tls .ftd svg {
+  display: block;
+  width: 15px;
+  height: 15px;
+  margin: 0 -1px;
+}
+/* Suggested tags under a note */
+#tsg {
+  display: contents;
+}
+#tsg button {
+  min-height: 36px;
+  padding: 0 13px;
+  border: 1px dashed color-mix(in srgb, var(--c) 55%, var(--line));
+  border-radius: 18px;
+  font-size: 14px;
+  color: var(--soft);
+  animation: tsg 0.24s ease-out;
+}
+#tsg button:hover {
+  color: var(--ink);
+  background: var(--field);
+}
+@keyframes tsg {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #tsg button {
+    animation: none;
+  }
+}
+/* Tidy up */
+.tw8g {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.tw8g .chips {
+  gap: 8px;
+  padding: 2px;
+}
+.tw8g .chip {
+  min-height: 40px;
+}
+.tw8g .chip[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--go) 14%, var(--card));
+  box-shadow: 0 0 0 2px var(--go);
+}
+.tw8g small {
+  font-size: 13px;
+  color: var(--soft);
+}
+.tw8g .syr {
+  margin-top: 12px;
+}
+#tdb > .smp {
+  margin-bottom: 14px;
+}
+.tpn {
+  min-height: 42px;
+  padding: 0 12px;
+  border-radius: 12px;
+  color: var(--soft);
+  font-weight: 500;
+}
+.tpn:hover {
+  background: var(--field);
+}
+.tpn[aria-pressed='true'] {
+  color: var(--go);
+}

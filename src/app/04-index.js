@@ -14,6 +14,10 @@ const STOP = new Set(
 const keys = (n) =>
   new Set(((n.t + ' ' + n.b).toLowerCase().match(/\p{L}{4,}/gu) || []).filter((w) => !STOP.has(w)));
 function guess(n) {
+  // What fits best comes first, then the older and rougher way fills the places left
+  return [...new Set([...fitting(n), ...rough(n)])].slice(0, 3);
+}
+function rough(n) {
   const k = keys(n),
     sc = allTags()
       .filter((x) => !yr(x[0]))
@@ -101,7 +105,7 @@ function index(L) {
       ns = ord(tag ? L : L.filter((n) => kind(n) === gf)),
       ti = tag || K[1];
     v.innerHTML =
-      `<div class="ih" style="${tag ? col(tag) : ''}"><button class="ic" data-a="up" aria-label="${tag.includes('/') ? 'Back to ' + esc(upOf(tag)) : 'Back to the whole index'}">${ico('back')}</button><h2 dir="auto">${tag ? pathName(tag) : esc(ti)}</h2><small>${ns.length} ${ns.length === 1 ? 'note' : 'notes'}</small>${tag && !yr(tag) ? '<button class="tb8 tmv" data-a="tagmove">Rename or move</button>' : ''}</div>${tag ? innerTags(L) : ''}<div class="sb" role="group" aria-label="Order">${[
+      `<div class="ih" style="${tag ? col(tag) : ''}"><button class="ic" data-a="up" aria-label="${tag.includes('/') ? 'Back to ' + esc(upOf(tag)) : 'Back to the whole index'}">${ico('back')}</button><h2 dir="auto">${tag ? pathName(tag) : esc(ti)}</h2><small>${ns.length} ${ns.length === 1 ? 'note' : 'notes'}</small>${tag && !yr(tag) ? `<button class="tb8 tmv" data-a="tagmove">Rename or move</button><button class="tb8 tpn" data-a="tagpin" aria-pressed="${pinned().includes(tag)}">${pinned().includes(tag) ? 'Pinned' : 'Pin'}</button>` : ''}</div>${tag ? innerTags(L) : ''}<div class="sb" role="group" aria-label="Order">${[
         ['at', 'Last edited'],
         ['c', 'Created'],
         ['t', 'A to Z'],

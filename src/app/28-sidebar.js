@@ -1,5 +1,5 @@
 /* The sidebar in sections that open and close */
-let FO = { org: 1, kind: 1, topic: 1, year: 0, ...JSON.parse(ls('leaves-fold') || '{}') };
+let FO = { pin: 1, org: 1, kind: 1, topic: 1, year: 0, ...JSON.parse(ls('leaves-fold') || '{}') };
 // How the tags are ordered. "grp" keeps kinds, topics and years apart.
 const TSO = [
   ['most', 'Most used first'],
@@ -44,7 +44,7 @@ function sideTags(at) {
         open = K.length && (w || FO['t/' + t] || under(tag, t)),
         d = t.split('/').length - top.split('/').length;
       return (
-        `<button draggable="true" ${typeof s === 'string' ? `data-in="${esc(s)}"` : ''} data-t="${esc(t)}" aria-pressed="${tag === t}" ${K.length ? `aria-expanded="${!!open}"` : ''} title="${esc(t)}" style="--c:var(--c${hue(t)});--d:${d}"><i></i><em dir="auto">${esc(d ? endOf(t) : t)}</em>${K.length ? `<b class="tfo" data-tfold="${esc(t)}" aria-hidden="true"></b>` : ''}<span>${c}</span></button>` +
+        `<button draggable="true" ${typeof s === 'string' ? `data-in="${esc(s)}"` : ''} data-t="${esc(t)}" aria-pressed="${tag === t}" ${K.length ? `aria-expanded="${!!open}"` : ''} title="${esc(t)}" style="--c:var(--c${hue(t)});--d:${d}"><i></i><em dir="auto">${esc(d ? endOf(t) : t)}</em>${K.length ? `<b class="tfo" data-tfold="${esc(t)}" aria-hidden="true"></b>` : ''}<span>${c}</span><b class="tmo8" data-tmore="${esc(t)}" aria-hidden="true">${ico('dots')}</b></button>` +
         (open ? K.map((k) => row(k, s, top)).join('') : '')
       );
     };
@@ -56,8 +56,11 @@ function sideTags(at) {
       ? at.filter((x) => !x[0].includes('/')).map((r) => row(r)).join('')
       : '<p class="fem">No tag like that.</p>';
   }
+  // Pinned tags move to the top. A pinned tag from inside another one stays there too.
+  const PN = pinned(),
+    pins = PN.map((t) => at.find((x) => x[0] === t)).filter(Boolean);
   const S8 = secLive(),
-    IN = new Set(S8.flatMap((s) => s.tags)),
+    IN = new Set([...S8.flatMap((s) => s.tags), ...PN]),
     fr = at.filter((x) => !IN.has(x[0]) && !x[0].includes('/')),
     sec = (k, l, L) =>
       L.length
@@ -67,7 +70,7 @@ function sideTags(at) {
     mine = S8.map((s) => {
       const k = 'u' + s.id;
       if (FO[k] === undefined) FO[k] = 1;
-      const L = at.filter((x) => s.tags.includes(x[0]) && !s.tags.some((y) => under(x[0], y)));
+      const L = at.filter((x) => s.tags.includes(x[0]) && !PN.includes(x[0]) && !s.tags.some((y) => under(x[0], y)));
       return (
         foldH(
           k,
@@ -82,13 +85,17 @@ function sideTags(at) {
     }).join(''),
     topic = fr.filter((x) => !KND.has(x[0]) && !yr(x[0]));
   return (
+    (pins.length
+      ? foldH('pin', 'Pinned', pins.length) + (FO.pin ? pins : pins.filter((r) => holds(r[0], tag))).map((r) => row(r)).join('')
+      : '') +
     mine +
     (tso === 'grp'
       ? sec('kind', 'Kinds', fr.filter((x) => KND.has(x[0]))) +
         sec('topic', topic.length < fr.length ? 'Topics' : 'Tags', topic) +
         sec('year', 'Years', fr.filter((x) => yr(x[0])))
       : sec('topic', 'Tags', fr)) +
-    '<button class="fnew" data-sec="">New section</button>'
+    '<button class="fnew" data-sec="">New section</button>' +
+    (twins().length ? `<button class="ftd" data-a="tidytags">${ico('tags')}Tidy up tags<span>${twins().length}</span></button>` : '')
   );
 }
 // The bar above the tags: find one, order them, open or close them all
@@ -102,7 +109,7 @@ function tagPane(at) {
     P = tagTops(at),
     open = P.some((t) => FO['t/' + t]);
   $('tags').innerHTML = h;
-  if ($('tp8').open) $('tpl').innerHTML = h;
+  if ($('tp8').open) $('tpl').innerHTML = h.replaceAll('<button draggable="true"', '<button');
   tagBars().forEach((b) => {
     const i = b.querySelector('input'),
       a = b.querySelector('[data-tall]'),
@@ -187,7 +194,7 @@ A.tags = () => {
   if (on) on.scrollIntoView({ block: 'center' });
 };
 $('tp8').addEventListener('click', (e) => {
-  if (e.target.closest('[data-tfold]')) return;
+  if (e.target.closest('[data-tfold],[data-tmore]')) return;
   if (e.target === $('tp8') || e.target.closest('[data-t],[data-tpx]')) $('tp8').close();
 });
 $('tp8').addEventListener('close', () => {
