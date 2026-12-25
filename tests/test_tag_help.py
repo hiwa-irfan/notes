@@ -7,7 +7,7 @@ def ck(n,c,x=''):
 fold=D.put('Notes app',mime=F)
 S=[('garden','basil seedlings under the greenhouse window need compost'),('garden','compost heap turned, greenhouse glass cleaned'),('garden, 2026','tomato seedlings moved into the greenhouse'),
    ('sailing','the harbour, a mast and rigging in the wind'),('sailing','rigging repaired in the harbour before noon'),('sailing','anchor and mast, quiet harbour'),
-   ('poem','moon'),('poem','rain'),('poem','leaf'),('poems','stone #poems/short'),('to-do','bank'),('todo','post'),('travel','x'),('travel','y'),('travel','z'),('travle','w'),('chapter1','a'),('chapter2','b'),('food/fruit','c'),('garden/fruits','d')]
+   ('poem','moon'),('poem','rain'),('poem','leaf'),('poems','stone #poems/short'),('to-do','bank'),('todo','post'),('travel','x'),('travel','y'),('travel','z'),('travle','w'),('chapter1','a'),('chapter2','b'),('food/fruit','c'),('garden/fruits','d'),('one','this #one and #one/more'),('one','q'),('not','r'),('not','s'),('life','t'),('life','u'),('life','v'),('kettle','the kettle sings'),('kettle','old kettle'),('kettle','kettle again')]+[('2026','not one word about life, number '+'abcdef'[i]) for i in range(6)]
 for i,(g,b) in enumerate(S):D.put(f'Note {i}.md',f'---\ntags: [{g}]\n---\n\n{b}',parent=fold)
 body=lambda i:D.named(f'Note {i}.md')[0]['data'].decode()
 with sync_playwright() as p:
@@ -24,6 +24,13 @@ with sync_playwright() as p:
   K.type(' then some travel');W(1500);ck('a tag named in the text',H()==['travel'],H());K.type(', a poem');W(1500);ck('kinds are not guessed from one word','poem' not in H(),H())
   W(3500);ck('saved in the file',any('tags: [garden]' in f['data'].decode() and 'greenhouse today' in f['data'].decode() for f in D.files.values() if f.get('data')) if hasattr(D,'files') else True)
   J("document.querySelector('[data-a=look]').click()");W(500);g.click('#lhn');W(300);J("document.querySelector('#look').close()");W(300);ck('can be turned off',H()==[],H());J("localStorage.removeItem('leaves-hints')");J("document.querySelector('#ed').close()");W(300)
+  # everyday words that happen to be tags
+  J("location.hash='notes'");K.press('n');W(400);g.fill('#ex','Not one life here, one more time');W(1500);ck('everyday words are not suggested',H()==[],H());g.fill('#ex','kettle on the stove');W(1500);ck('a word that usually comes with the tag',H()==['kettle'],H())
+  for t in('aa1','aa2','aa3'):g.fill('#gi',t);K.press('Enter');W(150)
+  W(500);ck('enough topics: no suggestion',H()==[],H());J("document.querySelector('#ed [data-a=del]').click()");W(400)
+  g.click('#tags [data-t=one]',button='right');W(200);g.click('[data-gm=off]');W(400);ck('tag removed',not {'one','one/more'}&set(tx()),tx());W(3500);ck('words stay in the file','tags: []' not in body(20) and 'one' in body(20) and '#one' not in body(20) and 'one/more' in body(20),body(20));ck('says so','one removed from 2 notes' in g.inner_text('#toast'),g.inner_text('#toast'));J("document.querySelector('#toast button').click()");W(300);ck('undo','one' in tx(),tx());W(3000)
+  g.click('#tags [data-t=one]',button='right');W(200);g.click('[data-gm=off]');W(300)
+  for t in('not','life','kettle'):g.click(f'#tags [data-t={t}]',button='right');W(200);g.click('[data-gm=off]');W(300)
   # pins
   g.click('#tags [data-t=sailing]',button='right');W(300);g.screenshot(path='h2.png');g.click('[data-gm=pin]');W(400);ck('pinned at the top, once',tx()[0]=='sailing' and tx().count('sailing')==1 and g.inner_text('#tags').startswith('Pinned'),tx())
   g.hover('#tags [data-t=food]');g.click('#tags [data-tmore=food]');W(300);ck('the dots open the menu',g.is_visible('#tgm') and 'food' in g.inner_text('#tgm'));K.press('Escape');W(200)

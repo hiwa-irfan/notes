@@ -21,7 +21,8 @@ function tagMenu(t, x, y) {
   TGM = t;
   m.innerHTML =
     `<b dir="auto">${esc(t)}</b><button data-gm="pin">${ico('pin')}${on ? 'Take the pin off' : 'Pin to the top'}</button>` +
-    (yr(t) ? '' : `<button data-gm="move">${ico('pen')}Rename or move</button>`);
+    (yr(t) ? '' : `<button data-gm="move">${ico('pen')}Rename or move</button>`) +
+    `<button data-gm="off">${ico('cross')}Remove from all notes</button>`;
   m.showModal();
   m.style.left = Math.max(8, Math.min(x, innerWidth - m.offsetWidth - 8)) + 'px';
   m.style.top = Math.max(8, Math.min(y, innerHeight - m.offsetHeight - 8)) + 'px';
@@ -33,6 +34,9 @@ $('tgm').addEventListener('click', (e) => {
   if (b || e.target === $('tgm')) $('tgm').close();
   if (!b) return;
   if (b.dataset.gm === 'move') tagMoveOpen(t);
+  else if (b.dataset.gm === 'off')
+    // The words stay in the text, only the # goes
+    mvTags([[t, '']], (n) => `${t} removed from ${plu(n, 'note')}`);
   else {
     const on = !pinned().includes(t);
     pinSet(t, on);
@@ -90,11 +94,31 @@ const stem8 = (w) =>
       : w.length > 3 && /[^sui]s$/.test(w)
         ? w.slice(0, -1)
         : w;
+// A word in the text only counts when it usually comes with the tag. "One" and "life" are in many notes that aren't about them.
+function tells(n, t, c) {
+  const w = norm8(endOf(t)).split(/[_-]+/).filter(Boolean);
+  if (c < 2 || KND.has(t) || STOP.has(w.join('')) || DULL.has(w.join('')) || w.join('').length < 4) return 0;
+  const re = new RegExp('(?<![\\p{L}\\p{N}#/_-])' + w.map(stem8).join('[\\s_-]+') + '(?:s|es)?(?![\\p{L}\\p{N}])', 'u'),
+    has = (o) => re.test(nx8(o));
+  if (!has(n)) return 0;
+  let all = 0,
+    yes = 0;
+  for (const o of N)
+    if (o !== n && !o.lk && has(o)) {
+      all++;
+      if (inTag(o, t)) yes++;
+    }
+  if (all < 3) return c > 2 && yes >= all / 2 ? 0.5 : 0;
+  return yes / all >= 0.5 ? yes / all : 0;
+}
+// Better no suggestion than a wrong one: a note that has its topics gets none
 function fitting(n, k = 3) {
   if (n.lk || n.bin) return [];
   const mine = tagsOf(n),
-    at = treeTags().filter(([t]) => !yr(t) && !mine.some((x) => holds(t, x))),
-    W = new Set((norm8(n.t + ' ' + n.b).match(/[\p{L}\p{N}]+/gu) || []).map(stem8)),
+    topics = mine.filter((t) => !yr(t) && !KND.has(rootOf(t))).length;
+  k = Math.min(k, 3 - topics);
+  if (k < 1) return [];
+  const at = treeTags().filter(([t]) => !yr(t) && !mine.some((x) => holds(t, x))),
     near = new Map(alike(n, 12).map((x) => [x.o, x.s]));
   joined(n).forEach((o) => !o.lk && near.set(o, 0.25));
   let sum = 0;
@@ -111,9 +135,11 @@ function fitting(n, k = 3) {
     const share = sum ? s / sum : 0,
       // Tags that are on many notes anyway have to stand out more
       base = c / N.length,
-      w = norm8(endOf(t)).split(/[_-]+/).filter(Boolean),
-      said = !KND.has(t) && w.join('').length > 2 && w.every((x) => W.has(stem8(x)));
-    if (said || (m > 1 && share > 0.34 && share > base * 1.6)) R.push([t, (said ? 1 : 0) + share - base]);
+      // Short, everyday words are no topic, whatever the notes say
+      dull = STOP.has(endOf(t)) || DULL.has(endOf(t)) || endOf(t).length < 3,
+      fit = !dull && m > 2 && share >= 0.5 && share > base * 2 ? share - base : 0,
+      p = fit + tells(n, t, c);
+    if (p) R.push([t, p]);
   }
   R.sort((a, b) => b[1] - a[1]);
   // Of a tag and one inside it, only the better one

@@ -129,21 +129,24 @@ function tmGo() {
   $('tm8').close();
   mvTags([[from, to]], (n) => `${plu(n, 'note')} moved to ${to}`);
 }
-// Changes tags in every note at once, with what is inside them. M is a list of [old name, new name].
+// Changes tags in every note at once, with what is inside them. M is a list of [old name, new name]. Without a new name the tag is taken off.
 function mvTags(M, say) {
   const mv = (t) => {
       const m = M.find(([a]) => holds(a, t));
-      return m ? m[1] + t.slice(m[0].length) : t;
+      return m ? m[1] && m[1] + t.slice(m[0].length) : t;
     },
     hit = (t) => mv(t) !== t,
-    uni = (L) => [...new Set(L.map(mv))],
+    uni = (L) => [...new Set(L.map(mv))].filter(Boolean),
     was = [],
     tag0 = tag;
   for (const n of N) {
     if (n.lk || !tagsOf(n).some(hit)) continue;
     const o = { n, g: n.g, b: n.b };
     n.g = uni(n.g);
-    n.b = n.b.replace(HTAG, (m, a, t) => (hit(t.toLowerCase()) ? a + '#' + mv(t.toLowerCase()) : m));
+    n.b = n.b.replace(HTAG, (m, a, t) => {
+      const to = mv(t.toLowerCase());
+      return !hit(t.toLowerCase()) ? m : to ? a + '#' + to : a + t;
+    });
     o.g2 = n.g.join();
     o.b2 = n.b;
     was.push(o);

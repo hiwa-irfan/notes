@@ -154,9 +154,11 @@ Leaves knows three groups of tags:
 
 **All your tags** are in the sidebar on a computer, and behind the **Tags** button at the top on a phone, with the number of notes in each. An arrow opens the tags inside a tag. Above the list you can find a tag, change the order, or open and close them all. The order can also keep kinds, topics and years apart. Each device remembers your choice.
 
-**Suggested tags:** when a note is like others you've tagged, or names one of your tags, up to three tags with a dashed outline appear beside **Add a tag**. Press one to add it. Nothing is added by itself, and it all happens on your device, without AI. You can turn it off in Appearance.
+**Suggested tags:** when a note is clearly like others you've tagged, tags with a dashed outline appear beside **Add a tag**. Press one to add it. Often there are none, and a note that already has three topics gets none. Nothing is added by itself, and it all happens on your device, without AI. You can turn it off in Appearance.
 
 **Pinned tags** stay at the top of the list, on every device. Press the dots beside a tag, or right-click it, then **Pin to the top**.
+
+**To get rid of a tag,** press its dots, then **Remove from all notes**. Words in the text stay, only the `#` goes. You can undo it right after.
 
 **Tidy up tags** appears below the list when two tags look like the same one, such as `poem` and `poems`, `to-do` and `todo`, or a typing mistake. Choose the name to keep and merge them, or keep them apart. You can undo a merge right after.
 

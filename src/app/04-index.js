@@ -11,34 +11,7 @@ const STOP = new Set(
     ' ',
   ),
 );
-const keys = (n) =>
-  new Set(((n.t + ' ' + n.b).toLowerCase().match(/\p{L}{4,}/gu) || []).filter((w) => !STOP.has(w)));
-function guess(n) {
-  // What fits best comes first, then the older and rougher way fills the places left
-  return [...new Set([...fitting(n), ...rough(n)])].slice(0, 3);
-}
-function rough(n) {
-  const k = keys(n),
-    sc = allTags()
-      .filter((x) => !yr(x[0]))
-      .map(([t, c], i) => {
-        let s = [...k].some((w) => w === t || w + 's' === t || w === t + 's') ? 6 : 0;
-        N.forEach((o) => {
-          if (o !== n && tagsOf(o).includes(t)) {
-            let h = 0;
-            keys(o).forEach((w) => {
-              if (k.has(w)) h++;
-            });
-            s += h / Math.sqrt(c);
-          }
-        });
-        return [t, s, i];
-      });
-  return sc
-    .sort((a, b) => b[1] - a[1] || a[2] - b[2])
-    .slice(0, 3)
-    .map((x) => x[0]);
-}
+const guess = (n) => fitting(n);
 const snip = (n) =>
   listDone(n.b) ||
   n.b
