@@ -268,7 +268,7 @@ You can also make your own theme, with one card colour, a colour for each note o
 
 ## Syncing
 
-Leaves sends a change to Drive a few seconds after you make it. It looks for changes from other devices when you open it, and every 30 seconds while it's open. The dot beside the cloud is green when everything is in Drive.
+Leaves sends a change to Drive a few seconds after you make it. It looks for changes from other devices when you open it, and every 30 seconds while it's open. The dot beside the cloud is green when everything is in Drive. When there are many notes to send or read, a ring around the cloud fills up, and the Google Drive panel shows how many are done and about how long is left.
 
 If two devices change the same note at the same time, Leaves keeps both. The second one is called "(other version)".
 

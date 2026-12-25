@@ -89,6 +89,7 @@ async function sync(all = true) {
     } finally {
       SY.run = false;
       SY.total = 0;
+      SY.up = null;
       paintSync();
       if ($('ed').open && cur && !write) ed();
       if (SY.again && !SY.err) {

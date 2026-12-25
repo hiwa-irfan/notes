@@ -160,6 +160,7 @@ async function pull() {
   });
   SY.total = todo.length;
   SY.got = 0;
+  SY.t0 = Date.now();
   await pool(todo, 6, async (f) => {
     let txt;
     try {
@@ -556,6 +557,7 @@ async function pushMany() {
         n.md5 = f.md5Checksum;
         n.rv = f.modifiedTime;
         n.sx = sx;
+        SY.up.n++;
       } catch (e) {
         if (['net', 'auth', 'secret', 'help', 'full', 'off'].includes(e.code)) stop = e;
         else n._e = e.message;
@@ -568,12 +570,16 @@ async function pushMany() {
 }
 async function push() {
   SY.bad = 0;
+  SY.up = { n: 0, t: Date.now() };
   SY.many = N.filter(due).length > 30;
   await pushMany();
   for (const n of N.filter(due)) {
     if (!N.includes(n)) continue;
     try {
+      SY.up.now = n;
       await sendNote(n);
+      SY.up.now = null;
+      if (!due(n)) SY.up.n++;
     } catch (e) {
       if (['net', 'auth', 'secret', 'help', 'full', 'off'].includes(e.code)) throw e;
       SY.bad++;

@@ -4364,6 +4364,7 @@ async function pull() {
   });
   SY.total = todo.length;
   SY.got = 0;
+  SY.t0 = Date.now();
   await pool(todo, 6, async (f) => {
     let txt;
     try {
@@ -4760,6 +4761,7 @@ async function pushMany() {
         n.md5 = f.md5Checksum;
         n.rv = f.modifiedTime;
         n.sx = sx;
+        SY.up.n++;
       } catch (e) {
         if (['net', 'auth', 'secret', 'help', 'full', 'off'].includes(e.code)) stop = e;
         else n._e = e.message;
@@ -4772,12 +4774,16 @@ async function pushMany() {
 }
 async function push() {
   SY.bad = 0;
+  SY.up = { n: 0, t: Date.now() };
   SY.many = N.filter(due).length > 30;
   await pushMany();
   for (const n of N.filter(due)) {
     if (!N.includes(n)) continue;
     try {
+      SY.up.now = n;
       await sendNote(n);
+      SY.up.now = null;
+      if (!due(n)) SY.up.n++;
     } catch (e) {
       if (['net', 'auth', 'secret', 'help', 'full', 'off'].includes(e.code)) throw e;
       SY.bad++;
@@ -4897,6 +4903,7 @@ async function sync(all = true) {
     } finally {
       SY.run = false;
       SY.total = 0;
+      SY.up = null;
       paintSync();
       if ($('ed').open && cur && !write) ed();
       if (SY.again && !SY.err) {
@@ -11292,6 +11299,27 @@ const waiting = () =>
       DEL.size +
       BIN.filter((b) => !b.bs || b.kill).length
     : 0;
+// How far a long sync is. Small ones are over too soon to count.
+function syPart() {
+  if (!SY.run) return null;
+  const u = SY.up,
+    [did, of, t, w] = u ? [u.n, u.n + waiting() + (u.now && !due(u.now) ? 1 : 0), u.t, 'Sending'] : [SY.got, SY.total, SY.t0, 'Reading'];
+  if (!(of > (u ? 5 : 20))) return null;
+  const s = (Date.now() - t) / 1000,
+    m = did > 9 && s > 5 ? ((s / did) * (of - did)) / 60 : 0,
+    left = !m
+      ? ''
+      : m < 1
+        ? 'Less than a minute left.'
+        : m < 90
+          ? `About ${plu(Math.round(m), 'minute')} left.`
+          : `About ${plu(Math.round(m / 60), 'hour')} left.`;
+  return {
+    p: did / of,
+    a: `${w} ${did.toLocaleString('en')} of ${of.toLocaleString('en')}`,
+    b: (left + ' Keep Leaves open.').trim(),
+  };
+}
 function syState() {
   const w = waiting();
   if (SY.err === 'secret' && canHelp()) SY.err = 'auth';
@@ -11337,7 +11365,10 @@ function syState() {
       'var(--c0)',
       w ? 'They go to Drive when you are back online.' : 'Everything so far is in Drive.',
     ];
-  if (SY.run) return [SY.total > 20 ? `Reading ${SY.got} of ${SY.total}` : 'Syncing', 'var(--c2)', '', 1];
+  if (SY.run) {
+    const x = syPart();
+    return x ? [x.a, 'var(--c2)', x.b, 1, x.p] : ['Syncing', 'var(--c2)', '', 1];
+  }
   if (SY.err)
     return [w ? `${w} waiting` : 'Trying again', 'var(--c0)', "Drive didn't answer. The app keeps trying."];
   if (SY.bad)
@@ -11357,15 +11388,22 @@ let pst = 0;
 function paintSync() {
   clearTimeout(pst);
   pst = setTimeout(() => {
-    const [a, c, b, go] = syState();
+    const [a, c, b, go, p] = syState();
     for (const id of ['dr1', 'dr2']) {
       const e = $(id);
       e.style.setProperty('--dot', c);
       e.classList.toggle('go', !!go);
+      e.classList.toggle('part', p !== undefined);
+      e.style.setProperty('--p', p || 0);
       if (id === 'dr1') e.textContent = a;
       else e.setAttribute('aria-label', 'Google Drive: ' + a);
     }
-    if ($('sy').open && !fd && !KY && !typing()) syDraw();
+    if ($('sy').open && !fd && !KY) {
+      // While it runs only the top line changes, so buttons stay put under the finger
+      const s = $('syb').querySelector('.sys.go');
+      if (go && s) s.outerHTML = syHead();
+      else if (!typing()) syDraw();
+    }
     if ($('ed').open && cur) $('es').textContent = wst8(cur);
   }, 60);
 }
@@ -11391,11 +11429,14 @@ addEventListener('beforeinstallprompt', (e) => {
 const folderIco =
     '<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
   homed = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+function syHead() {
+  const [a, c, b, go, p] = syState();
+  return `<div class="sys ${go ? 'go' : ''}" style="--dot:${c}"><span>${esc(a)}${b ? `<small>${esc(b)}</small>` : ''}${p === undefined ? '' : `<i class="pbar" role="progressbar" aria-label="Sync" aria-valuenow="${Math.floor(p * 100)}" aria-valuemin="0" aria-valuemax="100" style="--p:${p}"></i>`}</span></div>`;
+}
 function syDraw() {
-  const [a, c, b, go] = syState(),
-    B = (k, l, p) => `<button class="${p ? 'nw' : 'b'}" data-y="${k}">${l}</button>`,
+  const B = (k, l, p) => `<button class="${p ? 'nw' : 'b'}" data-y="${k}">${l}</button>`,
     au = SY.auth || {};
-  let h = `<div class="sys ${go ? 'go' : ''}" style="--dot:${c}"><span>${esc(a)}${b ? `<small>${esc(b)}</small>` : ''}</span></div>`;
+  let h = syHead();
   const own = au.cid ? `<p class="own">Using your own Client ID.</p>` : '',
     kb =
       B('key', au.cid ? 'Change Client ID' : 'Use my own Client ID') +

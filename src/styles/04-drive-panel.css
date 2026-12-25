@@ -279,3 +279,30 @@ nav .dr + .ap {
     display: none;
   }
 }
+/* How far a long sync is: a line in the panel, a ring around the cloud on a phone */
+.sys > span {
+  flex: 1;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+.pbar {
+  display: block;
+  height: 4px;
+  margin-top: 10px;
+  border-radius: 2px;
+  background: linear-gradient(var(--dot), var(--dot)) 0 / calc(var(--p) * 100%) 100% no-repeat var(--line);
+}
+.drp.part::after {
+  display: none;
+}
+.drp.part::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background: conic-gradient(var(--dot) calc(var(--p) * 1turn), var(--line) 0);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+}
+.dr {
+  font-variant-numeric: tabular-nums;
+}
