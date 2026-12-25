@@ -62,20 +62,22 @@ let mp = null,
   msel = null,
   mtrail = [],
   mkf = '',
-  myf = 0,
-  MLAY = {};
+  myf = 0;
 // What kind of writing a note is works as a filter. What it is about is the map.
 const yrOf = (n) => new Date(made(n)).getFullYear();
-function themes(L) {
+// Every outer tag and kind with its notes, years left out
+function tagSets(L) {
   const m = new Map();
   L.forEach((n) =>
-    new Set(tagsOf(n).map(rootOf)).forEach((t) => {
-      if (/^(19|20)\d\d$/.test(t)) return;
-      m.has(t) ? m.get(t).push(n) : m.set(t, [n]);
+    new Set(tagsOf(n).map((t) => kinds().find((k) => holds(k, t)) || rootOf(t))).forEach((t) => {
+      if (yr(t)) return;
+      m.has(t) ? m.get(t).ns.push(n) : m.set(t, { t, ns: [n] });
     }),
   );
-  const all = [...m]
-      .map(([t, ns]) => ({ t, ns }))
+  return m;
+}
+function themes(L) {
+  const all = [...tagSets(L).values()]
       .sort((a, b) => b.ns.length - a.ns.length || (a.t < b.t ? -1 : 1)),
     k = all.filter((x) => !isKind(x.t));
   return k.length >= 4 ? k : all;
@@ -137,6 +139,7 @@ function insight(L) {
   return {
     T,
     tags,
+    any: tagSets(L),
     said,
     good,
     qs,
@@ -146,7 +149,7 @@ function insight(L) {
   };
 }
 const bothH = (x) => {
-  const p = mtrail.length > 1 && mp.I.tags.find((t) => 't:' + t.t === mtrail[mtrail.length - 2]);
+  const p = mtrail.length > 1 && mp.I.any.get(mtrail[mtrail.length - 2].replace(/^t:/, ''));
   if (!p) return '';
   const s = new Set(p.ns),
     b = x.ns.filter((n) => s.has(n)).sort((a, c) => c.at - a.at);
@@ -169,8 +172,17 @@ function mside() {
     row = (n) =>
       `<button class="mr" data-n="${esc(n.id)}"><b dir="auto">${esc(name(n))}</b><small>${ago(n.at)}</small></button>`;
   let h = '';
-  if (b && b[0] === 't') {
-    const x = I.tags.find((t) => t.t === b.slice(2));
+  if (b && b[0] === 'n') {
+    const n = N.find((x) => 'n:' + x.id === b);
+    if (!n) {
+      msel = null;
+      return mside();
+    }
+    const j = joined(n).filter((o) => !o.lk),
+      g = kindFirst(tagsOf(n)).filter((t) => !yr(t));
+    h = `<div class="mh">${back}<h2 dir="auto">${esc(name(n))}</h2></div><p>${dmy(made(n), 1)}, ${plu(words(n), 'word')}</p><p class="mpre" dir="auto">${esc(n.lk ? 'This note is locked.' : snip(n))}</p>${g.length ? `<h3>Kind and tags</h3><div class="chips">${g.map((t) => `<button class="chip" style="${col(t)}" data-k="t:${esc(kinds().find((k) => holds(k, t)) || rootOf(t))}">${esc(t)}</button>`).join('')}</div>` : ''}${j.length ? `<h3>Linked notes</h3>${j.map((o) => `<button class="mr" data-k="n:${esc(o.id)}"><b dir="auto">${esc(name(o))}</b><small>${ago(o.at)}</small></button>`).join('')}` : ''}<div class="mb"><button class="nw" data-n="${esc(n.id)}">Open the note</button></div>`;
+  } else if (b && b[0] === 't') {
+    const x = I.any.get(b.slice(2));
     if (!x) {
       msel = null;
       return mside();
@@ -291,471 +303,6 @@ const chipOf = (k) => {
   const o = mp.I.T.find((x) => x.s === t);
   return `<button class="chip nt2" data-k="${esc(k)}">${esc(o ? o.w : t)}</button>`;
 };
-function map(L0) {
-  const v = $('v');
-  v.innerHTML = `<div class="mg"><section class="mapw"><div class="mtr" id="mtr" role="group" aria-label="Where you are on the map"></div><div class="mks" id="mks" role="group" aria-label="Show only one kind"></div><div id="mapbox"><svg id="ml" aria-hidden="true"></svg><div id="mn"></div></div><div class="mys" id="mys" role="group" aria-label="Show only one year"></div></section><aside id="ms" aria-live="polite"></aside></div>`;
-  const sm = $('mapbox').clientWidth < 620;
-  if (mkf && !L0.some((n) => inTag(n, mkf))) mkf = '';
-  if (myf && !L0.some((n) => yrOf(n) === myf)) myf = 0;
-  const bars = () => {
-    const ky = L0.filter((n) => !myf || yrOf(n) === myf),
-      yk = L0.filter((n) => !mkf || inTag(n, mkf)),
-      kc = kinds().map((k) => [k, ky.filter((n) => inTag(n, k)).length]).filter(
-        (x) => x[1] || x[0] === mkf,
-      ),
-      K = $('mks');
-    K.hidden = kc.length < 2;
-    K.innerHTML =
-      `<button data-mk="" aria-pressed="${!mkf}">Everything</button>` +
-      kc
-        .map(
-          ([k, c]) =>
-            `<button data-mk="${esc(k)}" aria-pressed="${mkf === k}">${{ 'story-idea': 'Story ideas', story: 'Stories', 'dream-log': 'Dreams', journal: 'Journal', poem: 'Poems', thought: 'Thoughts', letter: 'Letters', quote: 'Quotes' }[k] || esc(kindName(k))}<small>${c}</small></button>`,
-        )
-        .join('');
-    const ys = L0.map(yrOf),
-      y0 = Math.min(...ys),
-      y1 = Math.max(...ys),
-      Y = $('mys');
-    Y.hidden = !L0.length || y0 === y1;
-    if (!Y.hidden) {
-      const C = [];
-      for (let y = Math.max(y0, y1 - 14); y <= y1; y++) C.push([y, yk.filter((n) => yrOf(n) === y).length]);
-      const m = Math.max(1, ...C.map((c) => c[1]));
-      Y.innerHTML = C.map(
-        ([y, c]) =>
-          `<button data-my="${y}" aria-pressed="${myf === y}" ${c || myf === y ? '' : 'disabled'} aria-label="${y}, ${plu(c, 'note')}"><i style="height:${c ? Math.round(5 + (c / m) * 31) : 2}px"></i><span>${sm ? "'" + String(y).slice(2) : y}</span></button>`,
-      ).join('');
-      Y.classList.toggle('one', !!myf);
-    }
-  };
-  bars();
-  const box = $('mapbox'),
-    W = box.clientWidth,
-    H = box.clientHeight,
-    ALL = themes(L0),
-    cx = document.createElement('canvas').getContext('2d'),
-    fam = getComputedStyle(document.body).fontFamily;
-  let mx = 1;
-
-  // How big a topic is drawn: the name does the talking, the dot only hints
-  const size = (c) => {
-      const k = Math.sqrt(c / mx);
-      return {
-        d: Math.round((sm ? 9 : 11) + k * (sm ? 12 : 19)),
-        f: Math.round((sm ? 13.5 : 14.5) + k * (sm ? 4.5 : 8.5)),
-      };
-    },
-    near = (x, tags) =>
-      tags
-        .filter((y) => y.t !== x.t)
-        .map((y) => ({ t: y.t, ns: y.ns, c: together(x, y) }))
-        .filter((y) => y.c)
-        .map((y) => ({ ...y, k: y.c / Math.sqrt(x.ns.length * y.ns.length) }))
-        .sort((a, b) => b.c * b.k - a.c * a.k);
-  // Each topic hangs on its closest relative, so there are no loops to get lost in
-  const ties = (T) => {
-    const E = [],
-      g = new Map(T.map((x) => [x.t, x.t])),
-      f = (t) => {
-        while (g.get(t) !== t) t = g.get(t);
-        return t;
-      };
-    T.forEach((x, i) =>
-      T.slice(i + 1).forEach((y) => {
-        const c = together(x, y);
-        if (c > (Lf.length > 60 ? 1 : 0))
-          E.push({ a: x.t, b: y.t, c, k: c / Math.sqrt(x.ns.length * y.ns.length) });
-      }),
-    );
-    return E.sort((p, q) => q.k - p.k || q.c - p.c).filter((e) => {
-      const a = f(e.a),
-        b = f(e.b);
-      if (a === b) return false;
-      g.set(a, b);
-      return true;
-    });
-  };
-  // Places: worked out once for this screen, so topics stay where you remember them
-  const lay = (top) => {
-    const key = [W >> 4, H >> 4, top.map((x) => x.t + x.ns.length)].join();
-    if (!MLAY[key]) {
-      const E = ties(top),
-        R = top.map((x) => {
-          const z = size(x.ns.length);
-          cx.font = `600 ${z.f}px ${fam}`;
-          return {
-            t: x.t,
-            w: Math.max(z.d, cx.measureText(x.t).width) / 2 + (sm ? 5 : 13),
-            h: (z.d + z.f * 1.3 + 20) / 2 + (sm ? 2 : 5),
-            z,
-          };
-        }),
-        at = new Map(R.map((p, i) => [p.t, i])),
-        EE = E.map((e) => [at.get(e.a), at.get(e.b)]);
-      let best = null,
-        bc = 1e9;
-      const apart = (P, s2) => {
-          for (let m = 0; m < P.length; m++)
-            for (let n = m + 1; n < P.length; n++) {
-              const a = P[m],
-                b = P[n],
-                dx = b.x - a.x || 0.1,
-                dy = b.y - a.y || 0.1,
-                ox = a.w + b.w - Math.abs(dx),
-                oy = a.h + b.h - Math.abs(dy);
-              if (ox > 0 && oy > 0) {
-                if (ox / W < oy / H) {
-                  const q = Math.sign(dx) * ox * s2;
-                  a.x -= q;
-                  b.x += q;
-                } else {
-                  const q = Math.sign(dy) * oy * s2;
-                  a.y -= q;
-                  b.y += q;
-                }
-              }
-            }
-          for (const p of P) {
-            p.x = Math.max(p.w, Math.min(W - p.w, p.x));
-            p.y = Math.max(p.h, Math.min(H - p.h, p.y));
-          }
-        },
-        side = (a, b, c) => Math.sign((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)),
-        dot = (p) => ({ x: p.x, y: p.y - p.oy });
-      for (let seed = 0; seed < (sm ? 26 : 18); seed++) {
-        let rs = seed * 7919 + 13;
-        const rnd = () => (rs = (rs * 16807) % 2147483647) / 2147483647,
-          P = R.map((p) => ({
-            ...p,
-            x: W * (0.1 + 0.8 * rnd()),
-            y: H * (0.1 + 0.8 * rnd()),
-            oy: (p.z.f * 1.3 + 20) / 2,
-          }));
-        // spread like magnets in a unit square stretched to the screen
-        const kx = (W / Math.sqrt(P.length)) * 0.95,
-          ky = (H / Math.sqrt(P.length)) * 0.95;
-        for (let i = 0; i < 260; i++) {
-          const T = 0.12 * (1 - i / 260) + 0.004,
-            D = P.map(() => [0, 0]);
-          for (let m = 0; m < P.length; m++)
-            for (let n = m + 1; n < P.length; n++) {
-              const dx = (P[n].x - P[m].x) / kx,
-                dy = (P[n].y - P[m].y) / ky,
-                d2 = dx * dx + dy * dy + 0.01;
-              D[m][0] -= dx / d2;
-              D[m][1] -= dy / d2;
-              D[n][0] += dx / d2;
-              D[n][1] += dy / d2;
-            }
-          for (const [a, b] of EE) {
-            const dx = (P[b].x - P[a].x) / kx,
-              dy = (P[b].y - P[a].y) / ky,
-              d = Math.hypot(dx, dy);
-            D[a][0] += dx * d;
-            D[a][1] += dy * d;
-            D[b][0] -= dx * d;
-            D[b][1] -= dy * d;
-          }
-          P.forEach((p, m) => {
-            D[m][0] -= ((p.x - W / 2) / kx) * 0.55;
-            D[m][1] -= ((p.y - H / 2) / ky) * 0.55;
-            const l = Math.hypot(...D[m]) || 1,
-              q = Math.min(l, T * 6);
-            p.x += (D[m][0] / l) * q * kx;
-            p.y += (D[m][1] / l) * q * ky;
-          });
-        }
-        const x0 = Math.min(...P.map((p) => p.x - p.w)),
-          x1 = Math.max(...P.map((p) => p.x + p.w)),
-          y0 = Math.min(...P.map((p) => p.y - p.h)),
-          y1 = Math.max(...P.map((p) => p.y + p.h));
-        if (P.length > 5)
-          P.forEach((p) => {
-            p.x = ((p.x - x0) / (x1 - x0)) * W;
-            p.y = ((p.y - y0) / (y1 - y0)) * H;
-          });
-        for (let i = 0; i < 90; i++) apart(P, 0.5);
-        let c = 0;
-        EE.forEach(([a, b], i) => {
-          const A = dot(P[a]),
-            B = dot(P[b]);
-          c += Math.hypot((A.x - B.x) / W, (A.y - B.y) / H) * 1.5;
-          EE.slice(i + 1).forEach(([u, v]) => {
-            if (a !== u && a !== v && b !== u && b !== v) {
-              const C = dot(P[u]),
-                D = dot(P[v]);
-              if (side(A, B, C) !== side(A, B, D) && side(C, D, A) !== side(C, D, B)) c += 6;
-            }
-          });
-          P.forEach((p, m) => {
-            if (m === a || m === b) return;
-            for (let t = 0.06; t < 0.96; t += 0.06) {
-              const x = A.x + (B.x - A.x) * t,
-                y = A.y + (B.y - A.y) * t;
-              if (Math.abs(x - p.x) < p.w - 4 && Math.abs(y - p.y) < p.h - 3) {
-                c += 4;
-                break;
-              }
-            }
-          });
-        });
-        P.forEach((p, m) =>
-          P.slice(m + 1).forEach((o) => {
-            const ox = p.w + o.w - Math.abs(p.x - o.x),
-              oy = p.h + o.h - Math.abs(p.y - o.y);
-            if (ox > 1 && oy > 1) c += 20;
-          }),
-        );
-        let hole = 0;
-        for (let gx = 1; gx < 8; gx++)
-          for (let gy = 1; gy < 8; gy++) {
-            let d = 9;
-            for (const p of P)
-              d = Math.min(d, Math.hypot((p.x - (gx * W) / 8) / W, (p.y - (gy * H) / 8) / H));
-            hole = Math.max(hole, d);
-          }
-        c += hole * (sm ? 28 : 22);
-        if (c < bc) {
-          bc = c;
-          best = P;
-        }
-      }
-      if (Object.keys(MLAY).length > 40) MLAY = {};
-      MLAY[key] = Object.fromEntries((best || []).map((p) => [p.t, [p.x, p.y]]));
-    }
-    return MLAY[key];
-  };
-  $('mn').innerHTML =
-    ALL.map(
-      (x) =>
-        `<button class="mt" data-k="t:${esc(x.t)}" style="${col(x.t)}" hidden><i></i><b dir="auto">${esc(x.t)}</b><small></small></button>`,
-    ).join('') + '<div class="mt mw2" id="mword" hidden><i></i><b dir="auto"></b><small></small></div>';
-  const EL = new Map([...$('mn').querySelectorAll('button')].map((b, i) => [ALL[i].t, b])),
-    word = $('mword');
-  let I,
-    Lf,
-    first = true,
-    lt = 0;
-  const put = (e, x, y, c, o, sub, cls = '') => {
-      const z = o.d ? o : size(c);
-      e.className = 'mt ' + cls;
-      e.style.setProperty('--x', x + 'px');
-      e.style.setProperty('--y', y + 'px');
-      e.style.setProperty('--d', z.d + 'px');
-      e.style.setProperty('--f', z.f + 'px');
-      e.lastElementChild.textContent = sub;
-      if (e.hidden) {
-        e.hidden = false;
-        if (!first) {
-          e.classList.add('off');
-          void e.offsetWidth;
-          e.classList.remove('off');
-        }
-      }
-    },
-    gone = (e) => {
-      if (!e.hidden) e.classList.add('off');
-    };
-  const up = (f) => (f * 1.3 + 20) / 2,
-    line = (x1, y1, x2, y2, w, o, c, id, cv = 0) => {
-      const mx2 = (x1 + x2) / 2 - (y2 - y1) * cv,
-        my = (y1 + y2) / 2 + (x2 - x1) * cv;
-      return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}Q${mx2.toFixed(1)} ${my.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" style="stroke-width:${w};opacity:${o};${c || ''}" data-e="${esc(id)}"/>`;
-    };
-  const crumbs = () => {
-    const l = (k) =>
-      k[0] === 't' ? k.slice(2) : (I.T.find((o) => o.s === k.slice(2)) || { w: k.slice(2) }).w;
-    $('mtr').innerHTML =
-      `<button data-k="home" ${mtrail.length ? '' : 'aria-current="true"'}>All tags</button>` +
-      mtrail
-        .slice(-3)
-        .map(
-          (k, i, a) =>
-            `<span aria-hidden="true">›</span><button data-k="${esc(k)}" dir="auto" ${i === a.length - 1 ? 'aria-current="true"' : ''}>${esc(l(k))}</button>`,
-        )
-        .join('');
-  };
-  const place = () => {
-    if (!$('ml') || !mp || mp.box !== box) return;
-    $('ml').classList.remove('hi');
-    if (msel && msel[0] === 'p') mtrail = [];
-    if (I.tags.some((x) => !EL.has(x.t))) {
-      // A tag was added while the map was open: draw the map again with it
-      I.tags = I.tags.filter((x) => EL.has(x.t));
-      if (!first) setTimeout(() => view === 'map' && draw(), 0);
-    }
-    const T = I.tags,
-      by = new Map(T.map((x) => [x.t, x])),
-      svg = $('ml');
-    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    let lines = '',
-      cen = msel && msel[0] !== 'p' ? msel : null,
-      ring = [],
-      c0 = null;
-    if (cen && cen[0] === 't') {
-      c0 = by.get(cen.slice(2));
-      if (c0) ring = near(c0, T);
-    } else if (cen) {
-      const o = I.T.find((t) => t.s === cen.slice(2));
-      if (o) {
-        c0 = { t: null, w: o.w, ns: o.ns };
-        ring = near(c0, T);
-      }
-    }
-    if (c0) {
-      ring = ring.slice(0, sm ? 6 : 9);
-      const n = ring.length,
-        rx = Math.min(W / 2 - (sm ? 54 : 95), 390),
-        ry = Math.min(H / 2 - (sm ? 40 : 56), 270),
-        X = W / 2,
-        Y = H / 2,
-        big = { d: sm ? 40 : 58, f: sm ? 20 : 26 },
-        mxc = Math.max(1, ...ring.map((r) => r.c)),
-        on = new Set(ring.map((r) => r.t));
-      if (c0.t) {
-        put(EL.get(c0.t), X, Y, 0, big, plu(c0.ns.length, 'note'), 'mid');
-        gone(word);
-      } else {
-        word.children[1].textContent = c0.w;
-        put(word, X, Y, 0, big, `in ${plu(c0.ns.length, 'note')}`, 'mid mw2');
-      }
-      // alternate strong and weak so the ring stays balanced
-      const order = [];
-      ring.forEach((r, i) => (i % 2 ? order.unshift(r) : order.push(r)));
-      order.forEach((r, i) => {
-        const a = -Math.PI / 2 + ((i + (n % 2 ? 0 : 0.5)) * 2 * Math.PI) / n,
-          x = X + Math.cos(a) * rx,
-          y = Y + Math.sin(a) * ry,
-          k = Math.sqrt(r.c / mxc);
-        put(
-          EL.get(r.t),
-          x,
-          y,
-          0,
-          {
-            d: Math.round((sm ? 10 : 12) + k * (sm ? 12 : 18)),
-            f: Math.round((sm ? 13.5 : 15) + k * (sm ? 2.5 : 4)),
-          },
-          `${r.c} together`,
-        );
-        lines += line(
-          X,
-          Y - up(big.f),
-          x,
-          y - up((sm ? 13.5 : 15) + k * (sm ? 2.5 : 4)),
-          (1.5 + k * 4).toFixed(1),
-          (0.35 + k * 0.35).toFixed(2),
-          `stroke:var(--c${hue(r.t)})`,
-          r.t,
-          0.05,
-        );
-      });
-      EL.forEach((e, t) => {
-        if (t !== c0.t && !on.has(t)) gone(e);
-      });
-    } else {
-      gone(word);
-      mx = Math.max(1, ...T.map((x) => x.ns.length));
-      const T2 = T.filter((x) => x.ns.length > 1),
-        S = (T2.length > 5 ? T2 : T).slice(0, sm ? 12 : 22),
-        AT = lay(S),
-        on = new Set(S.map((x) => x.t));
-      S.forEach((x) => {
-        const [a, b] = AT[x.t];
-        put(EL.get(x.t), a, b, x.ns.length, {}, x.ns.length);
-      });
-      EL.forEach((e, t) => {
-        if (!on.has(t)) gone(e);
-      });
-      const E = ties(S),
-        km = Math.max(0.01, ...E.map((e) => e.k));
-      E.forEach((e) => {
-        const a = AT[e.a],
-          b = AT[e.b];
-        const h = (t) => up(size(by.get(t).ns.length).f);
-        lines += line(
-          a[0],
-          a[1] - h(e.a),
-          b[0],
-          b[1] - h(e.b),
-          (1.2 + (e.k / km) * 2.6).toFixed(1),
-          (0.28 + (e.k / km) * 0.27).toFixed(2),
-          '',
-          e.a + '\u0001' + e.b,
-        );
-      });
-    }
-    $('mn').classList.toggle('in', !!c0);
-    clearTimeout(lt);
-    if (first || calm.matches) {
-      svg.innerHTML = lines;
-      svg.classList.remove('sw');
-    } else {
-      svg.classList.add('sw');
-      lt = setTimeout(() => {
-        svg.innerHTML = lines;
-        svg.classList.remove('sw');
-      }, 300);
-    }
-    first = false;
-    crumbs();
-    $('mnone') && $('mnone').remove();
-    if (!T.length)
-      $('mn').insertAdjacentHTML(
-        'beforeend',
-        '<p id="mnone">No tags here yet. Add tags to your notes and they show up on this map.</p>',
-      );
-  };
-  const filt = () => {
-    Lf = L0.filter((n) => (!mkf || inTag(n, mkf)) && (!myf || yrOf(n) === myf));
-    I = insight(Lf);
-    if (
-      (msel && msel[0] === 't' && !I.tags.some((x) => x.t === msel.slice(2))) ||
-      (msel && msel[0] === 'w' && !I.T.some((o) => o.s === msel.slice(2)))
-    ) {
-      msel = null;
-      mtrail = [];
-    }
-    bars();
-    mp = { I, near: (x) => near(x, I.tags), wake: place, box };
-    place();
-    mside();
-  };
-  $('mks').onclick = (e) => {
-    const b = e.target.closest('[data-mk]');
-    if (b) {
-      mkf = b.dataset.mk;
-      const x = $('mks').scrollLeft;
-      filt();
-      $('mks').scrollLeft = x;
-    }
-  };
-  $('mys').onclick = (e) => {
-    const b = e.target.closest('[data-my]');
-    if (b) {
-      myf = myf === +b.dataset.my ? 0 : +b.dataset.my;
-      filt();
-    }
-  };
-  // Pointing at a topic lights up its own ties
-  const hi = (e) => {
-    const b = e.target.closest('.mt[data-k]'),
-      t = b && !$('mn').classList.contains('in') && b.dataset.k.slice(2);
-    $('ml').classList.toggle('hi', !!t);
-    $('ml')
-      .querySelectorAll('path')
-      .forEach((p) => p.classList.toggle('on', !!t && p.dataset.e.split('\u0001').includes(t)));
-  };
-  $('mn').onpointerover = (e) => {
-    if (e.pointerType === 'mouse') hi(e);
-  };
-  $('mn').onpointerleave = () => hi({ target: box });
-  $('mn').onfocusin = hi;
-  $('mn').onfocusout = () => hi({ target: box });
-  if (msel && msel[0] === 'p') msel = null;
-  filt();
-}
 document.addEventListener(
   'click',
   (e) => {
@@ -785,7 +332,7 @@ document.addEventListener(
     if (a === 'home') {
       msel = null;
       mtrail = [];
-    } else if (['t', 'w', 'p'].includes(a)) {
+    } else if (['t', 'w', 'p', 'n'].includes(a)) {
       msel = k;
       if (a !== 'p') {
         const j = mtrail.indexOf(k);
@@ -845,8 +392,8 @@ document.addEventListener(
       return;
     }
     mside();
-    mp.wake();
-    if (innerWidth <= 820 && b.closest('#ms') && a !== 'p')
+    mp.wake(true);
+    if (innerWidth <= 820 && b.closest('#ms'))
       scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' });
   },
   true,

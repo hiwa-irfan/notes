@@ -533,22 +533,6 @@ button.chip {
   min-height: 380px;
   overflow: hidden;
 }
-#map {
-  width: 100%;
-  height: 100%;
-  display: block;
-  touch-action: none;
-  cursor: grab;
-}
-#mapbox p {
-  position: absolute;
-  left: 18px;
-  bottom: 14px;
-  color: var(--soft);
-  font-size: 14px;
-  pointer-events: none;
-  max-width: 70%;
-}
 .bot {
   display: none;
 }
@@ -676,9 +660,6 @@ button.chip {
   }
   #mapbox {
     height: calc(100vh - 236px);
-  }
-  #mapbox p {
-    display: none;
   }
 }
 .sb {
@@ -1428,33 +1409,6 @@ mark {
   box-shadow: 0 0 0 1px var(--edge);
   overflow: hidden;
 }
-.mtr {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 10px 14px 0;
-  min-height: 48px;
-  color: var(--soft);
-  white-space: nowrap;
-  overflow: hidden;
-}
-.mtr button {
-  min-height: 38px;
-  padding: 0 8px;
-  border-radius: 9px;
-  color: var(--soft);
-  font-weight: 500;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.mtr button[aria-current] {
-  color: var(--ink);
-  font-weight: 600;
-  font-size: 18px;
-}
-.mtr button:hover {
-  background: var(--field);
-}
 .mks {
   display: flex;
   gap: 6px;
@@ -1495,110 +1449,6 @@ mark {
   box-shadow: none !important;
   border: 0 !important;
   border-radius: 0 !important;
-}
-#ml {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  transition: opacity 0.3s;
-}
-#ml.sw {
-  opacity: 0;
-  transition-duration: 0.14s;
-}
-#ml path {
-  fill: none;
-  stroke: var(--soft);
-  stroke-linecap: round;
-  transition: opacity 0.2s;
-}
-#ml.hi path:not(.on) {
-  opacity: 0.07 !important;
-}
-#ml.hi path.on {
-  opacity: 0.9 !important;
-  stroke: var(--ink);
-}
-.mt {
-  position: absolute;
-  left: 0;
-  top: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1px;
-  padding: 4px 8px;
-  transform: translate(calc(var(--x) - 50%), calc(var(--y) - 50%));
-  border-radius: 12px;
-  line-height: 1.3;
-  transition:
-    transform 0.55s cubic-bezier(0.22, 0.8, 0.25, 1),
-    opacity 0.3s;
-}
-.mt:active {
-  transform: translate(calc(var(--x) - 50%), calc(var(--y) - 50%)) !important;
-}
-.mt[hidden] {
-  display: none;
-}
-.mt.off {
-  opacity: 0;
-  pointer-events: none;
-  visibility: hidden;
-  transition:
-    transform 0.55s,
-    opacity 0.22s,
-    visibility 0s 0.22s;
-}
-.mt i {
-  width: var(--d);
-  height: var(--d);
-  border-radius: 50%;
-  background: var(--c);
-  transition:
-    width 0.45s,
-    height 0.45s;
-  margin-bottom: 3px;
-  box-shadow: 0 0 0 4px var(--card);
-}
-.mt b {
-  font-size: var(--f);
-  font-weight: 600;
-  white-space: nowrap;
-  letter-spacing: -0.01em;
-  background: var(--card);
-  border-radius: 6px;
-  padding: 0 4px;
-  transition: font-size 0.45s;
-}
-.mt small {
-  color: var(--soft);
-  font-size: 13px;
-  background: var(--card);
-  border-radius: 6px;
-  padding: 0 4px;
-}
-button.mt:hover b {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-thickness: 2px;
-  text-decoration-color: var(--c);
-}
-.mt.mid {
-  z-index: 2;
-}
-.mw2 i {
-  background: var(--card);
-  border: 2px dashed var(--ink);
-}
-#mapbox #mnone {
-  display: block;
-  position: absolute;
-  max-width: none;
-  inset: auto 24px 45%;
-  text-align: center;
-  color: var(--soft);
 }
 .mys {
   display: flex;
@@ -1684,9 +1534,6 @@ button.mt:hover b {
   .mks {
     padding: 2px 12px 6px;
   }
-  .mtr {
-    padding: 6px 8px 0;
-  }
   .mys {
     padding: 4px 8px 8px;
     gap: 1px;
@@ -1696,10 +1543,6 @@ button.mt:hover b {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mt,
-  .mt i,
-  .mt b,
-  #ml,
   .mys i {
     transition: none !important;
   }

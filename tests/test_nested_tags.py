@@ -27,7 +27,7 @@ with sync_playwright() as p:
   g.evaluate("document.querySelector('#toast button').click()");g.wait_for_timeout(4500);ck('undo',"#travel/japan/food" in f(5) and 'tags: [travel/japan]' in f(3),f(5))
   mv('writing','writing/x');ck('not inside itself',g.is_disabled('[data-tm=ok]'));mv2=g.fill('#tmi','//Travel//writing/');ck('slashes tidied',g.evaluate("document.querySelector('#tmc [data-tp=travel]').getAttribute('aria-pressed')")=='true');g.click('[data-tm=x]');g.wait_for_timeout(200)
   g.evaluate("location.hash='notes'");g.wait_for_timeout(300);g.click('.wall .card footer >> nth=0');g.wait_for_timeout(500);g.fill('#gi','Music/Jazz Old');g.keyboard.press('Enter');g.wait_for_timeout(300);ck('typed in a note','music/jazz-old' in g.inner_text('#tg'),g.inner_text('#tg'));g.evaluate("document.querySelector('#ed').close()")
-  g.evaluate("location.hash='map'");g.wait_for_timeout(1500);ck('map: outer topics only','/' not in g.inner_text('#mn'),g.inner_text('#mn'))
+  g.evaluate("location.hash='map'");g.wait_for_timeout(1500);ck('map: outer topics only',g.evaluate("document.querySelector('#gc').graph.P.filter(p=>p.k!='n').length>0&&!document.querySelector('#gc').graph.P.some(p=>p.k!='n'&&p.l.includes('/'))"))
   m=dev(390,800);m.locator('#mt [data-t=writing]').click();m.wait_for_timeout(400);ck('phone: tags inside show in the row','/ novel' in m.inner_text('#mt'),m.inner_text('#mt'));m.screenshot(path='n4.png');m.evaluate("location.hash='index'");m.wait_for_timeout(500);m.screenshot(path='n5.png');ck('phone: nothing sticks out',m.evaluate("document.documentElement.scrollWidth<=innerWidth"))
   m.click('.tmv');m.wait_for_timeout(300);m.screenshot(path='n6.png')
 print(er[:3],'FAILS',bad+len(er))

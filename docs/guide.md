@@ -172,9 +172,19 @@ Press a tag in an open note to see every note with it. The cross beside a tag at
 
 ## The map
 
-![The map, with tags joined by lines and a list of what stands out](images/map.png)
+![The map, with notes joined to their tags and a list of what stands out](images/map.png)
 
-Each dot is a tag. A bigger dot means more notes, and a line joins tags that often appear together. Press a tag to see its notes. The side panel points out patterns, such as a tag that has gone quiet, questions you wrote down, and notes that may belong together.
+The buttons above the map choose what it shows:
+
+- **All notes:** every note is a small point, joined to its tags and to the notes it links to.
+- **Tags:** only the tags. A line joins tags that often come together.
+- **Kinds:** your kinds as rings, joined to the tags they are most about.
+
+You can narrow it to one kind, or to one year at the bottom.
+
+**Moving around:** drag the map to move it, and pinch or scroll to go closer. Names of notes appear as you do. Drag a point to put it where you want, and it stays there while Leaves is open. The button in the corner shows everything again and lets the map arrange itself.
+
+**Press a point** to light up what it belongs to, with the number of notes two tags share on the line between them. Press it twice to open it. The side panel tells you more, and points out patterns, such as a tag that has gone quiet, questions you wrote down, and notes that may belong together. On a phone it's below the map.
 
 ## Statistics
 

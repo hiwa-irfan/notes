@@ -316,6 +316,7 @@ function draw0() {
     L = hits();
   if (sim) {
     cancelAnimationFrame(sim.raf);
+    sim.keep && sim.keep();
     sim = null;
   }
   if (view === 'notes') {
