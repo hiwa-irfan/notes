@@ -7,9 +7,13 @@ const ls = (k, v) => {
     return null;
   }
 };
+// While it is measured the box is short for a moment. What is around it keeps its height, or the page would jump.
 const grow = (x) => {
+  const p = x.parentElement.style;
+  p.minHeight = x.parentElement.offsetHeight + 'px';
   x.style.height = 'auto';
   x.style.height = x.scrollHeight + 'px';
+  p.minHeight = '';
 };
 function quick() {
   if ($('zen').open || $('qk').open) return;

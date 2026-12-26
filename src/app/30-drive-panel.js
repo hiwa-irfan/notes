@@ -30,63 +30,63 @@ function syState() {
   const w = waiting();
   if (SY.err === 'secret' && canHelp()) SY.err = 'auth';
   if (!cid() && !canHelp())
-    return ['Not set up yet', 'var(--c0)', 'This copy of the app has no Google Client ID yet.'];
+    return ['Not set up yet', 'var(--wait)', 'This copy of the app has no Google Client ID yet.'];
   if (!SY.auth || (!SY.auth.rt && !SY.at))
     return [
       'Connect Google Drive',
-      'var(--c0)',
+      'var(--wait)',
       N.length ? 'Your notes are only on this device for now.' : '',
     ];
-  if (!SY.folder) return ['Choose a folder', 'var(--c0)', 'Pick where your notes should live.'];
+  if (!SY.folder) return ['Choose a folder', 'var(--wait)', 'Pick where your notes should live.'];
   const E1 = {
     auth: [
       'Sign in again',
-      'var(--c3)',
+      'var(--bad)',
       'Google asked you to sign in again. Nothing is lost, your notes are waiting here.',
     ],
     help: [
       'Sign-in helper needs fixing',
-      'var(--c3)',
+      'var(--bad)',
       'Your notes are safe on this device. The person who set up this app needs to check the helper.',
     ],
-    secret: ['One more key needed', 'var(--c3)', 'Google wants the client secret too.'],
-    other: ['Wrong Google account', 'var(--c3)', 'This folder belongs to another account.'],
+    secret: ['One more key needed', 'var(--bad)', 'Google wants the client secret too.'],
+    other: ['Wrong Google account', 'var(--bad)', 'This folder belongs to another account.'],
     nofold: [
       'Folder not found',
-      'var(--c3)',
+      'var(--bad)',
       'Your notes folder was moved to the trash or deleted. Nothing here was changed. Restore it in Drive, or choose another folder.',
     ],
-    full: ['Your Drive is full', 'var(--c3)', 'New notes stay safe on this device until there is room.'],
+    full: ['Your Drive is full', 'var(--bad)', 'New notes stay safe on this device until there is room.'],
     off: [
       'Drive is not switched on',
-      'var(--c3)',
+      'var(--bad)',
       'Turn on the Google Drive API in your Google project, then try again.',
     ],
-    scope: ['Drive access was not ticked', 'var(--c3)', 'Sign in again and tick the box for Google Drive.'],
+    scope: ['Drive access was not ticked', 'var(--bad)', 'Sign in again and tick the box for Google Drive.'],
   }[SY.err];
   if (E1) return E1;
   if (!navigator.onLine)
     return [
       w ? `Offline, ${w} waiting` : 'Offline',
-      'var(--c0)',
+      'var(--wait)',
       w ? 'They go to Drive when you are back online.' : 'Everything so far is in Drive.',
     ];
   if (SY.run) {
     const x = syPart();
-    return x ? [x.a, 'var(--c2)', x.b, 1, x.p] : ['Syncing', 'var(--c2)', '', 1];
+    return x ? [x.a, 'var(--busy)', x.b, 1, x.p] : ['Syncing', 'var(--busy)', '', 1];
   }
   if (SY.err)
-    return [w ? `${w} waiting` : 'Trying again', 'var(--c0)', "Drive didn't answer. The app keeps trying."];
+    return [w ? `${w} waiting` : 'Trying again', 'var(--wait)', "Drive didn't answer. The app keeps trying."];
   if (SY.bad)
     return [
       `${SY.bad} couldn't sync`,
-      'var(--c3)',
+      'var(--bad)',
       'Drive refused these notes. They are safe on this device.',
     ];
-  if (w) return [`${w} waiting`, 'var(--c0)', 'They go to Drive in a moment.'];
+  if (w) return [`${w} waiting`, 'var(--wait)', 'They go to Drive in a moment.'];
   return [
     'In Drive',
-    'var(--c1)',
+    'var(--ok)',
     SY.last ? 'Checked ' + (ago(SY.last) === 'now' ? 'just now' : ago(SY.last) + ' ago') + '.' : '',
   ];
 }

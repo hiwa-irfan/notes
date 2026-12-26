@@ -6,12 +6,12 @@ function net(kind) {
     T = {
       off: [
         "You're offline. Keep writing, it's all saved on this device and goes to Drive later.",
-        'var(--c0)',
+        'var(--wait)',
       ],
-      on: ['Back online.', 'var(--c1)'],
+      on: ['Back online.', 'var(--ok)'],
       fail: [
         "This device didn't save your last change. Keep this page open.",
-        'var(--c3)',
+        'var(--bad)',
         '<button id="nr">Try again</button>',
       ],
     }[kind];

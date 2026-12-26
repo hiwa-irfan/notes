@@ -39,7 +39,7 @@ const mini = (n) => {
       .slice(0, 4)
       .map(
         (l) =>
-          `<span class="mk ${/\[[xX]\]/.test(l) ? 'on' : ''}" dir="auto"><i></i>${esc(l.replace(/^\s*[-*] \[.\] /, ''))}</span>`,
+          `<span class="mk ${/\[[xX]\]/.test(l) ? 'on' : ''}" dir="auto"><i></i><span>${esc(l.replace(/^\s*[-*] \[.\] /, ''))}</span></span>`,
       )
       .join('')}`;
   return n.t

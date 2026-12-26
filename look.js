@@ -12,6 +12,27 @@ if (
   if (window.top !== window) document.documentElement.hidden = true;
   const el = document.documentElement,
     mq = matchMedia('(prefers-color-scheme: dark)');
+  // A line about each theme that has none of its own below
+  const WHY = {
+    clear: 'White cards on soft grey. Plain and tidy.',
+    snow: 'All white with one blue. The quietest of them.',
+    sea: 'Pale blue, like a clear morning by the water.',
+    sage: 'Soft grey-green that stays in the background.',
+    rose: 'Light pink with a deep red.',
+    lilac: 'Light purple, soft at the edges.',
+    butter: 'Warm yellow, bright without being loud.',
+    ink: 'Only black and white.',
+    tangerine: 'Bright orange, for a page with energy.',
+    lagoon: 'Strong turquoise.',
+    flamingo: 'Bright pink and very round.',
+    lime: 'Fresh yellow-green.',
+    violet: 'Strong purple.',
+    sky: 'The blue of a clear afternoon.',
+    confetti: 'A white page with cards in many light colours.',
+    fruit: 'Cards in the colours of a fruit bowl.',
+    reef: 'Sea greens and blues with a little coral.',
+    festival: 'Bright party colours, best in dark.',
+  };
   const BASE = [
     [
       'clear',
@@ -100,7 +121,7 @@ if (
     r,
     set,
     m,
-    why,
+    why: why || WHY[id],
     by: set === 'topic' ? 'topic' : undefined,
     vine: id === 'vine' || undefined,
   }));

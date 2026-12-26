@@ -17,6 +17,10 @@
   color: var(--soft);
   margin: 0 0 14px;
 }
+#syb a:not([class]) {
+  color: var(--go);
+  text-underline-offset: 3px;
+}
 #syb h3 {
   font: 600 16px/1.4 var(--ui);
   margin: 18px 0 6px;
@@ -161,7 +165,7 @@
   user-select: all;
 }
 #kmsg {
-  color: var(--c3);
+  color: var(--bad);
   margin: 10px 0 0;
 }
 #kmsg:empty {
@@ -251,7 +255,7 @@ nav .dr + .ap {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--c0);
+  background: var(--wait);
 }
 .card.photo .wt,
 .card.voice .wt {

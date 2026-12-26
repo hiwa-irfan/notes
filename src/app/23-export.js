@@ -340,9 +340,9 @@ function expDraw(msg) {
     no = 'Needs internet and your Google Drive';
   $('xh').textContent = m ? `Export ${XP.length} notes` : 'Export this note';
   $('xb').innerHTML = XB
-    ? `<div class="sys go" style="--dot:var(--c2)"><span role="status">${esc(msg || 'Making it')}</span></div>`
+    ? `<div class="sys go" style="--dot:var(--busy)"><span role="status">${esc(msg || 'Making it')}</span></div>`
     : XR
-      ? `<div class="sys" style="--dot:var(--c1)"><span role="status">${esc(XR.say)}</span></div><div class="syr">${XR.url ? `<a class="nw" href="${esc(XR.url)}" target="_blank" rel="noopener">${esc(XR.go)}</a>` : ''}${XR.file ? `<button class="nw" data-x="save">Save again</button>${XR.can ? '<button class="b" data-x="share">Share</button>' : ''}` : ''}<button class="b" data-x="more">Export another way</button></div>`
+      ? `<div class="sys" style="--dot:var(--ok)"><span role="status">${esc(XR.say)}</span></div><div class="syr">${XR.url ? `<a class="nw" href="${esc(XR.url)}" target="_blank" rel="noopener">${esc(XR.go)}</a>` : ''}${XR.file ? `<button class="nw" data-x="save">Save again</button>${XR.can ? '<button class="b" data-x="share">Share</button>' : ''}` : ''}<button class="b" data-x="more">Export another way</button></div>`
       : `${msg ? `<p role="alert" class="xe">${esc(msg)}</p>` : ''}${m ? `<div class="seg" role="group" aria-label="How many files"><button data-x="one" aria-pressed="${!!XO.one}">All in one file</button><button data-x="each" aria-pressed="${!XO.one}">A file for each</button></div>` : ''}<div class="xl">${row('gdoc', m && !XO.one ? 'Google Docs' : 'Google Doc', on ? 'Goes in the Exports folder in your notes folder' : no, !on)}${row('word', 'Word', 'A .docx file')}${row('pdf', 'PDF', on ? 'Your Google Drive makes the file' : 'Opens printing, where you choose Save as PDF')}${row('print', 'Print', 'On paper, or save as PDF')}${row('zip', 'Markdown', 'A zip with photos and recordings, for backup or another app')}</div>${ck('meta', 'Show date and tags')}${m && XO.one ? ck('br', 'Start each note on a new page') : ''}`;
 }
 function expOpen(P, nm = '') {

@@ -265,6 +265,11 @@ html.lively {
   --c4: light-dark(#7c62d6, #a893ee);
   --c5: light-dark(#2f9488, #5fbfb3);
   --c6: light-dark(#a08a12, #cdb845);
+  /* What a colour means stays the same, also where a theme has its own tag colours */
+  --wait: light-dark(#cf8420, #e0a24c);
+  --ok: light-dark(#4f9a52, #79bd7b);
+  --busy: light-dark(#3f86c4, #70aee4);
+  --bad: light-dark(#cc5876, #e78aa2);
 }
 :root[data-theme='light'] {
   color-scheme: light;

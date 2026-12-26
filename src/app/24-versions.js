@@ -38,7 +38,7 @@ async function verOpen(n) {
   VL = [];
   VC = null;
   $('vrb').innerHTML =
-    '<div class="sys go" style="--dot:var(--c2)"><span role="status">Looking for older versions</span></div>';
+    '<div class="sys go" style="--dot:var(--busy)"><span role="status">Looking for older versions</span></div>';
   $('vr').showModal();
   const say = (t) => {
     $('vrb').innerHTML = `<p>${t}</p>`;

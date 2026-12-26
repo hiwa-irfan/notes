@@ -35,10 +35,23 @@ function open(n, w) {
   ed();
   if (write) $('ex').focus();
 }
+// A long title goes on below, so all of it can be read
+const etFit = () => {
+  if (window.CSS && CSS.supports('field-sizing', 'content')) return;
+  $('et').style.height = 'auto';
+  $('et').style.height = $('et').scrollHeight + 'px';
+};
+addEventListener('resize', etFit);
+const toBody = () => {
+  write = true;
+  ed();
+  $('ex').focus();
+};
 function ed() {
   const n = cur,
     g = tagsOf(n).filter((t) => !isKind(t));
   stamps();
+  etFit();
   $('eh').style = ncol(n);
   $('ed').dataset.hue = khue(n);
   $('ed').dataset.top = n.lk ? '' : ktop(n);
@@ -100,9 +113,21 @@ function shut() {
   draw();
 }
 $('ed').addEventListener('close', shut);
-$('et').oninput = () => {
+$('et').oninput = (e) => {
+  const x = $('et');
+  // A title is one line of text, also when it is pasted or the keyboard sends Enter in its own way
+  if (/[\r\n]/.test(x.value)) {
+    const a = x.selectionStart;
+    x.value = x.value.replace(/[\r\n]/g, ' ');
+    x.setSelectionRange(a, a);
+    if (e && /insert(LineBreak|Paragraph)/.test(e.inputType)) {
+      x.value = x.value.trim();
+      setTimeout(toBody, 0);
+    }
+  }
+  etFit();
   const old = cur.t,
-    t = $('et').value;
+    t = x.value;
   if (old && t && N.filter((n) => n.t === old).length === 1)
     N.forEach((n) => {
       if (n !== cur) n.b = n.b.split('[[' + old + ']]').join('[[' + t + ']]');
@@ -113,9 +138,7 @@ $('et').oninput = () => {
 $('et').onkeydown = (e) => {
   if (e.key === 'Enter') {
     e.preventDefault();
-    write = true;
-    ed();
-    $('ex').focus();
+    toBody();
   }
 };
 $('ex').oninput = () => {

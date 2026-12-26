@@ -861,7 +861,7 @@ const mini = (n) => {
       .slice(0, 4)
       .map(
         (l) =>
-          `<span class="mk ${/\[[xX]\]/.test(l) ? 'on' : ''}" dir="auto"><i></i>${esc(l.replace(/^\s*[-*] \[.\] /, ''))}</span>`,
+          `<span class="mk ${/\[[xX]\]/.test(l) ? 'on' : ''}" dir="auto"><i></i><span>${esc(l.replace(/^\s*[-*] \[.\] /, ''))}</span></span>`,
       )
       .join('')}`;
   return n.t
@@ -1521,10 +1521,23 @@ function open(n, w) {
   ed();
   if (write) $('ex').focus();
 }
+// A long title goes on below, so all of it can be read
+const etFit = () => {
+  if (window.CSS && CSS.supports('field-sizing', 'content')) return;
+  $('et').style.height = 'auto';
+  $('et').style.height = $('et').scrollHeight + 'px';
+};
+addEventListener('resize', etFit);
+const toBody = () => {
+  write = true;
+  ed();
+  $('ex').focus();
+};
 function ed() {
   const n = cur,
     g = tagsOf(n).filter((t) => !isKind(t));
   stamps();
+  etFit();
   $('eh').style = ncol(n);
   $('ed').dataset.hue = khue(n);
   $('ed').dataset.top = n.lk ? '' : ktop(n);
@@ -1586,9 +1599,21 @@ function shut() {
   draw();
 }
 $('ed').addEventListener('close', shut);
-$('et').oninput = () => {
+$('et').oninput = (e) => {
+  const x = $('et');
+  // A title is one line of text, also when it is pasted or the keyboard sends Enter in its own way
+  if (/[\r\n]/.test(x.value)) {
+    const a = x.selectionStart;
+    x.value = x.value.replace(/[\r\n]/g, ' ');
+    x.setSelectionRange(a, a);
+    if (e && /insert(LineBreak|Paragraph)/.test(e.inputType)) {
+      x.value = x.value.trim();
+      setTimeout(toBody, 0);
+    }
+  }
+  etFit();
   const old = cur.t,
-    t = $('et').value;
+    t = x.value;
   if (old && t && N.filter((n) => n.t === old).length === 1)
     N.forEach((n) => {
       if (n !== cur) n.b = n.b.split('[[' + old + ']]').join('[[' + t + ']]');
@@ -1599,9 +1624,7 @@ $('et').oninput = () => {
 $('et').onkeydown = (e) => {
   if (e.key === 'Enter') {
     e.preventDefault();
-    write = true;
-    ed();
-    $('ex').focus();
+    toBody();
   }
 };
 $('ex').oninput = () => {
@@ -2438,9 +2461,13 @@ const ls = (k, v) => {
     return null;
   }
 };
+// While it is measured the box is short for a moment. What is around it keeps its height, or the page would jump.
 const grow = (x) => {
+  const p = x.parentElement.style;
+  p.minHeight = x.parentElement.offsetHeight + 'px';
   x.style.height = 'auto';
   x.style.height = x.scrollHeight + 'px';
+  p.minHeight = '';
 };
 function quick() {
   if ($('zen').open || $('qk').open) return;
@@ -3448,12 +3475,12 @@ function net(kind) {
     T = {
       off: [
         "You're offline. Keep writing, it's all saved on this device and goes to Drive later.",
-        'var(--c0)',
+        'var(--wait)',
       ],
-      on: ['Back online.', 'var(--c1)'],
+      on: ['Back online.', 'var(--ok)'],
       fail: [
         "This device didn't save your last change. Keep this page open.",
-        'var(--c3)',
+        'var(--bad)',
         '<button id="nr">Try again</button>',
       ],
     }[kind];
@@ -7514,9 +7541,9 @@ function expDraw(msg) {
     no = 'Needs internet and your Google Drive';
   $('xh').textContent = m ? `Export ${XP.length} notes` : 'Export this note';
   $('xb').innerHTML = XB
-    ? `<div class="sys go" style="--dot:var(--c2)"><span role="status">${esc(msg || 'Making it')}</span></div>`
+    ? `<div class="sys go" style="--dot:var(--busy)"><span role="status">${esc(msg || 'Making it')}</span></div>`
     : XR
-      ? `<div class="sys" style="--dot:var(--c1)"><span role="status">${esc(XR.say)}</span></div><div class="syr">${XR.url ? `<a class="nw" href="${esc(XR.url)}" target="_blank" rel="noopener">${esc(XR.go)}</a>` : ''}${XR.file ? `<button class="nw" data-x="save">Save again</button>${XR.can ? '<button class="b" data-x="share">Share</button>' : ''}` : ''}<button class="b" data-x="more">Export another way</button></div>`
+      ? `<div class="sys" style="--dot:var(--ok)"><span role="status">${esc(XR.say)}</span></div><div class="syr">${XR.url ? `<a class="nw" href="${esc(XR.url)}" target="_blank" rel="noopener">${esc(XR.go)}</a>` : ''}${XR.file ? `<button class="nw" data-x="save">Save again</button>${XR.can ? '<button class="b" data-x="share">Share</button>' : ''}` : ''}<button class="b" data-x="more">Export another way</button></div>`
       : `${msg ? `<p role="alert" class="xe">${esc(msg)}</p>` : ''}${m ? `<div class="seg" role="group" aria-label="How many files"><button data-x="one" aria-pressed="${!!XO.one}">All in one file</button><button data-x="each" aria-pressed="${!XO.one}">A file for each</button></div>` : ''}<div class="xl">${row('gdoc', m && !XO.one ? 'Google Docs' : 'Google Doc', on ? 'Goes in the Exports folder in your notes folder' : no, !on)}${row('word', 'Word', 'A .docx file')}${row('pdf', 'PDF', on ? 'Your Google Drive makes the file' : 'Opens printing, where you choose Save as PDF')}${row('print', 'Print', 'On paper, or save as PDF')}${row('zip', 'Markdown', 'A zip with photos and recordings, for backup or another app')}</div>${ck('meta', 'Show date and tags')}${m && XO.one ? ck('br', 'Start each note on a new page') : ''}`;
 }
 function expOpen(P, nm = '') {
@@ -7760,7 +7787,7 @@ async function verOpen(n) {
   VL = [];
   VC = null;
   $('vrb').innerHTML =
-    '<div class="sys go" style="--dot:var(--c2)"><span role="status">Looking for older versions</span></div>';
+    '<div class="sys go" style="--dot:var(--busy)"><span role="status">Looking for older versions</span></div>';
   $('vr').showModal();
   const say = (t) => {
     $('vrb').innerHTML = `<p>${t}</p>`;
@@ -11557,63 +11584,63 @@ function syState() {
   const w = waiting();
   if (SY.err === 'secret' && canHelp()) SY.err = 'auth';
   if (!cid() && !canHelp())
-    return ['Not set up yet', 'var(--c0)', 'This copy of the app has no Google Client ID yet.'];
+    return ['Not set up yet', 'var(--wait)', 'This copy of the app has no Google Client ID yet.'];
   if (!SY.auth || (!SY.auth.rt && !SY.at))
     return [
       'Connect Google Drive',
-      'var(--c0)',
+      'var(--wait)',
       N.length ? 'Your notes are only on this device for now.' : '',
     ];
-  if (!SY.folder) return ['Choose a folder', 'var(--c0)', 'Pick where your notes should live.'];
+  if (!SY.folder) return ['Choose a folder', 'var(--wait)', 'Pick where your notes should live.'];
   const E1 = {
     auth: [
       'Sign in again',
-      'var(--c3)',
+      'var(--bad)',
       'Google asked you to sign in again. Nothing is lost, your notes are waiting here.',
     ],
     help: [
       'Sign-in helper needs fixing',
-      'var(--c3)',
+      'var(--bad)',
       'Your notes are safe on this device. The person who set up this app needs to check the helper.',
     ],
-    secret: ['One more key needed', 'var(--c3)', 'Google wants the client secret too.'],
-    other: ['Wrong Google account', 'var(--c3)', 'This folder belongs to another account.'],
+    secret: ['One more key needed', 'var(--bad)', 'Google wants the client secret too.'],
+    other: ['Wrong Google account', 'var(--bad)', 'This folder belongs to another account.'],
     nofold: [
       'Folder not found',
-      'var(--c3)',
+      'var(--bad)',
       'Your notes folder was moved to the trash or deleted. Nothing here was changed. Restore it in Drive, or choose another folder.',
     ],
-    full: ['Your Drive is full', 'var(--c3)', 'New notes stay safe on this device until there is room.'],
+    full: ['Your Drive is full', 'var(--bad)', 'New notes stay safe on this device until there is room.'],
     off: [
       'Drive is not switched on',
-      'var(--c3)',
+      'var(--bad)',
       'Turn on the Google Drive API in your Google project, then try again.',
     ],
-    scope: ['Drive access was not ticked', 'var(--c3)', 'Sign in again and tick the box for Google Drive.'],
+    scope: ['Drive access was not ticked', 'var(--bad)', 'Sign in again and tick the box for Google Drive.'],
   }[SY.err];
   if (E1) return E1;
   if (!navigator.onLine)
     return [
       w ? `Offline, ${w} waiting` : 'Offline',
-      'var(--c0)',
+      'var(--wait)',
       w ? 'They go to Drive when you are back online.' : 'Everything so far is in Drive.',
     ];
   if (SY.run) {
     const x = syPart();
-    return x ? [x.a, 'var(--c2)', x.b, 1, x.p] : ['Syncing', 'var(--c2)', '', 1];
+    return x ? [x.a, 'var(--busy)', x.b, 1, x.p] : ['Syncing', 'var(--busy)', '', 1];
   }
   if (SY.err)
-    return [w ? `${w} waiting` : 'Trying again', 'var(--c0)', "Drive didn't answer. The app keeps trying."];
+    return [w ? `${w} waiting` : 'Trying again', 'var(--wait)', "Drive didn't answer. The app keeps trying."];
   if (SY.bad)
     return [
       `${SY.bad} couldn't sync`,
-      'var(--c3)',
+      'var(--bad)',
       'Drive refused these notes. They are safe on this device.',
     ];
-  if (w) return [`${w} waiting`, 'var(--c0)', 'They go to Drive in a moment.'];
+  if (w) return [`${w} waiting`, 'var(--wait)', 'They go to Drive in a moment.'];
   return [
     'In Drive',
-    'var(--c1)',
+    'var(--ok)',
     SY.last ? 'Checked ' + (ago(SY.last) === 'now' ? 'just now' : ago(SY.last) + ' ago') + '.' : '',
   ];
 }

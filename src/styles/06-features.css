@@ -245,12 +245,12 @@ body .bar {
   overflow-wrap: anywhere;
 }
 .vm {
-  background: color-mix(in srgb, var(--c3) 20%, transparent);
+  background: color-mix(in srgb, var(--bad) 20%, transparent);
   text-decoration: line-through;
   text-decoration-color: var(--soft);
 }
 .vp8 {
-  background: color-mix(in srgb, var(--c1) 24%, transparent);
+  background: color-mix(in srgb, var(--ok) 24%, transparent);
 }
 p .vm,
 p .vp8 {
@@ -588,7 +588,7 @@ p .vp8 {
   margin-bottom: 12px;
 }
 #lkm {
-  color: var(--c3) !important;
+  color: var(--bad) !important;
   margin-top: 10px !important;
   min-height: 1.4em;
 }
@@ -652,6 +652,12 @@ p .vp8 {
 .ixb {
   display: flex;
   gap: 2px;
+  margin-right: -12px;
+}
+@media (max-width: 820px) {
+  .ixb {
+    margin: 0 0 0 -12px;
+  }
 }
 @media (max-width: 820px) {
   .wd8 {

@@ -74,6 +74,11 @@ dialog::backdrop {
   letter-spacing: -0.015em;
   padding: 0;
   margin-bottom: 8px;
+  display: block;
+  resize: none;
+  overflow: hidden;
+  field-sizing: content;
+  overflow-wrap: anywhere;
 }
 .e8 {
   display: flex;
@@ -194,6 +199,8 @@ dialog::backdrop {
   overflow-x: auto;
   scrollbar-width: none;
   margin: 0 -8px;
+  padding-right: 24px;
+  mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
 }
 .tl button {
   flex: none;
