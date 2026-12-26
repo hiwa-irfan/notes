@@ -273,6 +273,7 @@ function wall(el, ns) {
     if (me !== wt) return;
     const t = performance.now();
     while (i < ns.length && performance.now() - t < 7) put(ns[i++]);
+    vineNear(el);
     if (i < ns.length) setTimeout(more, 12);
   };
   if (i < ns.length) setTimeout(more, 420);

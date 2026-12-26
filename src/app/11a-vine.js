@@ -37,33 +37,43 @@ const vineOn = () => !!Look.now().vine,
       t = g.find((t) => !isKind(t)) || g[0];
     return t ? `var(--c${hue(t)})` : 'var(--bark)';
   };
-let vineAt = '';
-// Long pages are drawn in pieces, so the browser only paints the ones you can see
+let vineNew = true;
+// Long pages are drawn in pieces, so the browser only paints the ones you can see.
+// A piece that stays the same is left alone: putting it there again would make it blink.
 function vineIn(el, bits) {
-  el.querySelectorAll(':scope>.vine').forEach((x) => x.remove());
   const B = 2400,
     w = el.clientWidth,
     h = el.offsetHeight,
     m = new Map(),
-    // The last piece ends with the page
-    H = (k) => Math.max(1, Math.min(B, h - k * B));
+    old = new Map([...el.querySelectorAll(':scope>.vine')].map((x) => [+x.dataset.k, x]));
   for (const [y, s, top] of bits) {
     const k = Math.max(0, Math.floor(y / B));
     m.has(k) || m.set(k, ['', '']);
     m.get(k)[top ? 1 : 0] += s;
   }
-  el.insertAdjacentHTML(
-    'beforeend',
-    [...m]
-      .map(
-        ([k, s]) =>
-          `<svg class="vine" aria-hidden="true" viewBox="0 ${k * B} ${w} ${H(k)}" style="top:${k * B}px;width:${w}px;height:${H(k)}px">${s.join('')}</svg>`,
-      )
-      .join(''),
-  );
-  const at = view + grp + el.id;
-  if (at !== vineAt) el.querySelectorAll(':scope>.vine').forEach((x) => an(x, [{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease' }));
-  vineAt = at;
+  for (const [k, s] of m) {
+    // The last piece ends with the page
+    const H = Math.max(1, Math.min(B, h - k * B)),
+      z = s.join(''),
+      o = old.get(k);
+    old.delete(k);
+    if (o && o.vz === z && o.vw === w && o.vh === H) continue;
+    el.insertAdjacentHTML(
+      'beforeend',
+      `<svg class="vine" data-k="${k}" aria-hidden="true" viewBox="0 ${k * B} ${w} ${H}" style="top:${k * B}px;width:${w}px;height:${H}px">${z}</svg>`,
+    );
+    const x = el.lastElementChild;
+    Object.assign(x, { vz: z, vw: w, vh: H });
+    if (o) o.remove();
+    // It only fades in once, when the app opens
+    if (vineNew) an(x, [{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease' });
+  }
+  old.forEach((x) => x.remove());
+  vineNew = false;
+}
+// When a note slides to another place, its leaf goes along
+function vineMove(id, k, o) {
+  for (const x of document.querySelectorAll(`.vine [data-l="${CSS.escape(id)}"]`)) an(x, k, o);
 }
 // The stem in pieces of the same length as the drawings
 const stemBits = (X, y0, y1, w) => {
@@ -108,9 +118,10 @@ function vineWall(el) {
           q = (right ? 0 : 180) - s * (34 + vary8(j * 3 + k) * 16),
           l = e.querySelector('footer>b');
         end = Math.max(end, y);
-        bits.push([y, vstem(vcurve([X(f), f], [X(f) + s, f + 9], [ex - s * 7, y + 1], [ex, y]), (t) => 1.6 - t * 0.6)]);
+        const g = `<g data-l="${esc(e.dataset.n)}">`;
+        bits.push([y, g + vstem(vcurve([X(f), f], [X(f) + s, f + 9], [ex - s * 7, y + 1], [ex, y]), (t) => 1.6 - t * 0.6) + '</g>']);
         // One more leaf if the note is linked to others
-        bits.push([y, vleaf(ex - s, y, q, 1, c) + (l ? vleaf(ex - s * 2, y + 1, (right ? 0 : 180) + s * 38, 0.75, c, 0.75) : ''), 1]);
+        bits.push([y, g + vleaf(ex - s, y, q, 1, c) + (l ? vleaf(ex - s * 2, y + 1, (right ? 0 : 180) + s * 38, 0.75, c, 0.75) : '') + '</g>', 1]);
       }),
     );
     if (end) bits.push(...stemBits(X, y0, end + 16, (t, d) => Math.min(2.1 - t * 0.6, 0.5 + d / 18)));
@@ -134,8 +145,9 @@ function vineTime(el) {
       f = y - 13,
       n = by.get(e.dataset.n),
       c = leafCol(n);
-    bits.push([y, vstem(vcurve([X(f), f], [X(f) + 1, f + 8], [ex - 6, y + 1], [ex, y]), (t) => 1.6 - t * 0.6)]);
-    bits.push([y, vleaf(ex - 1, y, -30 - vary8(j) * 14, 1, c), 1]);
+    const g = `<g data-l="${esc(e.dataset.n)}">`;
+    bits.push([y, g + vstem(vcurve([X(f), f], [X(f) + 1, f + 8], [ex - 6, y + 1], [ex, y]), (t) => 1.6 - t * 0.6) + '</g>']);
+    bits.push([y, g + vleaf(ex - 1, y, -30 - vary8(j) * 14, 1, c) + '</g>', 1]);
   });
   bits.push(...stemBits(X, y0, at(A[A.length - 1]) + A[A.length - 1].offsetHeight - 6, (t) => 1.7 + t * 2.8));
   bits.push([y0, vleaf(X(y0), y0 + 1, -58, 1, 'var(--c0)') + vleaf(X(y0), y0 + 2, -124, 0.8, 'var(--c0)', 0.8), 1]);
@@ -145,6 +157,7 @@ const vineLen = (el) => (el.classList.contains('tm') ? 1 : [...el.children].redu
   vine = (el) => {
     if (!el || !el.isConnected) return;
     el.vn = vineLen(el);
+    el.vh = el.offsetHeight;
     if (!vineOn()) el.querySelectorAll(':scope>.vine').forEach((x) => x.remove());
     else if (el.classList.contains('tm')) vineTime(el);
     else if (el.id !== 'w4') vineWall(el);
@@ -164,6 +177,10 @@ const vineLen = (el) => (el.classList.contains('tm') ? 1 : [...el.children].redu
       }
     }
   });
+// Called while a long page fills up: if you are near the end of the vine, it goes on at once
+function vineNear(el) {
+  if (vineOn() && el.vh && el.offsetHeight > el.vh + 40 && el.getBoundingClientRect().top + el.vh < innerHeight * 2.5) vine(el);
+}
 let vineT = 0;
 const vineQ = new Set();
 function vineSoon(el) {

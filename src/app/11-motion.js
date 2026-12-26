@@ -57,12 +57,17 @@ function flip(old) {
     now = new Map();
   document.querySelectorAll('#v [data-f]').forEach((e) => now.set(e.dataset.f, e));
   let c = 0;
+  const mv = (id, e, k, o) => {
+    an(e, k, o);
+    if (vineOn()) vineMove(id, k, o);
+  };
   for (const [id, e] of now) {
     const r = e.getBoundingClientRect(),
       o = old.get(id);
     if (!inView(r) || c > 60) continue;
     c++;
     if (!o)
+{
       an(
         e,
         [
@@ -71,11 +76,13 @@ function flip(old) {
         ],
         { duration: 240 },
       );
+      if (vineOn()) vineMove(id, [{ opacity: 0 }, { opacity: 1 }], { duration: 240 });
+    }
     else {
       const x = o.r.left - r.left,
         y = o.r.top - r.top;
       if (Math.abs(x) > 1 || Math.abs(y) > 1)
-        an(e, [{ transform: `translate(${x}px,${y}px)` }, { transform: 'none' }], { duration: 340 });
+        mv(id, e, [{ transform: `translate(${x}px,${y}px)` }, { transform: 'none' }], { duration: 340 });
     }
   }
   if (calm.matches) return;

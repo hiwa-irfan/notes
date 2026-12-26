@@ -10,7 +10,7 @@ def notes(n):
     d=(now-datetime.timedelta(hours=i*9)).timestamp()*1000;L.append(dict(id=f'n{i}',t='' if i%4==0 else ' '.join(R.choices(W,k=3)).capitalize()+f' {i}',b=' '.join(R.choices(W,k=R.randint(4,60)))+(f' [[{L[-1]["t"]}]]' if i%7==2 and L[-1]['t'] else ''),g=R.choice([['poem','sea'],['thought','time','2026'],['story'],[],['journal','family','food']]),at=d,made=d,**({'pin':1} if i in(3,9) else {})))
   return L
 # Every leaf lies on the edge of its own note, whatever moved
-ON="""()=>{const L=[...document.querySelectorAll('.vine g')].map(g=>{const r=g.getBoundingClientRect(),m=g.getScreenCTM();return [m.e,m.f,r.width]}).filter(x=>x[2]>7&&x[2]<24);
+ON="""()=>{const L=[...document.querySelectorAll('.vine g[transform]')].map(g=>{const r=g.getBoundingClientRect(),m=g.getScreenCTM();return [m.e,m.f,r.width]}).filter(x=>x[2]>7&&x[2]<24);
 const C=[...document.querySelectorAll('.wall .card,.tm .tl2')].map(e=>e.getBoundingClientRect());return {cards:C.length,leaves:L.length,miss:C.filter(r=>!L.some(([x,y])=>(Math.abs(x-r.left)<6||Math.abs(x-r.right)<6)&&y>r.top-1&&y<r.bottom+1)).length}}"""
 def full(g,t,n):
   g.evaluate("t=>{Look.set({theme:t});window.t0=performance.now();T.draw()}",t)
