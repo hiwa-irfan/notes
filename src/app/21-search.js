@@ -305,22 +305,30 @@ function alike(n, k = 4) {
   }
   return R.sort((a, b) => b.s - a.s).slice(0, k);
 }
-let sit = 0;
+// The list found last stays on the page until a different one is ready, so the note never gets shorter for a moment
+let sit = 0,
+  sim8 = ['', ''];
 function similar(n) {
   clearTimeout(sit);
   const e = $('el8');
-  e.innerHTML = '';
-  if (write || n.lk) return;
+  if (write || n.lk) {
+    e.innerHTML = '';
+    return;
+  }
+  if (sim8[0] !== n.id) sim8 = [n.id, ''];
+  if (!e.firstChild) e.innerHTML = sim8[1];
   sit = setTimeout(() => {
     if (cur !== n || write) return;
-    const L = alike(n);
-    if (L.length)
-      e.innerHTML =
-        '<h4>Similar notes</h4>' +
+    const L = alike(n),
+      h = !L.length
+        ? ''
+        : '<h4>Similar notes</h4>' +
         L.map(
           ({ o, c }) =>
             `<button class="mr" data-n="${esc(o.id)}"><b dir="auto">${esc(name(o))}</b><small>${esc(c.slice(0, 2).join(', '))}</small></button>`,
         ).join('');
+    if (h !== sim8[1]) e.innerHTML = h;
+    sim8 = [n.id, h];
   }, 260);
 }
 /* On this day */

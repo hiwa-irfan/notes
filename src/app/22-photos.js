@@ -12,7 +12,7 @@ const picOf = (n, d) => {
       setTimeout(() => PUL.delete(d.n), b ? 0 : 8000);
       if (!b) return;
       PU.set(d.n, URL.createObjectURL(b));
-      if (cur === n && $('ed').open && !write) ed();
+      if (cur === n && $('ed').open && !write) ed(true);
       if ($('rd').open) rdDraw();
     });
   }

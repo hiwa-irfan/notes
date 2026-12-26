@@ -91,7 +91,7 @@ async function sync(all = true) {
       SY.total = 0;
       SY.up = null;
       paintSync();
-      if ($('ed').open && cur && !write) ed();
+      if ($('ed').open && cur && !write) ed(true);
       if (SY.again && !SY.err) {
         clearTimeout(wst);
         wst = setTimeout(() => sync(true), 3000);

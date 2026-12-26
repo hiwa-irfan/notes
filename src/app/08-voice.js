@@ -290,9 +290,7 @@ function press(e) {
   );
   if (!b) {
     if (e.type === 'click' && e.target.closest('#ep')) {
-      write = true;
-      ed();
-      $('ex').focus();
+      writeAt(e.clientX, e.clientY);
     }
     return false;
   }

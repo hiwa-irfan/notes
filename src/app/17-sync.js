@@ -308,7 +308,7 @@ const refresh = () => {
       if (document.activeElement === x) x.setSelectionRange(Math.min(a, v.length), Math.min(b, v.length));
     }
   }
-  if ($('ed').open) ed();
+  if ($('ed').open) ed(true);
 };
 /* Send changes to Drive */
 async function sendMedia(n) {

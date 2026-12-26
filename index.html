@@ -1977,6 +1977,7 @@ dialog::backdrop {
 .eb {
   flex: 1;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 22px clamp(20px, 6%, 56px) 26px;
   display: flex;
   flex-direction: column;
@@ -2027,6 +2028,9 @@ dialog::backdrop {
   background: none;
   outline: 0;
   resize: none;
+  overflow: hidden;
+  field-sizing: content;
+  overflow-wrap: anywhere;
   font: 400 17px/1.65 var(--read);
   padding: 0;
   caret-color: var(--go);

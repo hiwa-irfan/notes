@@ -1,3 +1,5 @@
+# The browser below runs on UTC, so the dates of the made-up notes must too
+import os,time;os.environ["TZ"]="UTC";time.tzset()
 import os;CHROME=os.environ.get('CHROME') or None
 from playwright.sync_api import sync_playwright
 from fake_drive import *

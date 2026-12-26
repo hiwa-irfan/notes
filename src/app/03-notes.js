@@ -24,8 +24,11 @@ const when = (n) =>
     : `<span class="wh"><time datetime="${iso(made(n))}" title="Created ${full8(made(n))}">${dmy(made(n))}, ${clock(made(n))}</time>${SY.folder && (!navigator.onLine || SY.err) && n !== cur && due(n) ? '<span class="wt">Waiting</span>' : ''}${edited(n) ? `<time datetime="${iso(n.at)}" title="Edited ${full8(n.at)}">Edited ${ago(n.at)}${/^\d+ (min|h|day)/.test(ago(n.at)) ? ' ago' : ''}</time>` : ''}</span>`;
 const stamps = () => {
   if (!cur) return;
-  $('e8').innerHTML =
-    `<span>Created <time datetime="${iso(made(cur))}">${full8(made(cur))}</time></span><span>${edited(cur) ? `Edited <time datetime="${iso(cur.at)}">${full8(cur.at)}</time>` : 'Not edited since'}</span>`;
+  part8(
+    'e8',
+    `<span>Created <time datetime="${iso(made(cur))}">${full8(made(cur))}</time></span><span>${edited(cur) ? `Edited <time datetime="${iso(cur.at)}">${full8(cur.at)}</time>` : 'Not edited since'}</span>`,
+    true,
+  );
 };
 // Web addresses can be pressed in an open note. On a card they are plain text, because the card itself is the button.
 let LNK = null;
@@ -143,7 +146,7 @@ async function fetchMedia(n, k) {
       n[u] = URL.createObjectURL(b);
       clearTimeout(mdt);
       mdt = setTimeout(() => {
-        if (cur && (cur.img || cur.audio) && $('ed').open && !write) ed();
+        if (cur && (cur.img || cur.audio) && $('ed').open && !write) ed(true);
         if (!cur || docked()) draw();
       }, 140);
     }

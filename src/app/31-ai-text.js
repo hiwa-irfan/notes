@@ -298,7 +298,7 @@ async function textRun() {
   } finally {
     tbusy = false;
     if (vn && !TQ.some((x) => x.id === vn.id)) $('vs').removeAttribute('data-wait');
-    if (cur && $('ed').open && !write) ed();
+    if (cur && $('ed').open && !write) ed(true);
     if ($('sy').open && !fd && !KY && !typing()) syDraw();
   }
 }

@@ -711,7 +711,7 @@ async function inkText() {
         }
       if (done) IQ.shift();
       await kvPut('inkq', IQ);
-      if (cur && n === cur && $('ed').open && !write) ed();
+      if (cur && n === cur && $('ed').open && !write) ed(true);
       if (!done) break;
     }
   } finally {

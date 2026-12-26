@@ -497,8 +497,11 @@ const when = (n) =>
     : `<span class="wh"><time datetime="${iso(made(n))}" title="Created ${full8(made(n))}">${dmy(made(n))}, ${clock(made(n))}</time>${SY.folder && (!navigator.onLine || SY.err) && n !== cur && due(n) ? '<span class="wt">Waiting</span>' : ''}${edited(n) ? `<time datetime="${iso(n.at)}" title="Edited ${full8(n.at)}">Edited ${ago(n.at)}${/^\d+ (min|h|day)/.test(ago(n.at)) ? ' ago' : ''}</time>` : ''}</span>`;
 const stamps = () => {
   if (!cur) return;
-  $('e8').innerHTML =
-    `<span>Created <time datetime="${iso(made(cur))}">${full8(made(cur))}</time></span><span>${edited(cur) ? `Edited <time datetime="${iso(cur.at)}">${full8(cur.at)}</time>` : 'Not edited since'}</span>`;
+  part8(
+    'e8',
+    `<span>Created <time datetime="${iso(made(cur))}">${full8(made(cur))}</time></span><span>${edited(cur) ? `Edited <time datetime="${iso(cur.at)}">${full8(cur.at)}</time>` : 'Not edited since'}</span>`,
+    true,
+  );
 };
 // Web addresses can be pressed in an open note. On a card they are plain text, because the card itself is the button.
 let LNK = null;
@@ -616,7 +619,7 @@ async function fetchMedia(n, k) {
       n[u] = URL.createObjectURL(b);
       clearTimeout(mdt);
       mdt = setTimeout(() => {
-        if (cur && (cur.img || cur.audio) && $('ed').open && !write) ed();
+        if (cur && (cur.img || cur.audio) && $('ed').open && !write) ed(true);
         if (!cur || docked()) draw();
       }, 140);
     }
@@ -1534,7 +1537,16 @@ const toBody = () => {
   ed();
   $('ex').focus();
 };
-function ed() {
+// Puts a part of the open note on the page. After a sync only what really changed is drawn again:
+// drawing the same text once more makes it jump under your finger.
+function part8(id, h, quiet) {
+  const e = $(id);
+  if (quiet && e.h8 === h) return false;
+  e.h8 = h;
+  e.innerHTML = h;
+  return true;
+}
+function ed(quiet) {
   const n = cur,
     g = tagsOf(n).filter((t) => !isKind(t));
   stamps();
@@ -1548,13 +1560,17 @@ function ed() {
   $('ei').setAttribute('aria-pressed', !!n.pin);
   $('ep').hidden = write;
   $('ex').hidden = !write;
-  if (!write) $('ep').innerHTML = mdl(n.b) || '<p class="smp">Tap to write</p>';
-  $('em').innerHTML =
+  const fresh = !write && part8('ep', mdl(n.b) || '<p class="smp">Tap to write</p>', quiet);
+  part8(
+    'em',
     shotsHtml(n) +
     (n.audio
       ? `<div class="au"><audio controls src="${esc(snd(n))}"></audio>${ears() ? (TQ.some((x) => x.id === n.id) ? '<p class="smp tw8" id="twp">' + esc(earSays(n)) + '</p>' : plainOld(n.b) ? '<button class="b tw8" data-a="totext">Turn into text</button>' : '<button class="b tw8" data-a="again">Write it out again</button>') : '<button class="b tw8" data-a="toai">Write it out with AI</button>'}</div>`
-      : '');
-  $('tg').innerHTML =
+      : ''),
+    quiet,
+  );
+  part8(
+    'tg',
     (n.lk ? '' : kindSlot(n)) +
     g
       .map(
@@ -1562,10 +1578,12 @@ function ed() {
           `<span class="chip tgc8" style="${col(t)}"><button data-gt="${esc(t)}" title="Show every note with this tag">${esc(t)}</button><button data-g="${esc(t)}" aria-label="Remove tag ${esc(t)}">×</button></span>`,
       )
       .join('') +
-    '<input id="gi" placeholder="Add a tag" aria-label="Add a tag" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><span id="tsg"></span>';
+    '<input id="gi" placeholder="Add a tag" aria-label="Add a tag" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><span id="tsg"></span>',
+    quiet,
+  );
   hintSoon(180);
   const j = joined(n);
-  $('el').innerHTML = j.length
+  const eh = j.length
     ? '<h4>Linked notes</h4><div class="chips">' +
       j
         .map(
@@ -1575,9 +1593,114 @@ function ed() {
         .join('') +
       '</div>'
     : '';
-  $('el').innerHTML += inCols(n) + '<div id="el8"></div>';
-  similar(n);
-  lamp8();
+  if (part8('el', eh + inCols(n) + '<div id="el8"></div>', quiet) || fresh) similar(n);
+  if (fresh) lamp8();
+  exFit();
+}
+/* Reading and writing happen in the same place: the text box is as long as the text, and going
+   from one to the other keeps the words where they are on the screen */
+const NEWBOX = window.CSS && CSS.supports('field-sizing', 'content');
+function exFit() {
+  const x = $('ex');
+  if (NEWBOX || x.hidden) return;
+  const b = x.parentElement,
+    y = b.scrollTop;
+  x.style.height = 'auto';
+  x.style.height = x.scrollHeight + 'px';
+  if (b.scrollTop !== y) b.scrollTop = y;
+}
+addEventListener('resize', exFit);
+// How often a piece of text comes before a place in it
+const nthOf = (s, w, end) => {
+  let c = 0;
+  for (let i = s.indexOf(w); i >= 0 && i < end; i = s.indexOf(w, i + 1)) c++;
+  return c;
+};
+const nthAt = (s, w, k) => {
+  let i = s.indexOf(w);
+  while (k-- > 0 && i >= 0) i = s.indexOf(w, i + 1);
+  return i;
+};
+// The letter under your finger in the reading view, as a place in the note's own text
+function atTap(x, y) {
+  const r = document.caretPositionFromPoint
+      ? document.caretPositionFromPoint(x, y)
+      : document.caretRangeFromPoint && document.caretRangeFromPoint(x, y),
+    t = r && (r.offsetNode || r.startContainer),
+    o = r ? (r.offsetNode ? r.offset : r.startOffset) : 0;
+  if (!t || t.nodeType !== 3 || !$('ep').contains(t)) return null;
+  const a = Math.max(0, Math.min(o, t.data.length) - 24),
+    w = t.data.slice(a, o + 24);
+  if (!w.trim()) return null;
+  const all = document.createRange();
+  all.selectNodeContents($('ep'));
+  all.setEnd(t, a);
+  const i = nthAt(cur.b, w, nthOf($('ep').textContent, w, all.toString().length));
+  if (i < 0) return null;
+  const c = document.createRange();
+  c.setStart(t, Math.min(o, t.data.length));
+  const q = c.getClientRects()[0];
+  return { i: i + o - a, y: q ? q.top : y - 12 };
+}
+function writeAt(x, y) {
+  const p = atTap(x, y),
+    b = $('ed').querySelector('.eb'),
+    k = b.scrollTop / Math.max(1, b.scrollHeight - b.clientHeight);
+  write = true;
+  ed();
+  const e = $('ex');
+  e.focus({ preventScroll: true });
+  if (p) {
+    e.setSelectionRange(p.i, p.i);
+    b.scrollTop += spot8(e, p.i).t - p.y;
+  } else b.scrollTop = k * (b.scrollHeight - b.clientHeight);
+}
+// When the keyboard comes up, the cursor must not end up behind it
+new ResizeObserver(() => {
+  const e = $('ex'),
+    b = e.parentElement;
+  if (document.activeElement !== e || e.hidden) return;
+  const p = spot8(e, e.selectionStart),
+    z = b.getBoundingClientRect();
+  if (p.b > z.bottom - 14 && p.t < z.bottom + innerHeight) b.scrollTop += p.b - z.bottom + 14;
+}).observe($('ex').parentElement);
+// Back to reading: the line with the cursor stays where it is, if you can see it
+function readAt() {
+  const e = $('ex'),
+    b = $('ed').querySelector('.eb'),
+    m = b.scrollHeight - b.clientHeight,
+    k = m > 0 ? b.scrollTop / m : 0,
+    i = e.selectionStart,
+    s = e.value,
+    y = spot8(e, i).t,
+    z = b.getBoundingClientRect(),
+    a = s.lastIndexOf('\n', i - 1) + 1,
+    c = (s.indexOf('\n', i) + 1 || s.length + 1) - 1,
+    // A piece of the line without signs that are not shown
+    w = (s.slice(Math.max(a, i - 12), c).match(/[^*_#[\]`>|~\\-]{3,30}/) || [''])[0],
+    at = s.indexOf(w, Math.max(a, i - 12)),
+    // Not the space before it, which can still be on the line above
+    sp = w.length - w.trimStart().length,
+    y1 = spot8(e, at + sp).t;
+  write = false;
+  ed();
+  if (m <= 0) return;
+  if (w.trim() && y > z.top && y < z.bottom) {
+    const T = $('ep').textContent,
+      j = nthAt(T, w, nthOf(s, w, at)) + sp;
+    if (j >= sp) {
+      const W = document.createTreeWalker($('ep'), NodeFilter.SHOW_TEXT);
+      for (let n = 0, t; (t = W.nextNode()); n += t.data.length)
+        if (n + t.data.length > j) {
+          const r = document.createRange();
+          r.setStart(t, j - n);
+          r.setEnd(t, j - n + 1);
+          b.scrollTop += r.getBoundingClientRect().top - y1;
+          return;
+        }
+    }
+  }
+  b.scrollTop = k * (b.scrollHeight - b.clientHeight);
 }
 const touch = () => {
   cur.at = Date.now();
@@ -1630,6 +1753,7 @@ $('et').onkeydown = (e) => {
 };
 $('ex').oninput = () => {
   cur.b = $('ex').value;
+  exFit();
   touch();
   $('es').textContent = wst8(cur);
 };
@@ -1643,8 +1767,7 @@ $('ex').onblur = () =>
       document.activeElement !== $('ex') &&
       cur.b.trim()
     ) {
-      write = false;
-      ed();
+      readAt();
     }
   }, 150);
 $('ex').onkeydown = (e) => carry(e);
@@ -2164,9 +2287,7 @@ function press(e) {
   );
   if (!b) {
     if (e.type === 'click' && e.target.closest('#ep')) {
-      write = true;
-      ed();
-      $('ex').focus();
+      writeAt(e.clientX, e.clientY);
     }
     return false;
   }
@@ -4752,7 +4873,7 @@ const refresh = () => {
       if (document.activeElement === x) x.setSelectionRange(Math.min(a, v.length), Math.min(b, v.length));
     }
   }
-  if ($('ed').open) ed();
+  if ($('ed').open) ed(true);
 };
 /* Send changes to Drive */
 async function sendMedia(n) {
@@ -5190,7 +5311,7 @@ async function sync(all = true) {
       SY.total = 0;
       SY.up = null;
       paintSync();
-      if ($('ed').open && cur && !write) ed();
+      if ($('ed').open && cur && !write) ed(true);
       if (SY.again && !SY.err) {
         clearTimeout(wst);
         wst = setTimeout(() => sync(true), 3000);
@@ -6124,22 +6245,30 @@ function alike(n, k = 4) {
   }
   return R.sort((a, b) => b.s - a.s).slice(0, k);
 }
-let sit = 0;
+// The list found last stays on the page until a different one is ready, so the note never gets shorter for a moment
+let sit = 0,
+  sim8 = ['', ''];
 function similar(n) {
   clearTimeout(sit);
   const e = $('el8');
-  e.innerHTML = '';
-  if (write || n.lk) return;
+  if (write || n.lk) {
+    e.innerHTML = '';
+    return;
+  }
+  if (sim8[0] !== n.id) sim8 = [n.id, ''];
+  if (!e.firstChild) e.innerHTML = sim8[1];
   sit = setTimeout(() => {
     if (cur !== n || write) return;
-    const L = alike(n);
-    if (L.length)
-      e.innerHTML =
-        '<h4>Similar notes</h4>' +
+    const L = alike(n),
+      h = !L.length
+        ? ''
+        : '<h4>Similar notes</h4>' +
         L.map(
           ({ o, c }) =>
             `<button class="mr" data-n="${esc(o.id)}"><b dir="auto">${esc(name(o))}</b><small>${esc(c.slice(0, 2).join(', '))}</small></button>`,
         ).join('');
+    if (h !== sim8[1]) e.innerHTML = h;
+    sim8 = [n.id, h];
   }, 260);
 }
 /* On this day */
@@ -6239,7 +6368,7 @@ const picOf = (n, d) => {
       setTimeout(() => PUL.delete(d.n), b ? 0 : 8000);
       if (!b) return;
       PU.set(d.n, URL.createObjectURL(b));
-      if (cur === n && $('ed').open && !write) ed();
+      if (cur === n && $('ed').open && !write) ed(true);
       if ($('rd').open) rdDraw();
     });
   }
@@ -7159,7 +7288,7 @@ async function inkText() {
         }
       if (done) IQ.shift();
       await kvPut('inkq', IQ);
-      if (cur && n === cur && $('ed').open && !write) ed();
+      if (cur && n === cur && $('ed').open && !write) ed(true);
       if (!done) break;
     }
   } finally {
@@ -12301,7 +12430,7 @@ async function textRun() {
   } finally {
     tbusy = false;
     if (vn && !TQ.some((x) => x.id === vn.id)) $('vs').removeAttribute('data-wait');
-    if (cur && $('ed').open && !write) ed();
+    if (cur && $('ed').open && !write) ed(true);
     if ($('sy').open && !fd && !KY && !typing()) syDraw();
   }
 }

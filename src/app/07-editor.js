@@ -47,7 +47,16 @@ const toBody = () => {
   ed();
   $('ex').focus();
 };
-function ed() {
+// Puts a part of the open note on the page. After a sync only what really changed is drawn again:
+// drawing the same text once more makes it jump under your finger.
+function part8(id, h, quiet) {
+  const e = $(id);
+  if (quiet && e.h8 === h) return false;
+  e.h8 = h;
+  e.innerHTML = h;
+  return true;
+}
+function ed(quiet) {
   const n = cur,
     g = tagsOf(n).filter((t) => !isKind(t));
   stamps();
@@ -61,13 +70,17 @@ function ed() {
   $('ei').setAttribute('aria-pressed', !!n.pin);
   $('ep').hidden = write;
   $('ex').hidden = !write;
-  if (!write) $('ep').innerHTML = mdl(n.b) || '<p class="smp">Tap to write</p>';
-  $('em').innerHTML =
+  const fresh = !write && part8('ep', mdl(n.b) || '<p class="smp">Tap to write</p>', quiet);
+  part8(
+    'em',
     shotsHtml(n) +
     (n.audio
       ? `<div class="au"><audio controls src="${esc(snd(n))}"></audio>${ears() ? (TQ.some((x) => x.id === n.id) ? '<p class="smp tw8" id="twp">' + esc(earSays(n)) + '</p>' : plainOld(n.b) ? '<button class="b tw8" data-a="totext">Turn into text</button>' : '<button class="b tw8" data-a="again">Write it out again</button>') : '<button class="b tw8" data-a="toai">Write it out with AI</button>'}</div>`
-      : '');
-  $('tg').innerHTML =
+      : ''),
+    quiet,
+  );
+  part8(
+    'tg',
     (n.lk ? '' : kindSlot(n)) +
     g
       .map(
@@ -75,10 +88,12 @@ function ed() {
           `<span class="chip tgc8" style="${col(t)}"><button data-gt="${esc(t)}" title="Show every note with this tag">${esc(t)}</button><button data-g="${esc(t)}" aria-label="Remove tag ${esc(t)}">×</button></span>`,
       )
       .join('') +
-    '<input id="gi" placeholder="Add a tag" aria-label="Add a tag" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><span id="tsg"></span>';
+    '<input id="gi" placeholder="Add a tag" aria-label="Add a tag" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><span id="tsg"></span>',
+    quiet,
+  );
   hintSoon(180);
   const j = joined(n);
-  $('el').innerHTML = j.length
+  const eh = j.length
     ? '<h4>Linked notes</h4><div class="chips">' +
       j
         .map(
@@ -88,9 +103,114 @@ function ed() {
         .join('') +
       '</div>'
     : '';
-  $('el').innerHTML += inCols(n) + '<div id="el8"></div>';
-  similar(n);
-  lamp8();
+  if (part8('el', eh + inCols(n) + '<div id="el8"></div>', quiet) || fresh) similar(n);
+  if (fresh) lamp8();
+  exFit();
+}
+/* Reading and writing happen in the same place: the text box is as long as the text, and going
+   from one to the other keeps the words where they are on the screen */
+const NEWBOX = window.CSS && CSS.supports('field-sizing', 'content');
+function exFit() {
+  const x = $('ex');
+  if (NEWBOX || x.hidden) return;
+  const b = x.parentElement,
+    y = b.scrollTop;
+  x.style.height = 'auto';
+  x.style.height = x.scrollHeight + 'px';
+  if (b.scrollTop !== y) b.scrollTop = y;
+}
+addEventListener('resize', exFit);
+// How often a piece of text comes before a place in it
+const nthOf = (s, w, end) => {
+  let c = 0;
+  for (let i = s.indexOf(w); i >= 0 && i < end; i = s.indexOf(w, i + 1)) c++;
+  return c;
+};
+const nthAt = (s, w, k) => {
+  let i = s.indexOf(w);
+  while (k-- > 0 && i >= 0) i = s.indexOf(w, i + 1);
+  return i;
+};
+// The letter under your finger in the reading view, as a place in the note's own text
+function atTap(x, y) {
+  const r = document.caretPositionFromPoint
+      ? document.caretPositionFromPoint(x, y)
+      : document.caretRangeFromPoint && document.caretRangeFromPoint(x, y),
+    t = r && (r.offsetNode || r.startContainer),
+    o = r ? (r.offsetNode ? r.offset : r.startOffset) : 0;
+  if (!t || t.nodeType !== 3 || !$('ep').contains(t)) return null;
+  const a = Math.max(0, Math.min(o, t.data.length) - 24),
+    w = t.data.slice(a, o + 24);
+  if (!w.trim()) return null;
+  const all = document.createRange();
+  all.selectNodeContents($('ep'));
+  all.setEnd(t, a);
+  const i = nthAt(cur.b, w, nthOf($('ep').textContent, w, all.toString().length));
+  if (i < 0) return null;
+  const c = document.createRange();
+  c.setStart(t, Math.min(o, t.data.length));
+  const q = c.getClientRects()[0];
+  return { i: i + o - a, y: q ? q.top : y - 12 };
+}
+function writeAt(x, y) {
+  const p = atTap(x, y),
+    b = $('ed').querySelector('.eb'),
+    k = b.scrollTop / Math.max(1, b.scrollHeight - b.clientHeight);
+  write = true;
+  ed();
+  const e = $('ex');
+  e.focus({ preventScroll: true });
+  if (p) {
+    e.setSelectionRange(p.i, p.i);
+    b.scrollTop += spot8(e, p.i).t - p.y;
+  } else b.scrollTop = k * (b.scrollHeight - b.clientHeight);
+}
+// When the keyboard comes up, the cursor must not end up behind it
+new ResizeObserver(() => {
+  const e = $('ex'),
+    b = e.parentElement;
+  if (document.activeElement !== e || e.hidden) return;
+  const p = spot8(e, e.selectionStart),
+    z = b.getBoundingClientRect();
+  if (p.b > z.bottom - 14 && p.t < z.bottom + innerHeight) b.scrollTop += p.b - z.bottom + 14;
+}).observe($('ex').parentElement);
+// Back to reading: the line with the cursor stays where it is, if you can see it
+function readAt() {
+  const e = $('ex'),
+    b = $('ed').querySelector('.eb'),
+    m = b.scrollHeight - b.clientHeight,
+    k = m > 0 ? b.scrollTop / m : 0,
+    i = e.selectionStart,
+    s = e.value,
+    y = spot8(e, i).t,
+    z = b.getBoundingClientRect(),
+    a = s.lastIndexOf('\n', i - 1) + 1,
+    c = (s.indexOf('\n', i) + 1 || s.length + 1) - 1,
+    // A piece of the line without signs that are not shown
+    w = (s.slice(Math.max(a, i - 12), c).match(/[^*_#[\]`>|~\\-]{3,30}/) || [''])[0],
+    at = s.indexOf(w, Math.max(a, i - 12)),
+    // Not the space before it, which can still be on the line above
+    sp = w.length - w.trimStart().length,
+    y1 = spot8(e, at + sp).t;
+  write = false;
+  ed();
+  if (m <= 0) return;
+  if (w.trim() && y > z.top && y < z.bottom) {
+    const T = $('ep').textContent,
+      j = nthAt(T, w, nthOf(s, w, at)) + sp;
+    if (j >= sp) {
+      const W = document.createTreeWalker($('ep'), NodeFilter.SHOW_TEXT);
+      for (let n = 0, t; (t = W.nextNode()); n += t.data.length)
+        if (n + t.data.length > j) {
+          const r = document.createRange();
+          r.setStart(t, j - n);
+          r.setEnd(t, j - n + 1);
+          b.scrollTop += r.getBoundingClientRect().top - y1;
+          return;
+        }
+    }
+  }
+  b.scrollTop = k * (b.scrollHeight - b.clientHeight);
 }
 const touch = () => {
   cur.at = Date.now();
@@ -143,6 +263,7 @@ $('et').onkeydown = (e) => {
 };
 $('ex').oninput = () => {
   cur.b = $('ex').value;
+  exFit();
   touch();
   $('es').textContent = wst8(cur);
 };
@@ -156,8 +277,7 @@ $('ex').onblur = () =>
       document.activeElement !== $('ex') &&
       cur.b.trim()
     ) {
-      write = false;
-      ed();
+      readAt();
     }
   }, 150);
 $('ex').onkeydown = (e) => carry(e);

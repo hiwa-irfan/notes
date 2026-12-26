@@ -1,4 +1,4 @@
-const V = 'leaves-b772365f1e',
+const V = 'leaves-af84b99e61',
   // The part that runs a Whisper model. Kept the first time it's used, and only fetched again when it changes.
   W = 'lv-whisper-62f63d75a6',
   F = [
