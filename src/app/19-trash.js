@@ -2,7 +2,7 @@
 let BIN = [];
 const MON = 30 * D,
   TKEY = 'leavesDeleted',
-  STOPS = ['net', 'auth', 'secret', 'help', 'full', 'off'];
+  STOPS = ['stop', 'net', 'auth', 'secret', 'help', 'full', 'off'];
 const binIds = (b) => [b.f, b.sf, b.nf, b.od, ...(b.of || [])].filter(Boolean),
   daysLeft = (b) => Math.max(0, Math.ceil((b.bin + MON - Date.now()) / D)),
   shown = () => BIN.filter((b) => !b.kill);
@@ -26,7 +26,8 @@ async function toBin(L, say = true) {
   const t = Date.now(),
     S = new Set(L);
   for (const n of L) {
-    n.bs = n.back ? 1 : 0;
+    // Also when it was only just restored: that may be on its way to Drive right now
+    n.bs = 0;
     n.bin = t;
     delete n.back;
     delete n.kill;
@@ -63,6 +64,8 @@ async function fromBin(L) {
     delete n.kill;
     delete n.mv;
     if (n.f || n.sf) n.back = 1;
+    // Its file is no longer in Drive, so it has to go up again
+    else n.sx = '';
     N.push(n);
   }
   selEnd();
@@ -107,7 +110,15 @@ async function binPush() {
       SY.bad++;
     },
     mt = (n) => n.rv || new Date(n.at).toISOString();
-  let ch = 0;
+  let ch = 0,
+    k = 0;
+  // Saved along the way, so closing the app halfway doesn't start it all over
+  const step = async () => {
+    ch = 1;
+    SY.up.n++;
+    if (++k % 5 === 0) paintSync();
+    if (k % 25 === 0) await saveBin();
+  };
   const old = Date.now() - MON;
   for (const b of BIN)
     if (!b.kill && b.bin < old) {
@@ -124,7 +135,7 @@ async function binPush() {
           n.sx = '';
         }
         delete n.back;
-        ch = 1;
+        await step();
       } catch (e) {
         bad(e);
       }
@@ -132,25 +143,39 @@ async function binPush() {
   );
   const T = BIN.filter((b) => !b.bs && !b.kill);
   if (T.length) {
-    const to = await sub('Trash');
-    for (const b of T)
-      if (!(b.f || b.sf) || (b.f && due(b) && !b.x))
+    const to = T.some((b) => b.f || b.sf || b.nf) && (await sub('Trash')),
+      last = (b) => b.f && due(b) && !b.x,
+      small = (b) => [b.img, b.audio, ...(b.im || [])].every((d) => !d || d.id),
+      send = async (b) => {
+        if (!BIN.includes(b)) return;
         try {
           await sendNote(b);
         } catch (e) {
           bad(e);
         }
-    let k = 0;
+      };
+    // Changed just before it was deleted: Trash gets the last words
+    await pool(
+      T.filter((b) => last(b) && small(b)),
+      5,
+      send,
+    );
+    for (const b of T) if (last(b) && !small(b)) await send(b);
     await pool(T, 6, async (b) => {
-      if (!BIN.includes(b) || !(b.f || b.sf)) return;
+      if (!BIN.includes(b)) return;
       try {
-        const ok = await moveTo(b.f || b.sf, to, b.bin, mt(b));
+        // One that never reached Drive isn't sent there just to be deleted. It waits in Trash on this device.
+        const id = b.f || b.sf || b.nf,
+          ok = id && (await moveTo(id, to, b.bin, mt(b)));
         if (!BIN.includes(b)) return;
         if (!ok) b.f = b.sf = null;
+        else if (id === b.nf) {
+          b.f = id;
+          b.nf = b.ns = null;
+        }
         b.bs = 1;
         b.mv = Date.now();
-        ch = 1;
-        if (++k % 25 === 0) paintSync();
+        await step();
       } catch (e) {
         bad(e);
       }
@@ -175,7 +200,7 @@ async function binPush() {
           );
         binIds(b).forEach((id) => DONE.set(id, Date.now()));
         BIN = BIN.filter((x) => x !== b);
-        ch = 1;
+        await step();
       } catch (e) {
         bad(e);
       }

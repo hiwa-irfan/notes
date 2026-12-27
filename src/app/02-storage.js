@@ -80,10 +80,12 @@ const jot = () => {
       );
     } catch (e) {}
   },
-  unjot = (s) => {
+  // Words typed just before the app closed. A note that was deleted after them stays in Trash.
+  unjot = (s, bin = []) => {
     try {
       for (const j of JSON.parse(localStorage.getItem('leaves-jot') || '[]')) {
         const o = s.find((n) => n.id === j.id);
+        if (!o && bin.some((b) => b.id === j.id && b.bin >= j.at)) continue;
         if (!o) s.push(j);
         else if (j.t !== o.t || j.b !== o.b || j.g.join() !== o.g.join()) {
           if ((o.md5 || '') === (j.md5 || '')) {

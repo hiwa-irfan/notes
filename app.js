@@ -133,10 +133,12 @@ const jot = () => {
       );
     } catch (e) {}
   },
-  unjot = (s) => {
+  // Words typed just before the app closed. A note that was deleted after them stays in Trash.
+  unjot = (s, bin = []) => {
     try {
       for (const j of JSON.parse(localStorage.getItem('leaves-jot') || '[]')) {
         const o = s.find((n) => n.id === j.id);
+        if (!o && bin.some((b) => b.id === j.id && b.bin >= j.at)) continue;
         if (!o) s.push(j);
         else if (j.t !== o.t || j.b !== o.b || j.g.join() !== o.g.join()) {
           if ((o.md5 || '') === (j.md5 || '')) {
@@ -497,11 +499,18 @@ const when = (n) =>
     : `<span class="wh"><time datetime="${iso(made(n))}" title="Created ${full8(made(n))}">${dmy(made(n))}, ${clock(made(n))}</time>${SY.folder && (!navigator.onLine || SY.err) && n !== cur && due(n) ? '<span class="wt">Waiting</span>' : ''}${edited(n) ? `<time datetime="${iso(n.at)}" title="Edited ${full8(n.at)}">Edited ${ago(n.at)}${/^\d+ (min|h|day)/.test(ago(n.at)) ? ' ago' : ''}</time>` : ''}</span>`;
 const stamps = () => {
   if (!cur) return;
+  const e = $('e8'),
+    b = e.closest('.eb'),
+    h = e.offsetHeight,
+    y = b.scrollTop;
   part8(
     'e8',
     `<span>Created <time datetime="${iso(made(cur))}">${full8(made(cur))}</time></span><span>${edited(cur) ? `Edited <time datetime="${iso(cur.at)}">${full8(cur.at)}</time>` : 'Not edited since'}</span>`,
     true,
   );
+  // "Edited" can need a line of its own. Safari doesn't make up for that above what you see, so the text would move.
+  const d = e.offsetHeight - h;
+  if (d && y > 0 && b.scrollTop === y && !(window.CSS && CSS.supports('overflow-anchor', 'auto'))) b.scrollTop = y + d;
 };
 // Web addresses can be pressed in an open note. On a card they are plain text, because the card itself is the button.
 let LNK = null;
@@ -4169,7 +4178,11 @@ async function tokenCall(p, he = helped()) {
   if (sec) b.set('client_secret', sec);
   let r;
   try {
-    r = await fetch(he ? HELP : 'https://oauth2.googleapis.com/token', { method: 'POST', body: b });
+    r = await fetch(he ? HELP : 'https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      body: b,
+      signal: AbortSignal.timeout(30000),
+    });
   } catch (e) {
     throw oops('net');
   }
@@ -4201,14 +4214,26 @@ async function useCode(code, v, he) {
   SY.exp = Date.now() + (j.expires_in - 90) * 1000;
   SY.auth = { ...SY.auth, h: he ? 1 : 0, rt: j.refresh_token || (SY.auth || {}).rt };
   if (j.scope && !j.scope.includes('auth/drive')) throw oops('scope');
-  const a = await (await api('about?fields=user(emailAddress)')).json();
-  if (SY.auth.email && SY.auth.email !== a.user.emailAddress && SY.folder) {
+  // Keep the sign-in first. If the connection drops during the next question, a refresh must not sign you out.
+  SY.auth.ask = 1;
+  await kvPut('auth', SY.auth);
+  try {
+    await whoAmI();
+  } catch (e) {
+    if (e.code === 'other') throw e;
+  }
+}
+// Which account is this? Asked right after signing in, or at the next sync if that didn't work.
+async function whoAmI() {
+  const a = await (await api('about?fields=user(emailAddress)')).json(),
+    other = SY.auth.email && SY.auth.email !== a.user.emailAddress && SY.folder;
+  delete SY.auth.ask;
+  if (other) {
     SY.auth.rt = null;
     SY.at = '';
-    throw oops('other');
-  }
-  SY.auth.email = a.user.emailAddress;
+  } else SY.auth.email = a.user.emailAddress;
   await kvPut('auth', SY.auth);
+  if (other) throw oops('other');
 }
 let tkp = null;
 const token = () =>
@@ -4237,29 +4262,50 @@ const token = () =>
         return SY.at;
       })().finally(() => (tkp = null)));
 const nap = (t) => new Promise((r) => setTimeout(r, t));
+const LIVE = new Set();
 async function api(path, o = {}, ok = []) {
+  // On a bad connection a request can hang without ever failing. Big files get more time.
+  const ms = o.body && o.body.size ? 6e4 + o.body.size / 15 : /alt=media/.test(path) ? 3e5 : 6e4;
+  let old = false;
   for (let i = 0; ; i++) {
+    if (SY.stop) throw oops('stop');
     const t = await token();
     let r;
+    const ab = new AbortController(),
+      tm = setTimeout(() => ab.abort(), ms);
+    LIVE.add(ab);
     try {
       r = await fetch(
         (o.up ? 'https://www.googleapis.com/upload/drive/v3/' : 'https://www.googleapis.com/drive/v3/') +
           path,
-        { method: o.method || 'GET', body: o.body, headers: { Authorization: 'Bearer ' + t, ...o.headers } },
+        {
+          method: o.method || 'GET',
+          body: o.body,
+          headers: { Authorization: 'Bearer ' + t, ...o.headers },
+          signal: ab.signal,
+        },
       );
+      // Take in the whole answer here, so one that breaks off halfway is asked for again
+      if (r.ok && r.status !== 204) r = new Response(await r.blob(), { status: r.status, headers: r.headers });
     } catch (e) {
+      if (SY.stop) throw oops('stop');
       if (i < 2 && navigator.onLine) {
         await nap(700 * (i + 1));
         continue;
       }
       throw oops('net');
+    } finally {
+      clearTimeout(tm);
+      LIVE.delete(ab);
     }
     if (r.ok || (ok.includes(r.status) && r.status !== 403)) return r;
     const x = await r.text().catch(() => ''),
       slow = r.status === 403 && /rateLimit|quotaExceeded/i.test(x);
     // "Slow down" is not a no: what was asked for has not happened yet
     if (ok.includes(r.status) && !slow) return r;
-    if (r.status === 401 && !i) {
+    // Once, with a fresh pass, also when the first try failed for another reason
+    if (r.status === 401 && !old) {
+      old = true;
       SY.at = '';
       continue;
     }
@@ -4267,7 +4313,8 @@ async function api(path, o = {}, ok = []) {
       (r.status === 429 || r.status >= 500 || slow) &&
       i < 5
     ) {
-      await nap(Math.min(16000, 600 * 2 ** i) + Math.random() * 400);
+      for (let w = Math.min(16000, 600 * 2 ** i) + Math.random() * 400; w > 0 && !SY.stop; w -= 200)
+        await nap(Math.min(w, 200));
       continue;
     }
     throw oops(
@@ -4696,16 +4743,33 @@ function stampN(n, f) {
 }
 const pool = async (L, k, f) => {
   const it = L.values();
+  let no = null;
+  // After a problem nothing new starts, and it isn't over until everything under way has ended
   await Promise.all(
     Array.from({ length: Math.min(k, L.length) }, async () => {
-      for (const x of it) await f(x);
+      for (const x of it) {
+        if (no) return;
+        try {
+          await f(x);
+        } catch (e) {
+          no = no || { e };
+        }
+      }
     }),
   );
+  if (no) throw no.e;
 };
 async function pull() {
   const { files, folders, tf } = await listAll(),
     by = new Map(),
     main = new Set(files.map((f) => f.id));
+  // Deleted before its upload got an answer, and it did arrive after all: now it can go to Trash
+  for (const b of BIN)
+    if (!b.f && b.nf && main.has(b.nf)) {
+      b.f = b.nf;
+      b.nf = b.ns = null;
+      b.bs = 0;
+    }
   // Put back from Trash on another device
   const nb = BIN.filter((b) => !(b.bs === 1 && !b.kill && main.has(b.f || b.sf) && Date.now() - b.mv > 9e4));
   if (nb.length !== BIN.length) {
@@ -5063,6 +5127,8 @@ async function sendNote(n) {
   const was = n.ns || [];
   if (!n.nf) n.nf = await newId();
   if (!was.includes(sx)) n.ns = [...was, sx];
+  // A note in Trash is stored apart. Without its new id there, closing the app now would leave a stray copy in Drive.
+  if (n.bin) await saveBin();
   await saveNow();
   const meta = {
       id: n.nf,
@@ -5182,7 +5248,7 @@ async function pushMany() {
         n.sx = sx;
         SY.up.n++;
       } catch (e) {
-        if (['net', 'auth', 'secret', 'help', 'full', 'off'].includes(e.code)) stop = e;
+        if (HALT.includes(e.code)) stop = e;
         else n._e = e.message;
       }
     });
@@ -5191,7 +5257,7 @@ async function pushMany() {
   }
   if (stop) throw stop;
 }
-const HALT = ['net', 'auth', 'secret', 'help', 'full', 'off'];
+const HALT = ['stop', 'net', 'auth', 'secret', 'help', 'full', 'off'];
 async function sendOne(n) {
   if (!N.includes(n) || SY.up.bad.has(n)) return;
   try {
@@ -5253,6 +5319,7 @@ async function push() {
       );
     DEL.delete(f);
     DONE.set(f, Date.now());
+    SY.up.n++;
     d++;
   }
   if (d) await kvPut('del', [...DEL]);
@@ -5315,6 +5382,7 @@ async function sync(all = true) {
   }
   if (!navigator.onLine) return paintSync();
   const go = async () => {
+    if (SY.run) return;
     SY.run = true;
     SY.again = false;
     SY.two = 0;
@@ -5327,6 +5395,7 @@ async function sync(all = true) {
       }
       await catchUp();
       await token();
+      if (SY.auth.ask) await whoAmI();
       if (all || !SY.mid) await pull();
       if (KEYS.length && !(await kvGet('lockM'))) await lockSync();
       await push();
@@ -5346,7 +5415,7 @@ async function sync(all = true) {
             : 'Some notes were changed in two places. Both versions are kept.',
         );
     } catch (e) {
-      SY.err = e.code || 'bug';
+      SY.err = e.code === 'stop' ? '' : e.code || 'bug';
       SY.msg = e.message;
     } finally {
       SY.run = false;
@@ -5363,6 +5432,18 @@ async function sync(all = true) {
   if (navigator.locks) await navigator.locks.request('leaves-sync', { ifAvailable: true }, (l) => l && go());
   else await go();
 }
+// End a running sync at the next safe point. What it didn't get to stays marked, so nothing is lost.
+// A request that hangs is cut off after three seconds, which is the same as losing the connection for a moment.
+function halt() {
+  SY.stop = true;
+  setTimeout(() => SY.stop && LIVE.forEach((a) => a.abort()), 3000);
+}
+async function pause() {
+  halt();
+  while (SY.run) await nap(40);
+  SY.stop = false;
+  clearTimeout(wst);
+}
 setInterval(() => {
   if (!document.hidden && SY.folder && !SY.run && !['auth', 'secret', 'other'].includes(SY.err)) sync();
 }, 30000);
@@ -5374,7 +5455,7 @@ addEventListener('online', () => sync());
 let BIN = [];
 const MON = 30 * D,
   TKEY = 'leavesDeleted',
-  STOPS = ['net', 'auth', 'secret', 'help', 'full', 'off'];
+  STOPS = ['stop', 'net', 'auth', 'secret', 'help', 'full', 'off'];
 const binIds = (b) => [b.f, b.sf, b.nf, b.od, ...(b.of || [])].filter(Boolean),
   daysLeft = (b) => Math.max(0, Math.ceil((b.bin + MON - Date.now()) / D)),
   shown = () => BIN.filter((b) => !b.kill);
@@ -5398,7 +5479,8 @@ async function toBin(L, say = true) {
   const t = Date.now(),
     S = new Set(L);
   for (const n of L) {
-    n.bs = n.back ? 1 : 0;
+    // Also when it was only just restored: that may be on its way to Drive right now
+    n.bs = 0;
     n.bin = t;
     delete n.back;
     delete n.kill;
@@ -5435,6 +5517,8 @@ async function fromBin(L) {
     delete n.kill;
     delete n.mv;
     if (n.f || n.sf) n.back = 1;
+    // Its file is no longer in Drive, so it has to go up again
+    else n.sx = '';
     N.push(n);
   }
   selEnd();
@@ -5479,7 +5563,15 @@ async function binPush() {
       SY.bad++;
     },
     mt = (n) => n.rv || new Date(n.at).toISOString();
-  let ch = 0;
+  let ch = 0,
+    k = 0;
+  // Saved along the way, so closing the app halfway doesn't start it all over
+  const step = async () => {
+    ch = 1;
+    SY.up.n++;
+    if (++k % 5 === 0) paintSync();
+    if (k % 25 === 0) await saveBin();
+  };
   const old = Date.now() - MON;
   for (const b of BIN)
     if (!b.kill && b.bin < old) {
@@ -5496,7 +5588,7 @@ async function binPush() {
           n.sx = '';
         }
         delete n.back;
-        ch = 1;
+        await step();
       } catch (e) {
         bad(e);
       }
@@ -5504,25 +5596,39 @@ async function binPush() {
   );
   const T = BIN.filter((b) => !b.bs && !b.kill);
   if (T.length) {
-    const to = await sub('Trash');
-    for (const b of T)
-      if (!(b.f || b.sf) || (b.f && due(b) && !b.x))
+    const to = T.some((b) => b.f || b.sf || b.nf) && (await sub('Trash')),
+      last = (b) => b.f && due(b) && !b.x,
+      small = (b) => [b.img, b.audio, ...(b.im || [])].every((d) => !d || d.id),
+      send = async (b) => {
+        if (!BIN.includes(b)) return;
         try {
           await sendNote(b);
         } catch (e) {
           bad(e);
         }
-    let k = 0;
+      };
+    // Changed just before it was deleted: Trash gets the last words
+    await pool(
+      T.filter((b) => last(b) && small(b)),
+      5,
+      send,
+    );
+    for (const b of T) if (last(b) && !small(b)) await send(b);
     await pool(T, 6, async (b) => {
-      if (!BIN.includes(b) || !(b.f || b.sf)) return;
+      if (!BIN.includes(b)) return;
       try {
-        const ok = await moveTo(b.f || b.sf, to, b.bin, mt(b));
+        // One that never reached Drive isn't sent there just to be deleted. It waits in Trash on this device.
+        const id = b.f || b.sf || b.nf,
+          ok = id && (await moveTo(id, to, b.bin, mt(b)));
         if (!BIN.includes(b)) return;
         if (!ok) b.f = b.sf = null;
+        else if (id === b.nf) {
+          b.f = id;
+          b.nf = b.ns = null;
+        }
         b.bs = 1;
         b.mv = Date.now();
-        ch = 1;
-        if (++k % 25 === 0) paintSync();
+        await step();
       } catch (e) {
         bad(e);
       }
@@ -5547,7 +5653,7 @@ async function binPush() {
           );
         binIds(b).forEach((id) => DONE.set(id, Date.now()));
         BIN = BIN.filter((x) => x !== b);
-        ch = 1;
+        await step();
       } catch (e) {
         bad(e);
       }
@@ -9661,7 +9767,8 @@ function acAsk(x) {
 }
 function acFor(x) {
   const c = acAsk(x);
-  if (!c) return acHide();
+  // The note can have closed in the meantime
+  if (!c || (c.k === 'g' && !cur)) return acHide();
   let L,
     on = 0;
   if (c.k === 'n') {
@@ -11765,7 +11872,7 @@ const waiting = () =>
 function syPart() {
   if (!SY.run) return null;
   const u = SY.up,
-    [did, of, t, w] = u ? [u.n, u.n + waiting() + [...u.now].filter((n) => !due(n)).length, u.t, 'Sending'] : [SY.got, SY.total, SY.t0, 'Reading'];
+    [did, of, t, w] = u ? [u.n, u.n + waiting() + [...u.now].filter((n) => !due(n)).length, u.t, u.now.size || N.some((n) => n !== cur && due(n)) ? 'Sending' : 'Updating Trash:'] : [SY.got, SY.total, SY.t0, 'Reading'];
   if (!(of > (u ? 5 : 20))) return null;
   const s = (Date.now() - t) / 1000,
     m = did > 9 && s > 5 ? ((s / did) * (of - did)) / 60 : 0,
@@ -11848,8 +11955,10 @@ function syState() {
 }
 let pst = 0;
 function paintSync() {
-  clearTimeout(pst);
+  // One already on its way shows the newest state too. Starting over each time would mean never, in a fast sync.
+  if (pst) return;
   pst = setTimeout(() => {
+    pst = 0;
     const [a, c, b, go, p] = syState();
     for (const id of ['dr1', 'dr2']) {
       const e = $(id);
@@ -11965,27 +12074,72 @@ async function useFolder(f, how) {
     fd.to = f;
     return;
   }
+  const from = SY.folder,
+    other = from && from.id !== f.id;
+  if (SY.busy) return;
+  SY.busy = true;
+  // Something to look at right away, and a way out
+  let quit = false;
+  const left = () => (how === 'leave' && !lost ? waiting() : 0),
+    say = () => {
+      const e = $('fwt'),
+        w = left();
+      if (e && w) e.textContent = `Finishing your last changes in ${from.name} first. ${w.toLocaleString('en')} left.`;
+    },
+    tick = setInterval(say, 300);
+  if (other) {
+    $('syb').innerHTML =
+      `<h3>Changing to ${esc(f.name)}</h3><p id="fwt" role="status">One moment.</p><div class="syr"><button class="b" id="fwx">Cancel</button></div>`;
+    $('fwx').onclick = (e) => {
+      e.stopPropagation();
+      e.target.disabled = true;
+      quit = true;
+      halt();
+    };
+  }
+  await pause();
+  // Until the folder has changed no other sync may start
+  SY.run = true;
+  try {
+    if (quit || !(await toFolder(f, how, lost, () => quit))) return;
+  } finally {
+    clearInterval(tick);
+    SY.busy = SY.run = SY.stop = false;
+    SY.up = null;
+    fd = null;
+    syDraw();
+    paintSync();
+  }
+  draw();
+  sync();
+}
+// False when it stays with the folder it had
+async function toFolder(f, how, lost, quit) {
   if (how === 'leave') {
-    const w = N.filter(due);
-    if (!lost && w.length && (SY.err || !navigator.onLine)) {
-      toast('Some notes have not reached Drive yet. Sync them first.');
-      return;
-    }
-    while (SY.run) await nap(100);
-    if (!lost && (N.some(due) || BIN.some((b) => !b.bs || b.kill)))
+    const no = () => {
+      if (!quit()) toast('Some notes have not reached Drive yet. Sync them first.');
+      return false;
+    };
+    if (!lost && N.some(due) && (SY.err || !navigator.onLine)) return no();
+    if (!lost && (N.some((n) => due(n) || n.back) || BIN.some((b) => !b.bs || b.kill)))
       try {
         await push();
+        // Changed in Drive at the same time: bring that in, then send again
+        if (N.some(due)) {
+          await pull();
+          await push();
+        }
       } catch (e) {
-        toast('Some notes have not reached Drive yet. Sync them first.');
-        syDraw();
-        return;
+        return no();
       }
+    if (quit() || (!lost && N.some(due))) return no();
     if (lost)
       // A copy stays on this device for 30 days, as with every note that is gone from Drive
       await tx('kv', 'readwrite', (s) => {
         for (const n of N) s.put({ ...lite(n), gone: Date.now() }, 'gone:' + n.id);
       });
-    BIN = [];
+    // Deleted ones that exist only here have no other place to wait
+    BIN = lost ? [] : BIN.filter((b) => !b.kill && !binIds(b).length);
     await saveBin();
     COL = [];
     await kvPut('cols');
@@ -11999,12 +12153,12 @@ async function useFolder(f, how) {
     await saveNow();
     QUIET.clear();
   } else if (SY.folder && SY.folder.id !== f.id) {
-    for (const n of N) for (const d of meds(n)) if (d.id) await blobIt(d);
-    while (SY.run) await nap(100);
+    for (const n of N) for (const d of meds(n)) if (d.id && !quit()) await blobIt(d);
+    if (quit()) return false;
     BIN = BIN.filter((b) => !b.bs && !b.kill);
     for (const n of N.concat(BIN)) {
       delete n.back;
-      for (const k of ['f', 'nf', 'fn', 'ft', 'md5', 'rv', 'od', 'sf']) n[k] = null;
+      for (const k of ['f', 'nf', 'ns', 'ck', 'fn', 'ft', 'md5', 'rv', 'od', 'sf']) n[k] = null;
       n.x = 0;
       n.sx = '';
       for (const k of ['img', 'audio']) if (n[k]) n[k] = { n: n[k].n };
@@ -12019,15 +12173,12 @@ async function useFolder(f, how) {
   SY.mid = null;
   SY.err = '';
   SY.first = true;
-  fd = null;
   await kvPut('folder', SY.folder);
   await kvPut('set');
   await kvPut('colsM');
   await kvPut('lockM');
   await kvPut('del');
-  syDraw();
-  draw();
-  sync();
+  return true;
 }
 $('sy').addEventListener('click', async (e) => {
   e.stopPropagation();
@@ -13168,8 +13319,11 @@ async function start() {
   if (h === 'trash' || h === 'cols' || VS.some((x) => x[0] === h)) view = h;
   await alStart();
   let s = await load();
-  s = unjot(s);
+  // Notes and Trash together: one without the other could be saved over what is stored
+  const bin = (await kvGet('bin').catch(() => 0)) || [];
+  s = unjot(s, bin);
   N = s;
+  BIN = bin.filter((b) => !s.some((n) => n.id === b.id));
   try {
     SY.folder = (await kvGet('folder')) || null;
     SY.auth = (await kvGet('auth')) || null;
@@ -13185,7 +13339,6 @@ async function start() {
     KEYS = (await kvGet('lock')) || [];
     BIO = (await kvGet('bio')) || null;
     goneWipe();
-    await loadBin();
     if (!SY.folder && BIN.some((b) => b.bin < Date.now() - MON)) {
       BIN = BIN.filter((b) => b.bin >= Date.now() - MON);
       await saveBin();

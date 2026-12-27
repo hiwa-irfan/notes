@@ -5,7 +5,7 @@ from fake_drive import *
 bad=0;er=[]
 def ck(n,c,x=''):
   global bad;print(('ok   ' if c else 'FAIL ')+n,'' if c else str(x)[:400],flush=True);bad+=not c
-SRC=open(ROOT+'/app.js').read().rstrip();SRC=SRC[:-1]+"window.T={get N(){return N},get BIN(){return BIN},add,save,saveNow,draw,sync,SY,due,toBin,wipeBin,bringIn,useFolder,token};}"
+SRC=open(ROOT+'/app.js').read().rstrip();SRC=SRC[:-1]+"window.T={get N(){return N},get BIN(){return BIN},add,save,saveNow,draw,sync,SY,due,toBin,fromBin,wipeBin,bringIn,useFolder,token};}"
 class Dr(Drive):
   revoked=False;odd=None;rate=0;lose=False;hold=False
   def handle(s,route):
@@ -51,6 +51,16 @@ with sync_playwright() as p:
   ck('deleted, moved away and changed in Drive shows on both',B(a)==w and B(m)==w,(B(a),B(m)));syn(a,2);syn(m,2);ck('and nothing goes back up',len(live(D,fold))==9,len(live(D,fold)))
   # 4 Delete in the app
   a.evaluate("T.toBin(T.N.slice(0,4))");a.wait_for_timeout(200);syn(a);syn(m);syn(a);ck('deleted in the app: gone on both',len(B(a))==5 and len(B(m))==5 and len(live(D,fold))==5,(len(B(a)),len(B(m)),len(live(D,fold))))
+  # 4b Deleted here, and given a new title there before that device heard of it: the change wins, once, and nothing else returns
+  D,fold=fresh(5);a=dev(b,D,fold);m=dev(b,D,fold);syn(a);syn(m);m.context.set_offline(True);a.evaluate("T.toBin(T.N.filter(n=>/text [01]$/.test(n.b.trim())))");a.wait_for_timeout(200);syn(a)
+  m.evaluate("()=>{const n=T.N.find(n=>n.b.trim()==='text 0');n.t='New title';n.at=Date.now();return T.saveNow()}");m.context.set_offline(False);syn(m,2);syn(a,2);w=['text 0','text 2','text 3','text 4'];ck('renamed elsewhere without knowing: kept once, the other stays deleted',B(a)==w and B(m)==w and len(live(D,fold))==4,(B(a),B(m),len(live(D,fold))))
+  # 4c Deleted before it ever reached Drive: it isn't sent there just to be deleted, also not after closing the app
+  for how in('stays in Trash','deleted for good','restored'):
+    D,fold=fresh(1);a=dev(b,D,fold);syn(a);a.context.set_offline(True);a.evaluate("async()=>{T.add({t:'Never sent',b:'never sent words',g:[],img:null,audio:null});await T.saveNow();await T.toBin(T.N.filter(n=>n.b==='never sent words'))}")
+    D.lose=True;a.context.set_offline(False);syn(a);sent=any(b'never sent' in f['data'] for f in D.f.values());a.reload();a.wait_for_timeout(900);D.lose=False;here=a.evaluate("T.BIN.length")
+    if how!='stays in Trash':a.evaluate("k=>T[k](T.BIN.slice())",'wipeBin' if how=='deleted for good' else 'fromBin')
+    syn(a,3);m=dev(b,D,fold);syn(m,2);w=['never sent words','text 0'] if how=='restored' else ['text 0'];al=[f for f in D.f.values() if b'never sent' in f['data'] and not f['trashed']]
+    ck('deleted before it was sent: '+how,not sent and here==1 and B(a)==w and B(m)==w and len(live(D,fold))==len(w) and len(al)==(how=='restored'),(sent,here,B(a),B(m),len(live(D,fold)),len(al)))
   # 5 Many deleted for good while Google asks to slow down
   D,fold=fresh(14);a=dev(b,D,fold);syn(a);D.rate=20;a.evaluate("async()=>{const L=T.N.slice();await T.toBin(L);await T.wipeBin(L)}");syn(a,3);D.rate=0;syn(a,2);a.reload();a.wait_for_timeout(900);syn(a);ck('deleted for good stays deleted',B(a)==[] and not live(D,fold),(len(B(a)),len(live(D,fold))))
   # 6 The answer to an upload got lost, and the file was deleted in Drive before the next try
@@ -62,6 +72,21 @@ with sync_playwright() as p:
   D,fold=fresh();a=dev(b,D,fold);syn(a);D.lose=True;a.evaluate("()=>{T.add({t:'X',b:'first',g:[],img:null,audio:null});return T.saveNow()}");a.wait_for_timeout(200);syn(a);D.lose=False
   for f in live(D,fold):f['trashed']=True
   a.evaluate("()=>{T.N[0].b='first and more';T.N[0].at=Date.now();return T.saveNow()}");syn(a,3);ck('words written after that are kept',B(a)==['first and more'] and len(live(D,fold))==1,(B(a),len(live(D,fold))))
+  # Deleted in the app right after the answer got lost, at once or after closing the app, with a second device that already has it
+  for how in('stay','close','wipe','undo'):
+    D,fold=fresh();a=dev(b,D,fold);m=dev(b,D,fold);syn(a);D.lose=True;a.evaluate("()=>{T.add({t:'Y',b:'only here',g:[],img:null,audio:null});return T.saveNow()}");a.wait_for_timeout(200);syn(a);up=len(live(D,fold));syn(m);D.lose=False
+    a.evaluate("async()=>{await T.toBin(T.N.slice())}")
+    if how=='close':a.reload();a.wait_for_timeout(900)
+    if how=='wipe':a.evaluate("async()=>{await T.wipeBin(T.BIN.slice())}")
+    if how=='undo':a.evaluate("async()=>{await T.fromBin(T.BIN.slice())}")
+    syn(a,3);syn(m,2);syn(a);k=1 if how=='undo' else 0;ck(f'lost answer, then deleted ({how})',up==1 and len(B(a))==k and len(B(m))==k and len(live(D,fold))==k,(up,B(a),B(m),len(live(D,fold))))
+  # Restored after its file was already gone from Drive: it goes up again
+  D,fold=fresh(3);a=dev(b,D,fold);syn(a);a.evaluate("async()=>{await T.toBin(T.N.slice(0,1))}")
+  for f in list(D.f.values()):
+    if f['name'].endswith('.md') and a.evaluate("i=>T.BIN.some(b=>b.f===i)",f['id']):del D.f[f['id']]
+  syn(a,2);a.evaluate("async()=>{await T.fromBin(T.BIN.slice())}");syn(a,2);ck('a restored note reaches Drive again',len(B(a))==3 and len(live(D,fold))==3,(len(B(a)),len(live(D,fold))))
+  # Restored and deleted again at once
+  D,fold=fresh(3);a=dev(b,D,fold);m=dev(b,D,fold);syn(a);syn(m);a.evaluate("async()=>{await T.toBin(T.N.slice(0,2))}");syn(a);syn(m);a.evaluate("async()=>{const L=T.BIN.slice();await T.fromBin(L);T.sync();await new Promise(r=>setTimeout(r,60));await T.toBin(L)}");a.wait_for_timeout(500);syn(a,2);syn(m,2);ck('restored and deleted again: gone on both',len(B(a))==1 and len(B(m))==1 and len(live(D,fold))==1,(len(B(a)),len(B(m)),len(live(D,fold))))
   # 7 The whole folder was deleted, and another one is chosen
   for how in('leave','copy'):
     D,fold=fresh(6);a=dev(b,D,fold);syn(a);a.evaluate("()=>{T.N[0].b='changed here';T.N[0].at=Date.now();return T.saveNow()}");D.f[fold]['trashed']=True;syn(a);ck('says the folder is gone',a.evaluate("T.SY.err")=='nofold');nw=D.put('Fresh',mime=F);D.put('own.md','from the new folder',parent=nw)

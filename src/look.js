@@ -259,7 +259,8 @@ if (
       v('go', go);
       v('on', con('#ffffff', go) >= con('#101214', go) ? '#ffffff' : '#101214');
       v('say', say);
-      v('soft', both(p, 4.6, 0.62, C));
+      // Lime's buttons are darker than its page, so its grey has to be darker too
+      v('soft', both(p, t.id === 'lime' ? 5 : 4.6, 0.62, C));
       v('body', both(p, 7, 0.84, C));
       v('line', mix(ink, card, 0.13));
       v('field', mix(ink, bg, 0.075));

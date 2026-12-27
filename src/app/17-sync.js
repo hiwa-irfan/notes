@@ -115,16 +115,33 @@ function stampN(n, f) {
 }
 const pool = async (L, k, f) => {
   const it = L.values();
+  let no = null;
+  // After a problem nothing new starts, and it isn't over until everything under way has ended
   await Promise.all(
     Array.from({ length: Math.min(k, L.length) }, async () => {
-      for (const x of it) await f(x);
+      for (const x of it) {
+        if (no) return;
+        try {
+          await f(x);
+        } catch (e) {
+          no = no || { e };
+        }
+      }
     }),
   );
+  if (no) throw no.e;
 };
 async function pull() {
   const { files, folders, tf } = await listAll(),
     by = new Map(),
     main = new Set(files.map((f) => f.id));
+  // Deleted before its upload got an answer, and it did arrive after all: now it can go to Trash
+  for (const b of BIN)
+    if (!b.f && b.nf && main.has(b.nf)) {
+      b.f = b.nf;
+      b.nf = b.ns = null;
+      b.bs = 0;
+    }
   // Put back from Trash on another device
   const nb = BIN.filter((b) => !(b.bs === 1 && !b.kill && main.has(b.f || b.sf) && Date.now() - b.mv > 9e4));
   if (nb.length !== BIN.length) {
@@ -482,6 +499,8 @@ async function sendNote(n) {
   const was = n.ns || [];
   if (!n.nf) n.nf = await newId();
   if (!was.includes(sx)) n.ns = [...was, sx];
+  // A note in Trash is stored apart. Without its new id there, closing the app now would leave a stray copy in Drive.
+  if (n.bin) await saveBin();
   await saveNow();
   const meta = {
       id: n.nf,
@@ -601,7 +620,7 @@ async function pushMany() {
         n.sx = sx;
         SY.up.n++;
       } catch (e) {
-        if (['net', 'auth', 'secret', 'help', 'full', 'off'].includes(e.code)) stop = e;
+        if (HALT.includes(e.code)) stop = e;
         else n._e = e.message;
       }
     });
@@ -610,7 +629,7 @@ async function pushMany() {
   }
   if (stop) throw stop;
 }
-const HALT = ['net', 'auth', 'secret', 'help', 'full', 'off'];
+const HALT = ['stop', 'net', 'auth', 'secret', 'help', 'full', 'off'];
 async function sendOne(n) {
   if (!N.includes(n) || SY.up.bad.has(n)) return;
   try {
@@ -672,6 +691,7 @@ async function push() {
       );
     DEL.delete(f);
     DONE.set(f, Date.now());
+    SY.up.n++;
     d++;
   }
   if (d) await kvPut('del', [...DEL]);

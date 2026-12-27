@@ -121,7 +121,11 @@ async function tokenCall(p, he = helped()) {
   if (sec) b.set('client_secret', sec);
   let r;
   try {
-    r = await fetch(he ? HELP : 'https://oauth2.googleapis.com/token', { method: 'POST', body: b });
+    r = await fetch(he ? HELP : 'https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      body: b,
+      signal: AbortSignal.timeout(30000),
+    });
   } catch (e) {
     throw oops('net');
   }
@@ -153,14 +157,26 @@ async function useCode(code, v, he) {
   SY.exp = Date.now() + (j.expires_in - 90) * 1000;
   SY.auth = { ...SY.auth, h: he ? 1 : 0, rt: j.refresh_token || (SY.auth || {}).rt };
   if (j.scope && !j.scope.includes('auth/drive')) throw oops('scope');
-  const a = await (await api('about?fields=user(emailAddress)')).json();
-  if (SY.auth.email && SY.auth.email !== a.user.emailAddress && SY.folder) {
+  // Keep the sign-in first. If the connection drops during the next question, a refresh must not sign you out.
+  SY.auth.ask = 1;
+  await kvPut('auth', SY.auth);
+  try {
+    await whoAmI();
+  } catch (e) {
+    if (e.code === 'other') throw e;
+  }
+}
+// Which account is this? Asked right after signing in, or at the next sync if that didn't work.
+async function whoAmI() {
+  const a = await (await api('about?fields=user(emailAddress)')).json(),
+    other = SY.auth.email && SY.auth.email !== a.user.emailAddress && SY.folder;
+  delete SY.auth.ask;
+  if (other) {
     SY.auth.rt = null;
     SY.at = '';
-    throw oops('other');
-  }
-  SY.auth.email = a.user.emailAddress;
+  } else SY.auth.email = a.user.emailAddress;
   await kvPut('auth', SY.auth);
+  if (other) throw oops('other');
 }
 let tkp = null;
 const token = () =>
@@ -189,29 +205,50 @@ const token = () =>
         return SY.at;
       })().finally(() => (tkp = null)));
 const nap = (t) => new Promise((r) => setTimeout(r, t));
+const LIVE = new Set();
 async function api(path, o = {}, ok = []) {
+  // On a bad connection a request can hang without ever failing. Big files get more time.
+  const ms = o.body && o.body.size ? 6e4 + o.body.size / 15 : /alt=media/.test(path) ? 3e5 : 6e4;
+  let old = false;
   for (let i = 0; ; i++) {
+    if (SY.stop) throw oops('stop');
     const t = await token();
     let r;
+    const ab = new AbortController(),
+      tm = setTimeout(() => ab.abort(), ms);
+    LIVE.add(ab);
     try {
       r = await fetch(
         (o.up ? 'https://www.googleapis.com/upload/drive/v3/' : 'https://www.googleapis.com/drive/v3/') +
           path,
-        { method: o.method || 'GET', body: o.body, headers: { Authorization: 'Bearer ' + t, ...o.headers } },
+        {
+          method: o.method || 'GET',
+          body: o.body,
+          headers: { Authorization: 'Bearer ' + t, ...o.headers },
+          signal: ab.signal,
+        },
       );
+      // Take in the whole answer here, so one that breaks off halfway is asked for again
+      if (r.ok && r.status !== 204) r = new Response(await r.blob(), { status: r.status, headers: r.headers });
     } catch (e) {
+      if (SY.stop) throw oops('stop');
       if (i < 2 && navigator.onLine) {
         await nap(700 * (i + 1));
         continue;
       }
       throw oops('net');
+    } finally {
+      clearTimeout(tm);
+      LIVE.delete(ab);
     }
     if (r.ok || (ok.includes(r.status) && r.status !== 403)) return r;
     const x = await r.text().catch(() => ''),
       slow = r.status === 403 && /rateLimit|quotaExceeded/i.test(x);
     // "Slow down" is not a no: what was asked for has not happened yet
     if (ok.includes(r.status) && !slow) return r;
-    if (r.status === 401 && !i) {
+    // Once, with a fresh pass, also when the first try failed for another reason
+    if (r.status === 401 && !old) {
+      old = true;
       SY.at = '';
       continue;
     }
@@ -219,7 +256,8 @@ async function api(path, o = {}, ok = []) {
       (r.status === 429 || r.status >= 500 || slow) &&
       i < 5
     ) {
-      await nap(Math.min(16000, 600 * 2 ** i) + Math.random() * 400);
+      for (let w = Math.min(16000, 600 * 2 ** i) + Math.random() * 400; w > 0 && !SY.stop; w -= 200)
+        await nap(Math.min(w, 200));
       continue;
     }
     throw oops(

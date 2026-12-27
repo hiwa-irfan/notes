@@ -9,7 +9,7 @@ const waiting = () =>
 function syPart() {
   if (!SY.run) return null;
   const u = SY.up,
-    [did, of, t, w] = u ? [u.n, u.n + waiting() + [...u.now].filter((n) => !due(n)).length, u.t, 'Sending'] : [SY.got, SY.total, SY.t0, 'Reading'];
+    [did, of, t, w] = u ? [u.n, u.n + waiting() + [...u.now].filter((n) => !due(n)).length, u.t, u.now.size || N.some((n) => n !== cur && due(n)) ? 'Sending' : 'Updating Trash:'] : [SY.got, SY.total, SY.t0, 'Reading'];
   if (!(of > (u ? 5 : 20))) return null;
   const s = (Date.now() - t) / 1000,
     m = did > 9 && s > 5 ? ((s / did) * (of - did)) / 60 : 0,
@@ -92,8 +92,10 @@ function syState() {
 }
 let pst = 0;
 function paintSync() {
-  clearTimeout(pst);
+  // One already on its way shows the newest state too. Starting over each time would mean never, in a fast sync.
+  if (pst) return;
   pst = setTimeout(() => {
+    pst = 0;
     const [a, c, b, go, p] = syState();
     for (const id of ['dr1', 'dr2']) {
       const e = $(id);
@@ -209,27 +211,72 @@ async function useFolder(f, how) {
     fd.to = f;
     return;
   }
+  const from = SY.folder,
+    other = from && from.id !== f.id;
+  if (SY.busy) return;
+  SY.busy = true;
+  // Something to look at right away, and a way out
+  let quit = false;
+  const left = () => (how === 'leave' && !lost ? waiting() : 0),
+    say = () => {
+      const e = $('fwt'),
+        w = left();
+      if (e && w) e.textContent = `Finishing your last changes in ${from.name} first. ${w.toLocaleString('en')} left.`;
+    },
+    tick = setInterval(say, 300);
+  if (other) {
+    $('syb').innerHTML =
+      `<h3>Changing to ${esc(f.name)}</h3><p id="fwt" role="status">One moment.</p><div class="syr"><button class="b" id="fwx">Cancel</button></div>`;
+    $('fwx').onclick = (e) => {
+      e.stopPropagation();
+      e.target.disabled = true;
+      quit = true;
+      halt();
+    };
+  }
+  await pause();
+  // Until the folder has changed no other sync may start
+  SY.run = true;
+  try {
+    if (quit || !(await toFolder(f, how, lost, () => quit))) return;
+  } finally {
+    clearInterval(tick);
+    SY.busy = SY.run = SY.stop = false;
+    SY.up = null;
+    fd = null;
+    syDraw();
+    paintSync();
+  }
+  draw();
+  sync();
+}
+// False when it stays with the folder it had
+async function toFolder(f, how, lost, quit) {
   if (how === 'leave') {
-    const w = N.filter(due);
-    if (!lost && w.length && (SY.err || !navigator.onLine)) {
-      toast('Some notes have not reached Drive yet. Sync them first.');
-      return;
-    }
-    while (SY.run) await nap(100);
-    if (!lost && (N.some(due) || BIN.some((b) => !b.bs || b.kill)))
+    const no = () => {
+      if (!quit()) toast('Some notes have not reached Drive yet. Sync them first.');
+      return false;
+    };
+    if (!lost && N.some(due) && (SY.err || !navigator.onLine)) return no();
+    if (!lost && (N.some((n) => due(n) || n.back) || BIN.some((b) => !b.bs || b.kill)))
       try {
         await push();
+        // Changed in Drive at the same time: bring that in, then send again
+        if (N.some(due)) {
+          await pull();
+          await push();
+        }
       } catch (e) {
-        toast('Some notes have not reached Drive yet. Sync them first.');
-        syDraw();
-        return;
+        return no();
       }
+    if (quit() || (!lost && N.some(due))) return no();
     if (lost)
       // A copy stays on this device for 30 days, as with every note that is gone from Drive
       await tx('kv', 'readwrite', (s) => {
         for (const n of N) s.put({ ...lite(n), gone: Date.now() }, 'gone:' + n.id);
       });
-    BIN = [];
+    // Deleted ones that exist only here have no other place to wait
+    BIN = lost ? [] : BIN.filter((b) => !b.kill && !binIds(b).length);
     await saveBin();
     COL = [];
     await kvPut('cols');
@@ -243,12 +290,12 @@ async function useFolder(f, how) {
     await saveNow();
     QUIET.clear();
   } else if (SY.folder && SY.folder.id !== f.id) {
-    for (const n of N) for (const d of meds(n)) if (d.id) await blobIt(d);
-    while (SY.run) await nap(100);
+    for (const n of N) for (const d of meds(n)) if (d.id && !quit()) await blobIt(d);
+    if (quit()) return false;
     BIN = BIN.filter((b) => !b.bs && !b.kill);
     for (const n of N.concat(BIN)) {
       delete n.back;
-      for (const k of ['f', 'nf', 'fn', 'ft', 'md5', 'rv', 'od', 'sf']) n[k] = null;
+      for (const k of ['f', 'nf', 'ns', 'ck', 'fn', 'ft', 'md5', 'rv', 'od', 'sf']) n[k] = null;
       n.x = 0;
       n.sx = '';
       for (const k of ['img', 'audio']) if (n[k]) n[k] = { n: n[k].n };
@@ -263,15 +310,12 @@ async function useFolder(f, how) {
   SY.mid = null;
   SY.err = '';
   SY.first = true;
-  fd = null;
   await kvPut('folder', SY.folder);
   await kvPut('set');
   await kvPut('colsM');
   await kvPut('lockM');
   await kvPut('del');
-  syDraw();
-  draw();
-  sync();
+  return true;
 }
 $('sy').addEventListener('click', async (e) => {
   e.stopPropagation();

@@ -89,8 +89,11 @@ async function start() {
   if (h === 'trash' || h === 'cols' || VS.some((x) => x[0] === h)) view = h;
   await alStart();
   let s = await load();
-  s = unjot(s);
+  // Notes and Trash together: one without the other could be saved over what is stored
+  const bin = (await kvGet('bin').catch(() => 0)) || [];
+  s = unjot(s, bin);
   N = s;
+  BIN = bin.filter((b) => !s.some((n) => n.id === b.id));
   try {
     SY.folder = (await kvGet('folder')) || null;
     SY.auth = (await kvGet('auth')) || null;
@@ -106,7 +109,6 @@ async function start() {
     KEYS = (await kvGet('lock')) || [];
     BIO = (await kvGet('bio')) || null;
     goneWipe();
-    await loadBin();
     if (!SY.folder && BIN.some((b) => b.bin < Date.now() - MON)) {
       BIN = BIN.filter((b) => b.bin >= Date.now() - MON);
       await saveBin();

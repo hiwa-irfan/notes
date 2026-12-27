@@ -24,11 +24,18 @@ const when = (n) =>
     : `<span class="wh"><time datetime="${iso(made(n))}" title="Created ${full8(made(n))}">${dmy(made(n))}, ${clock(made(n))}</time>${SY.folder && (!navigator.onLine || SY.err) && n !== cur && due(n) ? '<span class="wt">Waiting</span>' : ''}${edited(n) ? `<time datetime="${iso(n.at)}" title="Edited ${full8(n.at)}">Edited ${ago(n.at)}${/^\d+ (min|h|day)/.test(ago(n.at)) ? ' ago' : ''}</time>` : ''}</span>`;
 const stamps = () => {
   if (!cur) return;
+  const e = $('e8'),
+    b = e.closest('.eb'),
+    h = e.offsetHeight,
+    y = b.scrollTop;
   part8(
     'e8',
     `<span>Created <time datetime="${iso(made(cur))}">${full8(made(cur))}</time></span><span>${edited(cur) ? `Edited <time datetime="${iso(cur.at)}">${full8(cur.at)}</time>` : 'Not edited since'}</span>`,
     true,
   );
+  // "Edited" can need a line of its own. Safari doesn't make up for that above what you see, so the text would move.
+  const d = e.offsetHeight - h;
+  if (d && y > 0 && b.scrollTop === y && !(window.CSS && CSS.supports('overflow-anchor', 'auto'))) b.scrollTop = y + d;
 };
 // Web addresses can be pressed in an open note. On a card they are plain text, because the card itself is the button.
 let LNK = null;

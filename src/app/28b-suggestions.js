@@ -56,7 +56,8 @@ function acAsk(x) {
 }
 function acFor(x) {
   const c = acAsk(x);
-  if (!c) return acHide();
+  // The note can have closed in the meantime
+  if (!c || (c.k === 'g' && !cur)) return acHide();
   let L,
     on = 0;
   if (c.k === 'n') {

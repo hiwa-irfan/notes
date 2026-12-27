@@ -53,6 +53,7 @@ async function sync(all = true) {
   }
   if (!navigator.onLine) return paintSync();
   const go = async () => {
+    if (SY.run) return;
     SY.run = true;
     SY.again = false;
     SY.two = 0;
@@ -65,6 +66,7 @@ async function sync(all = true) {
       }
       await catchUp();
       await token();
+      if (SY.auth.ask) await whoAmI();
       if (all || !SY.mid) await pull();
       if (KEYS.length && !(await kvGet('lockM'))) await lockSync();
       await push();
@@ -84,7 +86,7 @@ async function sync(all = true) {
             : 'Some notes were changed in two places. Both versions are kept.',
         );
     } catch (e) {
-      SY.err = e.code || 'bug';
+      SY.err = e.code === 'stop' ? '' : e.code || 'bug';
       SY.msg = e.message;
     } finally {
       SY.run = false;
@@ -100,6 +102,18 @@ async function sync(all = true) {
   };
   if (navigator.locks) await navigator.locks.request('leaves-sync', { ifAvailable: true }, (l) => l && go());
   else await go();
+}
+// End a running sync at the next safe point. What it didn't get to stays marked, so nothing is lost.
+// A request that hangs is cut off after three seconds, which is the same as losing the connection for a moment.
+function halt() {
+  SY.stop = true;
+  setTimeout(() => SY.stop && LIVE.forEach((a) => a.abort()), 3000);
+}
+async function pause() {
+  halt();
+  while (SY.run) await nap(40);
+  SY.stop = false;
+  clearTimeout(wst);
 }
 setInterval(() => {
   if (!document.hidden && SY.folder && !SY.run && !['auth', 'secret', 'other'].includes(SY.err)) sync();
