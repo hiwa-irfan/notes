@@ -136,11 +136,10 @@ async function tokenCall(p, he = helped()) {
         ? 'help'
         : /client_secret/.test(j.error_description || '') || j.error === 'invalid_client'
           ? 'secret'
-          : j.error === 'invalid_grant'
+          : // Only this answer means that the sign-in is over. Anything else can pass by itself.
+            j.error === 'invalid_grant' || (p.code && r.status < 500 && r.status !== 429)
             ? 'auth'
-            : r.status >= 500 || r.status === 429 || r.status === 408
-              ? 'net'
-              : 'auth',
+            : 'net',
       j.error_description,
     );
   return j;
@@ -170,7 +169,17 @@ const token = () =>
     : tkp ||
       (tkp = (async () => {
         if (!SY.auth || !SY.auth.rt) throw oops('auth');
-        const j = await tokenCall({ grant_type: 'refresh_token', refresh_token: SY.auth.rt });
+        const again = () => tokenCall({ grant_type: 'refresh_token', refresh_token: SY.auth.rt });
+        let j;
+        try {
+          j = await again();
+        } catch (e) {
+          // Another window of the app may have signed in again in the meantime
+          const k = e.code === 'auth' && (await kvGet('auth'));
+          if (!k || !k.rt || k.rt === SY.auth.rt || (k.cid || '') !== (SY.auth.cid || '')) throw e;
+          SY.auth = k;
+          j = await again();
+        }
         SY.at = j.access_token;
         SY.exp = Date.now() + (j.expires_in - 90) * 1000;
         if (j.refresh_token) {
@@ -197,14 +206,17 @@ async function api(path, o = {}, ok = []) {
       }
       throw oops('net');
     }
-    if (r.ok || ok.includes(r.status)) return r;
-    const x = await r.text().catch(() => '');
+    if (r.ok || (ok.includes(r.status) && r.status !== 403)) return r;
+    const x = await r.text().catch(() => ''),
+      slow = r.status === 403 && /rateLimit|quotaExceeded/i.test(x);
+    // "Slow down" is not a no: what was asked for has not happened yet
+    if (ok.includes(r.status) && !slow) return r;
     if (r.status === 401 && !i) {
       SY.at = '';
       continue;
     }
     if (
-      (r.status === 429 || r.status >= 500 || (r.status === 403 && /rateLimit|userRateLimit/i.test(x))) &&
+      (r.status === 429 || r.status >= 500 || slow) &&
       i < 5
     ) {
       await nap(Math.min(16000, 600 * 2 ** i) + Math.random() * 400);

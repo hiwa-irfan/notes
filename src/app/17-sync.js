@@ -106,7 +106,7 @@ function stampN(n, f) {
     n.od = f.id;
   } else n.x = 0;
   n.f = f.id;
-  n.nf = null;
+  n.nf = n.ns = null;
   n.fn = f.name;
   n.ft = n.t;
   n.md5 = f.md5Checksum || '';
@@ -275,6 +275,16 @@ async function pull() {
     N = N.filter((x) => x !== n);
     ch++;
   });
+  // The same notes brought in on two devices: once is enough
+  const twin = new Map();
+  for (const n of N) if (n.f && !n.lk) twin.set(n.t + '\n' + n.b.trim(), n);
+  N = N.filter((n) => {
+    if (n.id[0] !== 'i' || n.f || n.nf || n === cur || n.lk || meds(n).length || !n.b.trim()) return true;
+    const o = twin.get(n.t + '\n' + n.b.trim());
+    if (!o || !n.g.every((t) => o.g.includes(t))) return true;
+    ch++;
+    return false;
+  });
   await binPull(tf);
   for (const n of N)
     for (const k of ['img', 'audio'])
@@ -435,7 +445,7 @@ async function sendNote(n) {
     blob = new Blob([txt]),
     done = (f) => {
       n.f = f.id;
-      n.nf = null;
+      n.nf = n.ns = null;
       n.fn = f.name;
       n.ft = t;
       n.md5 = f.md5Checksum;
@@ -468,10 +478,11 @@ async function sendNote(n) {
     }
     n.f = n.nf = null;
   }
-  if (!n.nf) {
-    n.nf = await newId();
-    await saveNow();
-  }
+  // What earlier tries sent, in case one of them did arrive
+  const was = n.ns || [];
+  if (!n.nf) n.nf = await newId();
+  if (!was.includes(sx)) n.ns = [...was, sx];
+  await saveNow();
   const meta = {
       id: n.nf,
       name: fn,
@@ -489,11 +500,25 @@ async function sendNote(n) {
     // An earlier try did reach Drive, but its answer got lost. The first version there is what we sent,
     // so anything after it is someone else's and must not be covered.
     const id = n.nf,
-      f = await (await api(`files/${id}?fields=${FIE}`)).json(),
-      v = (await (await api(`files/${id}/revisions?pageSize=1000&fields=revisions(id,md5Checksum)`)).json())
+      g = await api(`files/${id}?fields=${FIE}`, {}, [404]),
+      f = g.status === 404 ? { trashed: true } : await g.json();
+    if (f.trashed) {
+      n.nf = n.ns = null;
+      if (was.includes(sx)) {
+        // It arrived, and then it was deleted in Drive. The next look at Drive takes it off this device too.
+        n.f = id;
+        n.sx = sx;
+        SY.again = true;
+        await saveNow();
+        return;
+      }
+      // Changed here since then, so it goes up as a new file
+      return sendNote(n);
+    }
+    const v = (await (await api(`files/${id}/revisions?pageSize=1000&fields=revisions(id,md5Checksum)`)).json())
         .revisions;
     n.f = id;
-    n.nf = null;
+    n.nf = n.ns = null;
     n.fn = f.name;
     if (f.name === fn) n.ft = t;
     n.md5 = v && v.length ? v[0].md5Checksum : f.md5Checksum;
@@ -542,6 +567,7 @@ async function pushMany() {
       while (used.has(x.toLowerCase())) x = base + ' ' + k++;
       used.add(x.toLowerCase());
       n._fn = x + '.md';
+      if (!(n.ns || []).includes(sig(n))) n.ns = [...(n.ns || []), sig(n)];
     }
     await saveNow();
     await pool(P, 6, async (n) => {
@@ -567,7 +593,7 @@ async function pushMany() {
         if (r.status === 409) return;
         const f = await r.json();
         n.f = f.id;
-        n.nf = null;
+        n.nf = n.ns = null;
         n.fn = f.name;
         n.ft = t;
         n.md5 = f.md5Checksum;

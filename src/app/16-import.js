@@ -63,6 +63,9 @@ async function bringIn(files) {
       );
     },
     have = new Set(N.map(key)),
+    // A file without a date gets today's, so only its words can say whether it's here already
+    words8 = (n) => hsh(n.t + '|' + n.b.trim()),
+    haveW = new Set(N.filter((n) => !n.lk && n.b.trim()).map(words8)),
     M = new Map();
   let c = 0,
     same = 0;
@@ -113,11 +116,12 @@ async function bringIn(files) {
       continue;
     }
     const k = key(m);
-    if (have.has(k)) {
+    if (have.has(k) || (!o.at && !o.made && !m.lk && m.b.trim() && haveW.has(words8(m)))) {
       same++;
       continue;
     }
     have.add(k);
+    if (!m.lk) haveW.add(words8(m));
     add.push(m);
   }
   N.push(...add);

@@ -195,6 +195,14 @@ async function fdDraw() {
   }
 }
 async function useFolder(f, how) {
+  const lost = SY.err === 'nofold';
+  if (SY.folder && SY.folder.id !== f.id && lost && N.some(real) && !how) {
+    const w = N.filter(due).length;
+    $('syb').innerHTML =
+      `<h3>The folder “${esc(SY.folder.name)}” is no longer in Drive</h3><p>${plu(N.filter(real).length, 'note')} from it ${N.filter(real).length === 1 ? 'is' : 'are'} still on this device.${w ? ` ${plu(w, 'note')} ${w === 1 ? 'has' : 'have'} changes that never reached Drive.` : ''}</p><div class="syr"><button class="${w ? 'b' : 'nw'}" data-how="leave">Take them off this device</button><button class="${w ? 'nw' : 'b'}" data-how="copy">Put them in ${esc(f.name)}</button><button class="b" data-y="bk">Cancel</button></div>`;
+    fd.to = f;
+    return;
+  }
   if (SY.folder && SY.folder.id !== f.id && N.some((n) => n.f || n.sf) && !how) {
     $('syb').innerHTML =
       `<h3>What about the ${N.filter(real).length} notes you have now?</h3><p>They stay in ${esc(SY.folder.name)} on Drive either way.</p><div class="syr"><button class="nw" data-how="leave">Leave them there</button><button class="b" data-how="copy">Copy them to ${esc(f.name)}</button><button class="b" data-y="bk">Cancel</button></div>`;
@@ -203,18 +211,35 @@ async function useFolder(f, how) {
   }
   if (how === 'leave') {
     const w = N.filter(due);
-    if (w.length && (SY.err || !navigator.onLine)) {
+    if (!lost && w.length && (SY.err || !navigator.onLine)) {
       toast('Some notes have not reached Drive yet. Sync them first.');
       return;
     }
     while (SY.run) await nap(100);
-    if (N.some(due) || BIN.some((b) => !b.bs || b.kill)) await push();
+    if (!lost && (N.some(due) || BIN.some((b) => !b.bs || b.kill)))
+      try {
+        await push();
+      } catch (e) {
+        toast('Some notes have not reached Drive yet. Sync them first.');
+        syDraw();
+        return;
+      }
+    if (lost)
+      // A copy stays on this device for 30 days, as with every note that is gone from Drive
+      await tx('kv', 'readwrite', (s) => {
+        for (const n of N) s.put({ ...lite(n), gone: Date.now() }, 'gone:' + n.id);
+      });
     BIN = [];
     await saveBin();
     COL = [];
     await kvPut('cols');
     for (const n of N) if (n.f || n.sf) QUIET.add(n.f || n.sf);
-    N = N.filter((n) => !(n.f || n.sf));
+    N = N.filter((n) => !lost && !(n.f || n.sf));
+    if (cur && !N.includes(cur)) {
+      cur = null;
+      undock();
+      $('ed').close();
+    }
     await saveNow();
     QUIET.clear();
   } else if (SY.folder && SY.folder.id !== f.id) {
@@ -352,15 +377,11 @@ $('sy').addEventListener('click', async (e) => {
     }
   } else if (y === 'now') sync();
   else if (y === 'out') {
-    const r = SY.auth.rt || SY.at;
     SY.auth = { ...SY.auth, rt: null };
     SY.at = '';
     SY.err = 'auth';
     await kvPut('auth', SY.auth);
-    fetch('https://oauth2.googleapis.com/revoke', {
-      method: 'POST',
-      body: new URLSearchParams({ token: r }),
-    }).catch(() => {});
+    // Only here. Telling Google would sign out every other device too.
     syDraw();
     paintSync();
   } else if (y === 'inst') {

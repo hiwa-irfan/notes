@@ -306,7 +306,7 @@ const load = async () => {
   }
 };
 // Another open window of the app changed something. The note being typed in here keeps the newer text.
-const SF = ['f', 'nf', 'fn', 'ft', 'md5', 'rv', 'sx', 'x', 'od', 'sf', 'ck', 'back', 'of'];
+const SF = ['f', 'nf', 'fn', 'ft', 'md5', 'rv', 'sx', 'x', 'od', 'sf', 'ck', 'back', 'of', 'ns'];
 function absorb(v) {
   const id = v.id,
     j = JSON.stringify(lite(v));
@@ -4184,11 +4184,10 @@ async function tokenCall(p, he = helped()) {
         ? 'help'
         : /client_secret/.test(j.error_description || '') || j.error === 'invalid_client'
           ? 'secret'
-          : j.error === 'invalid_grant'
+          : // Only this answer means that the sign-in is over. Anything else can pass by itself.
+            j.error === 'invalid_grant' || (p.code && r.status < 500 && r.status !== 429)
             ? 'auth'
-            : r.status >= 500 || r.status === 429 || r.status === 408
-              ? 'net'
-              : 'auth',
+            : 'net',
       j.error_description,
     );
   return j;
@@ -4218,7 +4217,17 @@ const token = () =>
     : tkp ||
       (tkp = (async () => {
         if (!SY.auth || !SY.auth.rt) throw oops('auth');
-        const j = await tokenCall({ grant_type: 'refresh_token', refresh_token: SY.auth.rt });
+        const again = () => tokenCall({ grant_type: 'refresh_token', refresh_token: SY.auth.rt });
+        let j;
+        try {
+          j = await again();
+        } catch (e) {
+          // Another window of the app may have signed in again in the meantime
+          const k = e.code === 'auth' && (await kvGet('auth'));
+          if (!k || !k.rt || k.rt === SY.auth.rt || (k.cid || '') !== (SY.auth.cid || '')) throw e;
+          SY.auth = k;
+          j = await again();
+        }
         SY.at = j.access_token;
         SY.exp = Date.now() + (j.expires_in - 90) * 1000;
         if (j.refresh_token) {
@@ -4245,14 +4254,17 @@ async function api(path, o = {}, ok = []) {
       }
       throw oops('net');
     }
-    if (r.ok || ok.includes(r.status)) return r;
-    const x = await r.text().catch(() => '');
+    if (r.ok || (ok.includes(r.status) && r.status !== 403)) return r;
+    const x = await r.text().catch(() => ''),
+      slow = r.status === 403 && /rateLimit|quotaExceeded/i.test(x);
+    // "Slow down" is not a no: what was asked for has not happened yet
+    if (ok.includes(r.status) && !slow) return r;
     if (r.status === 401 && !i) {
       SY.at = '';
       continue;
     }
     if (
-      (r.status === 429 || r.status >= 500 || (r.status === 403 && /rateLimit|userRateLimit/i.test(x))) &&
+      (r.status === 429 || r.status >= 500 || slow) &&
       i < 5
     ) {
       await nap(Math.min(16000, 600 * 2 ** i) + Math.random() * 400);
@@ -4424,6 +4436,9 @@ async function bringIn(files) {
       );
     },
     have = new Set(N.map(key)),
+    // A file without a date gets today's, so only its words can say whether it's here already
+    words8 = (n) => hsh(n.t + '|' + n.b.trim()),
+    haveW = new Set(N.filter((n) => !n.lk && n.b.trim()).map(words8)),
     M = new Map();
   let c = 0,
     same = 0;
@@ -4474,11 +4489,12 @@ async function bringIn(files) {
       continue;
     }
     const k = key(m);
-    if (have.has(k)) {
+    if (have.has(k) || (!o.at && !o.made && !m.lk && m.b.trim() && haveW.has(words8(m)))) {
       same++;
       continue;
     }
     have.add(k);
+    if (!m.lk) haveW.add(words8(m));
     add.push(m);
   }
   N.push(...add);
@@ -4671,7 +4687,7 @@ function stampN(n, f) {
     n.od = f.id;
   } else n.x = 0;
   n.f = f.id;
-  n.nf = null;
+  n.nf = n.ns = null;
   n.fn = f.name;
   n.ft = n.t;
   n.md5 = f.md5Checksum || '';
@@ -4840,6 +4856,16 @@ async function pull() {
     N = N.filter((x) => x !== n);
     ch++;
   });
+  // The same notes brought in on two devices: once is enough
+  const twin = new Map();
+  for (const n of N) if (n.f && !n.lk) twin.set(n.t + '\n' + n.b.trim(), n);
+  N = N.filter((n) => {
+    if (n.id[0] !== 'i' || n.f || n.nf || n === cur || n.lk || meds(n).length || !n.b.trim()) return true;
+    const o = twin.get(n.t + '\n' + n.b.trim());
+    if (!o || !n.g.every((t) => o.g.includes(t))) return true;
+    ch++;
+    return false;
+  });
   await binPull(tf);
   for (const n of N)
     for (const k of ['img', 'audio'])
@@ -5000,7 +5026,7 @@ async function sendNote(n) {
     blob = new Blob([txt]),
     done = (f) => {
       n.f = f.id;
-      n.nf = null;
+      n.nf = n.ns = null;
       n.fn = f.name;
       n.ft = t;
       n.md5 = f.md5Checksum;
@@ -5033,10 +5059,11 @@ async function sendNote(n) {
     }
     n.f = n.nf = null;
   }
-  if (!n.nf) {
-    n.nf = await newId();
-    await saveNow();
-  }
+  // What earlier tries sent, in case one of them did arrive
+  const was = n.ns || [];
+  if (!n.nf) n.nf = await newId();
+  if (!was.includes(sx)) n.ns = [...was, sx];
+  await saveNow();
   const meta = {
       id: n.nf,
       name: fn,
@@ -5054,11 +5081,25 @@ async function sendNote(n) {
     // An earlier try did reach Drive, but its answer got lost. The first version there is what we sent,
     // so anything after it is someone else's and must not be covered.
     const id = n.nf,
-      f = await (await api(`files/${id}?fields=${FIE}`)).json(),
-      v = (await (await api(`files/${id}/revisions?pageSize=1000&fields=revisions(id,md5Checksum)`)).json())
+      g = await api(`files/${id}?fields=${FIE}`, {}, [404]),
+      f = g.status === 404 ? { trashed: true } : await g.json();
+    if (f.trashed) {
+      n.nf = n.ns = null;
+      if (was.includes(sx)) {
+        // It arrived, and then it was deleted in Drive. The next look at Drive takes it off this device too.
+        n.f = id;
+        n.sx = sx;
+        SY.again = true;
+        await saveNow();
+        return;
+      }
+      // Changed here since then, so it goes up as a new file
+      return sendNote(n);
+    }
+    const v = (await (await api(`files/${id}/revisions?pageSize=1000&fields=revisions(id,md5Checksum)`)).json())
         .revisions;
     n.f = id;
-    n.nf = null;
+    n.nf = n.ns = null;
     n.fn = f.name;
     if (f.name === fn) n.ft = t;
     n.md5 = v && v.length ? v[0].md5Checksum : f.md5Checksum;
@@ -5107,6 +5148,7 @@ async function pushMany() {
       while (used.has(x.toLowerCase())) x = base + ' ' + k++;
       used.add(x.toLowerCase());
       n._fn = x + '.md';
+      if (!(n.ns || []).includes(sig(n))) n.ns = [...(n.ns || []), sig(n)];
     }
     await saveNow();
     await pool(P, 6, async (n) => {
@@ -5132,7 +5174,7 @@ async function pushMany() {
         if (r.status === 409) return;
         const f = await r.json();
         n.f = f.id;
-        n.nf = null;
+        n.nf = n.ns = null;
         n.fn = f.name;
         n.ft = t;
         n.md5 = f.md5Checksum;
@@ -5372,6 +5414,12 @@ async function toBin(L, say = true) {
   draw();
   if (say) toast(L.length === 1 ? 'Moved to Trash' : `${L.length} notes moved to Trash`, () => fromBin(L));
   for (const n of L) if (n.img instanceof Blob || n.audio instanceof Blob) await adopt(n).catch(() => {});
+  // Into Trash and out of the notes in one go, so closing the app now can't bring them back
+  await sv;
+  await tx(['notes', 'kv'], 'readwrite', (s, k) => {
+    k.put(BIN.map(lite), 'bin');
+    L.forEach((n) => s.delete(n.id));
+  }).catch(() => {});
   await saveBin();
   await saveNow();
   wantSync();
@@ -11903,6 +11951,14 @@ async function fdDraw() {
   }
 }
 async function useFolder(f, how) {
+  const lost = SY.err === 'nofold';
+  if (SY.folder && SY.folder.id !== f.id && lost && N.some(real) && !how) {
+    const w = N.filter(due).length;
+    $('syb').innerHTML =
+      `<h3>The folder “${esc(SY.folder.name)}” is no longer in Drive</h3><p>${plu(N.filter(real).length, 'note')} from it ${N.filter(real).length === 1 ? 'is' : 'are'} still on this device.${w ? ` ${plu(w, 'note')} ${w === 1 ? 'has' : 'have'} changes that never reached Drive.` : ''}</p><div class="syr"><button class="${w ? 'b' : 'nw'}" data-how="leave">Take them off this device</button><button class="${w ? 'nw' : 'b'}" data-how="copy">Put them in ${esc(f.name)}</button><button class="b" data-y="bk">Cancel</button></div>`;
+    fd.to = f;
+    return;
+  }
   if (SY.folder && SY.folder.id !== f.id && N.some((n) => n.f || n.sf) && !how) {
     $('syb').innerHTML =
       `<h3>What about the ${N.filter(real).length} notes you have now?</h3><p>They stay in ${esc(SY.folder.name)} on Drive either way.</p><div class="syr"><button class="nw" data-how="leave">Leave them there</button><button class="b" data-how="copy">Copy them to ${esc(f.name)}</button><button class="b" data-y="bk">Cancel</button></div>`;
@@ -11911,18 +11967,35 @@ async function useFolder(f, how) {
   }
   if (how === 'leave') {
     const w = N.filter(due);
-    if (w.length && (SY.err || !navigator.onLine)) {
+    if (!lost && w.length && (SY.err || !navigator.onLine)) {
       toast('Some notes have not reached Drive yet. Sync them first.');
       return;
     }
     while (SY.run) await nap(100);
-    if (N.some(due) || BIN.some((b) => !b.bs || b.kill)) await push();
+    if (!lost && (N.some(due) || BIN.some((b) => !b.bs || b.kill)))
+      try {
+        await push();
+      } catch (e) {
+        toast('Some notes have not reached Drive yet. Sync them first.');
+        syDraw();
+        return;
+      }
+    if (lost)
+      // A copy stays on this device for 30 days, as with every note that is gone from Drive
+      await tx('kv', 'readwrite', (s) => {
+        for (const n of N) s.put({ ...lite(n), gone: Date.now() }, 'gone:' + n.id);
+      });
     BIN = [];
     await saveBin();
     COL = [];
     await kvPut('cols');
     for (const n of N) if (n.f || n.sf) QUIET.add(n.f || n.sf);
-    N = N.filter((n) => !(n.f || n.sf));
+    N = N.filter((n) => !lost && !(n.f || n.sf));
+    if (cur && !N.includes(cur)) {
+      cur = null;
+      undock();
+      $('ed').close();
+    }
     await saveNow();
     QUIET.clear();
   } else if (SY.folder && SY.folder.id !== f.id) {
@@ -12060,15 +12133,11 @@ $('sy').addEventListener('click', async (e) => {
     }
   } else if (y === 'now') sync();
   else if (y === 'out') {
-    const r = SY.auth.rt || SY.at;
     SY.auth = { ...SY.auth, rt: null };
     SY.at = '';
     SY.err = 'auth';
     await kvPut('auth', SY.auth);
-    fetch('https://oauth2.googleapis.com/revoke', {
-      method: 'POST',
-      body: new URLSearchParams({ token: r }),
-    }).catch(() => {});
+    // Only here. Telling Google would sign out every other device too.
     syDraw();
     paintSync();
   } else if (y === 'inst') {

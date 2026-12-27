@@ -42,6 +42,12 @@ async function toBin(L, say = true) {
   draw();
   if (say) toast(L.length === 1 ? 'Moved to Trash' : `${L.length} notes moved to Trash`, () => fromBin(L));
   for (const n of L) if (n.img instanceof Blob || n.audio instanceof Blob) await adopt(n).catch(() => {});
+  // Into Trash and out of the notes in one go, so closing the app now can't bring them back
+  await sv;
+  await tx(['notes', 'kv'], 'readwrite', (s, k) => {
+    k.put(BIN.map(lite), 'bin');
+    L.forEach((n) => s.delete(n.id));
+  }).catch(() => {});
   await saveBin();
   await saveNow();
   wantSync();

@@ -253,7 +253,7 @@ const load = async () => {
   }
 };
 // Another open window of the app changed something. The note being typed in here keeps the newer text.
-const SF = ['f', 'nf', 'fn', 'ft', 'md5', 'rv', 'sx', 'x', 'od', 'sf', 'ck', 'back', 'of'];
+const SF = ['f', 'nf', 'fn', 'ft', 'md5', 'rv', 'sx', 'x', 'od', 'sf', 'ck', 'back', 'of', 'ns'];
 function absorb(v) {
   const id = v.id,
     j = JSON.stringify(lite(v));
