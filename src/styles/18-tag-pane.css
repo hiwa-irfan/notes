@@ -96,6 +96,8 @@
 }
 .tf8 .ic {
   position: relative;
+  /* Safari makes the invisible menu inside as wide as its longest choice */
+  overflow: hidden;
   justify-content: center;
   width: 32px;
   height: 34px;
@@ -114,6 +116,8 @@
   position: absolute;
   inset: 0;
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   height: 100%;
   opacity: 0;
   cursor: pointer;

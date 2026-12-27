@@ -9,7 +9,9 @@ nav {
   position: sticky;
   top: 0;
   height: 100vh;
-  overflow-y: auto;
+  /* Up and down only: it must never slide sideways under a finger */
+  overflow: hidden auto;
+  touch-action: pan-y pinch-zoom;
 }
 nav h1 {
   font: 600 16px/1 var(--ui);
@@ -1198,7 +1200,8 @@ button.chip {
   min-height: 0 !important;
 }
 #ms {
-  overflow-y: auto;
+  overflow: hidden auto;
+  touch-action: pan-y pinch-zoom;
   background: var(--card);
   border-radius: var(--r);
   box-shadow: 0 0 0 1px var(--edge);

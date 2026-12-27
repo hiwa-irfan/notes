@@ -83,6 +83,17 @@ Press **Write**, then **Handwriting**. Inside a note, the **Handwriting** button
 
 Your Google Drive reads the handwriting, which needs internet. Without it, the text is added when you're back online. Neat writing in the Latin alphabet works best, so check the result. For better results, add an AI key.
 
+While you write with a pen, the other hand helps:
+
+| Do this | To |
+|---|---|
+| Tap with two fingers | Undo |
+| Tap with three fingers | Redo |
+| Double-tap with one finger | Switch to the eraser and back |
+| Drag with one finger | Scroll |
+
+On an iPad that supports it, holding the Pencil just above the page shows where it will write. The double tap and squeeze on the Pencil itself don't work here, because Apple only gives those to apps from the App Store.
+
 **Another way on iPad:** Apple's Scribble turns what you write with the Pencil into typed text straight away, in any text box, for the languages Apple supports. Just write in a normal note.
 
 ## Write it out with AI

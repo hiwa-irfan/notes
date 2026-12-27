@@ -6748,7 +6748,9 @@ const INKC = ['#16181d', '#1f4fd1', '#c2352b', '#1c7a45'],
   isInk = (d) => !!d && !(d instanceof Blob) && /^Handwriting .*\.png$/.test(d.n),
   ink = $('ink'),
   kc = $('kc'),
-  kl = $('kl');
+  kl = $('kl'),
+  GC = kc.getContext('2d', { alpha: false }),
+  GL = kl.getContext('2d');
 const K = {
   S: [], // strokes: { c: colour, m: marker or not, s: size, p: [x, y, pressure, ...], b: box around it }
   from: [], // the strokes that were there when the page was opened
@@ -6784,12 +6786,76 @@ const boxOf = (s) => {
   }
   return b;
 };
-function inkStroke(g, s, flat) {
+/* The line of a pen. Its place and its thickness are evened out, so a shaky hand or jumpy pressure leaves no steps.
+   Corners stay sharp. t remembers how far a line has been drawn, so a long one only gets its new part added.
+   Without "end" it stops where the line can no longer change. */
+function inkLine(g, s, t, end) {
   const p = s.p,
     n = p.length / 3,
-    wide = (q) => s.s * (0.45 + 1.1 * q);
+    wide = (q) => s.s * (0.45 + 1.1 * q),
+    even = (i) => {
+      const a = i * 3,
+        x = p[a],
+        y = p[a + 1];
+      if (!i || i === n - 1) return [x, y];
+      const ax = x - p[a - 3],
+        ay = y - p[a - 2],
+        bx = p[a + 3] - x,
+        by = p[a + 4] - y,
+        // Straight parts are evened out most, tight little loops hardly, and corners not at all
+        k = (ax * bx + ay * by) / (Math.hypot(ax, ay) * Math.hypot(bx, by) || 1),
+        f = Math.max(0, Math.min(1, (k - 0.6) / 0.35)) / 4;
+      return [x + (bx - ax) * f, y + (by - ay) * f];
+    };
+  if (!t.i) Object.assign(t, { i: 1, x: p[0], y: p[1], q: p[2], w: wide(p[2]) });
+  let on = 0;
+  const go = (x, y, w) => {
+    // A new piece only when the thickness really changes, and by too little to see
+    if (on && Math.abs(on - w) < 0.05) return;
+    if (on) g.stroke();
+    g.lineWidth = on = w;
+    g.beginPath();
+    g.moveTo(x, y);
+  };
+  for (const to = end ? n - 1 : n - 3; t.i <= to; t.i++) {
+    const i = t.i,
+      a = i * 3,
+      [cx, cy] = even(i),
+      nx = i < n - 1 ? even(i + 1) : [cx, cy],
+      X = (cx + nx[0]) / 2,
+      Y = (cy + nx[1]) / 2;
+    t.q += (p[a + 2] - t.q) * (1 - Math.exp(-Math.hypot(p[a] - p[a - 3], p[a + 1] - p[a - 2]) / 7));
+    const w = wide(t.q),
+      m = Math.min(16, Math.max(1, Math.ceil(Math.abs(w - t.w) / 0.1)));
+    let { x, y } = t;
+    for (let k = 0; k < m; k++) {
+      const u = k / m,
+        v = (k + 1) / m,
+        e = 1 - v,
+        x2 = e * e * t.x + 2 * e * v * cx + v * v * X,
+        y2 = e * e * t.y + 2 * e * v * cy + v * v * Y;
+      go(x, y, t.w + ((w - t.w) * (k + 0.5)) / m);
+      g.quadraticCurveTo(
+        x + ((1 - u) * (cx - t.x) + u * (X - cx)) / m,
+        y + ((1 - u) * (cy - t.y) + u * (Y - cy)) / m,
+        x2,
+        y2,
+      );
+      x = x2;
+      y = y2;
+    }
+    Object.assign(t, { x: X, y: Y, w });
+  }
+  if (on) g.stroke();
+}
+const inkColor = (g, s, flat) => {
   g.lineCap = g.lineJoin = 'round';
   g.strokeStyle = g.fillStyle = flat || (s.m ? INKM : INKC)[s.c];
+};
+function inkStroke(g, s, flat) {
+  const p = s.p,
+    n = p.length / 3;
+  inkColor(g, s, flat);
   if (s.m) {
     g.globalAlpha = 0.55;
     g.lineWidth = s.s * 6;
@@ -6803,29 +6869,11 @@ function inkStroke(g, s, flat) {
     }
     g.stroke();
     g.globalAlpha = 1;
-    return;
-  }
-  if (n === 1) {
+  } else if (n === 1) {
     g.beginPath();
-    g.arc(p[0], p[1], Math.max(1.1, wide(p[2]) * 0.7), 0, 7);
+    g.arc(p[0], p[1], Math.max(1.1, s.s * (0.45 + 1.1 * p[2]) * 0.7), 0, 7);
     g.fill();
-    return;
-  }
-  let x = p[0],
-    y = p[1];
-  for (let i = 1; i < n; i++) {
-    const a = i * 3,
-      last = i === n - 1,
-      X = last ? p[a] : (p[a] + p[a + 3]) / 2,
-      Y = last ? p[a + 1] : (p[a + 1] + p[a + 4]) / 2;
-    g.lineWidth = wide((p[a + 2] + p[a - 1]) / 2);
-    g.beginPath();
-    g.moveTo(x, y);
-    g.quadraticCurveTo(p[a], p[a + 1], X, Y);
-    g.stroke();
-    x = X;
-    y = Y;
-  }
+  } else inkLine(g, s, {}, true);
 }
 const inkAll = (g, S, flat) => {
   for (const s of S) if (s.m) inkStroke(g, s, flat);
@@ -6862,7 +6910,7 @@ const wipe = (b) => {
 };
 function inkView() {
   const z = K.k * dpr(),
-    g = kc.getContext('2d'),
+    g = GC,
     W = kc.width,
     H = kc.height;
   K.top = Math.max(0, Math.min(K.top, inkMax()));
@@ -6876,16 +6924,45 @@ function inkView() {
   }
   for (let i = Math.floor(K.top / STRIP); (i * STRIP - K.top) * z < H; i++)
     g.drawImage(strip(i), 0, Math.round((i * STRIP - K.top) * z));
+  if (K.live) K.live.t = {};
   inkLive();
 }
+// The line being written. The part that is settled goes on the page at once. Only its last bit is drawn again each time.
 function inkLive() {
   const z = K.k * dpr(),
-    g = kl.getContext('2d');
-  g.setTransform(1, 0, 0, 1, 0, 0);
-  g.clearRect(0, 0, kl.width, kl.height);
-  if (!K.live || K.live.rub) return;
-  g.setTransform(z, 0, 0, z, 0, -K.top * z);
-  inkStroke(g, K.live);
+    l = K.live,
+    d = K.wet;
+  if (d) {
+    GL.setTransform(1, 0, 0, 1, 0, 0);
+    GL.clearRect(d[0], d[1], d[2], d[3]);
+    K.wet = null;
+  }
+  if (!l || l.rub || !l.p.length) return;
+  let e = l;
+  if (!l.m) {
+    if (l.p.length > 6) {
+      GC.setTransform(z, 0, 0, z, 0, -K.top * z);
+      inkColor(GC, l);
+      inkLine(GC, l, l.t);
+    }
+    // Up to where the pen is now, and a touch further when the browser can tell where it goes
+    e = { ...l, p: l.p.slice(Math.max(0, ((l.t.i || 1) - 1) * 3)) };
+  } else e = { ...l, p: [...l.p] };
+  const n = e.p.length;
+  for (const q of [l.now, ...(l.next || [])])
+    if (q && Math.hypot(q[0] - e.p[e.p.length - 3], q[1] - e.p[e.p.length - 2]) > 0.1) e.p.push(...q);
+  GL.setTransform(z, 0, 0, z, 0, -K.top * z);
+  if (l.t.i > 1 && n > 3) {
+    inkColor(GL, l);
+    inkLine(GL, e, { ...l.t, i: 1 }, true);
+  } else inkStroke(GL, e);
+  const b = boxOf(e);
+  K.wet = [
+    Math.floor(b[0] * z) - 3,
+    Math.floor((b[1] - K.top) * z) - 3,
+    Math.ceil((b[2] - b[0]) * z) + 7,
+    Math.ceil((b[3] - b[1]) * z) + 7,
+  ];
 }
 const inkPaint = (all) => {
   K.all = K.all || all;
@@ -6902,20 +6979,25 @@ function inkSize() {
   const b = $('kp').getBoundingClientRect();
   K.k = Math.min(1.25, b.width / K.w);
   const w = Math.round(K.w * K.k),
-    h = Math.round(b.height);
+    h = Math.round(b.height),
+    x = Math.round((b.width - w) / 2);
   for (const c of [kc, kl]) {
+    // On whole pixels, or every line would be a little blurred
+    c.style.left = x + 'px';
     c.style.width = w + 'px';
     c.style.height = h + 'px';
     c.width = w * dpr();
     c.height = h * dpr();
   }
+  K.r = kl.getBoundingClientRect();
+  K.wet = null;
   K.L.clear();
   inkView();
 }
 addEventListener('resize', inkSize);
 /* Pen, finger and mouse */
 const at = (e) => {
-  const r = kl.getBoundingClientRect();
+  const r = K.r;
   return [(e.clientX - r.left) / K.k, (e.clientY - r.top) / K.k + K.top];
 };
 function rub(x, y) {
@@ -6957,15 +7039,16 @@ const put = (e) => {
   }
   const X = Math.max(0, Math.min(K.w, x)),
     Y = Math.max(0, Math.min(INKH, y));
-  if (n && Math.hypot(X - p[n - 3], Y - p[n - 2]) < 0.7) return;
   // Only a pen feels how hard it is pressed
-  p.push(X, Y, e.pointerType === 'pen' && e.pressure ? Math.min(1, e.pressure) : 0.5);
+  s.now = [X, Y, e.pointerType === 'pen' && e.pressure ? Math.min(1, e.pressure) : 0.5];
+  if (!n || Math.hypot(X - p[n - 3], Y - p[n - 2]) >= 0.8) p.push(...s.now);
 };
 kl.addEventListener('pointerdown', (e) => {
   if (e.pointerType === 'mouse' && e.button) return;
   e.preventDefault();
   $('kmo').hidden = true;
-  $('kp').focus({ preventScroll: true });
+  if (document.activeElement !== $('kp')) $('kp').focus({ preventScroll: true });
+  K.r = kl.getBoundingClientRect();
   const pen = e.pointerType === 'pen',
     touch = e.pointerType === 'touch';
   if (pen && K.finger && ls('leaves-pen') !== '1') {
@@ -6973,17 +7056,33 @@ kl.addEventListener('pointerdown', (e) => {
     ls('leaves-pen', '1');
     K.finger = false;
     inkBar();
+    inkSay('Double-tap with a finger for the eraser');
+    clearTimeout(K.say);
+    K.say = setTimeout(() => $('ksay').classList.remove('on'), 4000);
   }
   if (touch) {
-    if ((K.live && K.live.pen) || Date.now() - K.penAt < 400) return;
+    // The side of a hand, or anything just after the pen, is not a finger that wants to scroll
+    if ((K.live && K.live.pen) || Date.now() - K.penAt < 300 || Math.max(e.width, e.height) > 70) return;
     K.T.set(e.pointerId, e.clientY);
+    if (K.T.size === 1) {
+      K.far = 0;
+      K.go8 = false;
+      K.tap = { at: Date.now(), n: 0, x: e.clientX, y: e.clientY, far: 0 };
+      K.tp = new Map();
+    }
+    K.tp.set(e.pointerId, [e.clientX, e.clientY]);
+    K.tap.n = Math.max(K.tap.n, K.T.size);
     if (!K.finger || K.T.size > 1) {
       if (K.live) inkDrop();
       K.v = 0;
       return;
     }
   }
-  if (pen) K.T.clear();
+  if (pen) {
+    K.T.clear();
+    K.tap1 = null;
+  }
+  inkHover();
   if (K.live) inkUp();
   try {
     kl.setPointerCapture(e.pointerId);
@@ -6996,24 +7095,90 @@ kl.addEventListener('pointerdown', (e) => {
     m: K.tool === 'mark' ? 1 : 0,
     s: INKS[K.z],
     p: [],
+    t: {},
     rub: er ? [] : null,
   };
   put(e);
   inkPaint();
 });
 kl.addEventListener('pointermove', (e) => {
+  const o = K.T.has(e.pointerId) && K.tp.get(e.pointerId);
+  if (o) K.tap.far = Math.max(K.tap.far, Math.hypot(e.clientX - o[0], e.clientY - o[1]));
+  if (!K.live && e.pointerType === 'pen') return inkHover(e);
   if (K.live && e.pointerId === K.live.id) {
     const E = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
     for (const x of E.length ? E : [e]) put(x);
-    if (!K.live.rub) inkPaint();
+    if (K.live.rub) return;
+    K.live.next =
+      K.live.pen && e.getPredictedEvents
+        ? e
+            .getPredictedEvents()
+            .slice(0, 2)
+            .map((x) => [...at(x), K.live.now[2]])
+        : null;
+    inkPaint();
   } else if (K.T.has(e.pointerId)) {
     const d = (K.T.get(e.pointerId) - e.clientY) / K.T.size;
     K.T.set(e.pointerId, e.clientY);
+    // A resting hand moves a little. That is not scrolling yet.
+    K.far += d;
+    if (!K.go8 && Math.abs(K.far) < 7) return;
+    K.go8 = true;
     K.top += d / K.k;
     K.v = K.v * 0.5 + d * 0.5;
     inkPaint(true);
   }
 });
+/* Safari keeps the double tap and squeeze of the Pencil itself for apps from the App Store.
+   So the other hand does it: two fingers undo, three redo, and a double tap with one finger is the eraser and back. */
+function inkSay(t) {
+  const e = $('ksay');
+  e.textContent = t;
+  e.classList.add('on');
+  clearTimeout(K.say);
+  K.say = setTimeout(() => e.classList.remove('on'), 900);
+}
+function inkTap(t) {
+  const now = Date.now();
+  if (now - t.at > 300 || t.far > 12) return false;
+  if (t.n === 2 || t.n === 3) {
+    const back = t.n === 2;
+    if ((back ? K.H : K.F).length) {
+      inkStep(back);
+      inkSay(back ? 'Undo' : 'Redo');
+    }
+    return true;
+  }
+  if (t.n !== 1 || K.finger) return false;
+  const l = K.tap1;
+  if (l && now - l.at < 400 && Math.hypot(t.x - l.x, t.y - l.y) < 40) {
+    K.tap1 = null;
+    if (K.tool === 'rub') K.tool = K.was || 'pen';
+    else {
+      K.was = K.tool;
+      K.tool = 'rub';
+    }
+    inkBar();
+    inkSay({ pen: 'Pen', mark: 'Marker', rub: 'Eraser' }[K.tool]);
+  } else K.tap1 = { at: now, x: t.x, y: t.y };
+  return true;
+}
+// A pen held just above the page shows where it will write, how thick, or what the eraser covers
+function inkHover(e) {
+  const h = $('kh'),
+    on = e && e.pointerType === 'pen' && !e.buttons && !K.live;
+  if (h.hidden === !on && !on) return;
+  h.hidden = !on;
+  if (!on) return;
+  const r = $('kp').getBoundingClientRect(),
+    b = K.tool === 'rub',
+    w = b ? 18 : Math.max(4, INKS[K.z] * K.k * (K.tool === 'mark' ? 6 : 1));
+  h.className = b ? 'rub' : '';
+  h.style.setProperty('--w', w + 'px');
+  h.style.setProperty('--hc', b ? 'transparent' : (K.tool === 'mark' ? INKM : INKC)[K.c]);
+  h.style.transform = `translate(${e.clientX - r.left - w / 2}px, ${e.clientY - r.top - w / 2}px)`;
+}
+for (const t of ['pointerleave', 'pointerout']) kl.addEventListener(t, () => inkHover());
 const inkDrop = () => {
   // A second finger came down: this was a scroll, not a line
   const l = K.live;
@@ -7033,6 +7198,10 @@ function inkUp() {
     return;
   }
   if (!l.p.length) return;
+  const q = l.now,
+    n = l.p.length;
+  // Where the pen really left the page
+  if (q && Math.hypot(q[0] - l.p[n - 3], q[1] - l.p[n - 2]) > 0.2) l.p.push(...q);
   const s = { c: l.c, m: l.m, s: l.s, p: l.p };
   s.b = boxOf(s);
   K.S.push(s);
@@ -7041,12 +7210,22 @@ function inkUp() {
     for (let i = Math.floor(s.b[1] / STRIP); i <= Math.floor(s.b[3] / STRIP); i++)
       if (K.L.has(i)) inkStroke(K.L.get(i).getContext('2d'), s);
   inkDid({ add: s });
-  inkPaint(true);
+  if (s.m || K.all) return inkPaint(true);
+  // The page has all of it but the end, so there is no need to draw the whole page again
+  const z = K.k * dpr();
+  GC.setTransform(z, 0, 0, z, 0, -K.top * z);
+  if (l.t.i) {
+    inkColor(GC, s);
+    inkLine(GC, s, l.t, true);
+  } else inkStroke(GC, s);
+  inkPaint();
 }
 for (const t of ['pointerup', 'pointercancel'])
   kl.addEventListener(t, (e) => {
+    const had = K.T.delete(e.pointerId);
     if (K.live && e.pointerId === K.live.id) t === 'pointercancel' && !K.live.pen ? inkDrop() : inkUp();
-    else if (K.T.delete(e.pointerId) && !K.T.size && Math.abs(K.v) > 2 && !calm.matches) {
+    else if (had && !K.T.size && t === 'pointerup' && inkTap(K.tap)) return;
+    else if (had && !K.T.size && Math.abs(K.v) > 2 && !calm.matches) {
       const glide = () => {
         if (K.T.size || K.live || !ink.open || Math.abs(K.v) < 0.4) return;
         K.top += K.v / K.k;
@@ -7071,10 +7250,17 @@ kl.addEventListener(
   { passive: false },
 );
 /* Undo */
+function inkUndo() {
+  const [u, r] = $('ku').children;
+  if (!K.H.length === u.disabled && !K.F.length === r.disabled) return;
+  if ([u, r].includes(document.activeElement)) $('kp').focus({ preventScroll: true });
+  u.disabled = !K.H.length;
+  r.disabled = !K.F.length;
+}
 function inkDid(a) {
   K.H.push(a);
   K.F = [];
-  inkBar();
+  inkUndo();
   inkKeep();
 }
 function inkStep(back) {
@@ -7093,15 +7279,15 @@ function inkStep(back) {
   }
   K.L.clear();
   inkPaint(true);
-  inkBar();
+  inkUndo();
   inkKeep();
 }
 /* The strokes as text, and back */
-const inkPack = (S, w) =>
-    JSON.stringify({
-      v: 1,
-      w,
-      s: S.map((s) => {
+// A finished stroke never changes, so its text is made once
+const INKT = new WeakMap(),
+  inkPack = (S, w) =>
+    `{"v":1,"w":${JSON.stringify(w)},"s":[${S.map((s) => {
+        if (INKT.has(s)) return INKT.get(s);
         const o = [];
         let x = 0,
           y = 0;
@@ -7112,9 +7298,10 @@ const inkPack = (S, w) =>
           x = X;
           y = Y;
         }
-        return [s.c, s.m, s.s, o];
-      }),
-    }),
+        const t = JSON.stringify([s.c, s.m, s.s, o]);
+        INKT.set(s, t);
+        return t;
+      }).join(',')}]}`,
   inkUnpack = (t) => {
     const j = JSON.parse(t),
       num = (v, a, b) => Math.max(a, Math.min(b, +v || 0)),
@@ -7195,7 +7382,7 @@ function inkBar() {
       ([k, l]) =>
         `<button role="menuitemcheckbox" data-km="${k}" aria-checked="${K[k]}"><span>${K[k] ? ico('check8') : ''}</span>${l}</button>`,
     )
-    .join('');
+    .join('') + '<p>Tap with two fingers to undo, with three to redo.<br />When you write with a pen, double-tap with a finger for the eraser and back.</p>';
   // The pressed button was just redrawn, so the keyboard needs a new place to be
   if (had) $('kp').focus({ preventScroll: true });
 }
@@ -7323,7 +7510,9 @@ function inkKeep(now) {
       j: inkPack(K.S, K.w),
       at: Date.now(),
     });
-  now ? go() : (K.w8 = setTimeout(go, 700));
+  // Not in the middle of a line, that would make the pen hesitate
+  const wait = () => (K.live && ink.open ? (K.w8 = setTimeout(wait, 250)) : go());
+  now ? go() : (K.w8 = setTimeout(wait, 700));
 }
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && ink.open && K.H.length && !K.busy) inkKeep(true);
