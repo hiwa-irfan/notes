@@ -517,8 +517,8 @@ function ambience() {
       bed.gain.value = 0.05;
       s.connect(f('highpass', 700)).connect(f('lowpass', 5200)).connect(bed).connect(g);
     } else {
-      bed.gain.value = 0.55;
-      s.connect(f('lowpass', 150)).connect(f('lowpass', 260)).connect(bed).connect(g);
+      bed.gain.value = 0.2;
+      s.connect(f('lowpass', 420)).connect(f('lowpass', 800)).connect(bed).connect(g);
     }
     g.gain.setValueAtTime(0, c.currentTime);
     g.gain.linearRampToValueAtTime(1, c.currentTime + 2);
