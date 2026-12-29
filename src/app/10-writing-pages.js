@@ -177,6 +177,8 @@ function place(now) {
     Z.sc = zs.scrollTop;
     Z.x = x;
     Z.y = y - zs.scrollTop;
+    Z.gx = x;
+    Z.gy = y;
     if (calm.matches) Z.s = 1;
     light();
     if (!calm.matches) run();
@@ -189,31 +191,26 @@ const light = () => {
   s.setProperty('--lx', Z.x.toFixed(1) + 'px');
   s.setProperty('--ly', (Z.y - 9).toFixed(1) + 'px');
   s.setProperty('--ls', Z.s.toFixed(3));
-  const lw = parseFloat(s.getPropertyValue('--lw')) || 500,
-    lt = parseFloat(s.getPropertyValue('--lt')) || 400,
-    H = zs.clientHeight,
-    // On a dark page the letters near the line are brightest. On a light page the paper itself shows the lamp.
-    c = Z.day ? H : Z.y + 75;
-  s.setProperty('--gh', Math.max(60, (H - Z.y) * 0.8).toFixed(1) + 'px');
+  const lt = parseFloat(s.getPropertyValue('--lt')) || 400,
+    // The middle of the light lies a little above the line, where the beam opens
+    c = Z.y - 26;
   s.setProperty('--lc', c.toFixed(1) + 'px');
-  s.setProperty('--lh', ((Z.day ? H - Z.y + lt * 1.5 : lt * 1.25) * Z.s).toFixed(1) + 'px');
-  s.setProperty(
-    '--an',
-    (
-      (Math.atan2(lw * 0.62 * Math.min(1.3, Z.s), Math.max(120, zs.clientHeight - Z.y + 60)) * 180) /
-      Math.PI
-    ).toFixed(1) + 'deg',
-  );
+  s.setProperty('--lh', (lt * (Z.day ? 1.15 : 0.95) * Z.s).toFixed(1) + 'px');
   guide();
 };
-// The cursor stays exactly on its place in the text, while the light follows softly
+// The cursor glides to its place in the text, and the lamp in it goes along
 function guide() {
+  const x = Z.gx + (Z.rtl ? -Z.cw : Z.cw) / 2,
+    y = Z.gy - zs.scrollTop;
+  zen.style.setProperty('--cx', x.toFixed(1) + 'px');
+  zen.style.setProperty('--cy', y.toFixed(1) + 'px');
+  zen.style.setProperty('--sy', -zs.scrollTop + 'px');
   const on = Z.mode === 'type' && document.activeElement === zt && zt.selectionStart === zt.selectionEnd;
   zen.classList.toggle('on', on);
   if (!on) return;
   zen.classList.toggle('mid', /\S/.test(zt.value.slice(zt.selectionEnd)));
   $('zu').style.transform =
-    `translate(${(Z.px + (Z.rtl ? -Z.cw : Z.cw) / 2).toFixed(1)}px,${(Z.py - zs.scrollTop - 2).toFixed(1)}px)`;
+    `translate(${x.toFixed(1)}px,${(y - 2).toFixed(1)}px)`;
 }
 zs.addEventListener('scroll', () => zen.open && guide(), { passive: true });
 function run() {
@@ -236,6 +233,13 @@ function tick() {
   Z.x += (gx - Z.x) * 0.26;
   Z.y += (gy - Z.y) * 0.26;
   Z.s += (Z.ts - Z.s) * 0.12;
+  Z.gx += (Z.px - Z.gx) * 0.42;
+  Z.gy += (Z.py - Z.gy) * 0.42;
+  if (Math.abs(Z.px - Z.gx) + Math.abs(Z.py - Z.gy) > 0.3) more = true;
+  else {
+    Z.gx = Z.px;
+    Z.gy = Z.py;
+  }
   if (Math.abs(gx - Z.x) + Math.abs(gy - Z.y) > 0.4 || Math.abs(Z.ts - Z.s) > 0.004) more = true;
   light();
   if (more) run();
@@ -277,10 +281,11 @@ function strike(kind) {
         { duration: 130, easing: 'ease-out' },
       );
   if (!calm.matches)
-    $('zg').animate([{ filter: 'brightness(1.35)' }, { filter: 'none' }], {
-      duration: kind === 'line' ? 420 : 170,
-      easing: 'ease-out',
-    });
+    for (const e of [$('zg'), zen.querySelector('.zc')])
+      e.animate([{ filter: 'brightness(1.35)' }, { filter: 'none' }], {
+        duration: kind === 'line' ? 420 : 170,
+        easing: 'ease-out',
+      });
   if (Z.snd) clack(kind);
 }
 function clack(k) {
@@ -435,6 +440,9 @@ const LP = [
   ['ember', 'Ember', '#ff5b38', '#ffffff', '#090201'],
   ['violet', 'Violet', '#b78bff', '#ffffff', '#06030d'],
   ['paper', 'Paper', '#ffc978', '#23150a', '#f3e6cb'],
+  ['rose', 'Rose', '#ff9db8', '#33141f', '#f6dbe3'],
+  ['sage', 'Sage', '#a9d68c', '#17260f', '#dfe9d8'],
+  ['sky', 'Sky', '#8cc4f2', '#10202e', '#d9e6f1'],
 ];
 let lp = { p: 'candle', lamp: '#f0a848', word: '#ffffff', room: '#000000', b: 45, r: 100 };
 try {
@@ -468,6 +476,8 @@ function lamp() {
   const light = Look.con(lp.room, '#000000') > 6;
   Z.day = light;
   zen.classList.toggle('day', light);
+  // On paper the sheet is dim, and the beam shows its real colour
+  s('dim', mx2(lp.room, '#2c1a14', 0.6 + b * 0.12));
   s('g1', light ? lp.word : mx2(L, W, 0.2));
   s('g2', light ? mx2(lp.word, L, 0.6) : mx2(L, K, Math.min(1, up)));
   s('gl', (light ? 0.22 : 1) * (0.45 + b * 1.22));
@@ -489,7 +499,7 @@ function pan(o) {
 }
 function panDraw() {
   $('zk').innerHTML =
-    `<div class="lps">${LP.map(([id, l, a, w, r]) => `<button data-p2="${id}" aria-pressed="${lp.p === id}"><span style="background:radial-gradient(ellipse 60% 70% at 50% 100%,${a}${id === 'paper' ? '55' : '66'},transparent),${r};color:${id === 'paper' ? w : mx2(a, '#ffffff', 0.55)}">Aa</span>${l}</button>`).join('')}</div><div class="lpc">${[
+    `<div class="lps">${LP.map(([id, l, a, w, r]) => `<button data-p2="${id}" aria-pressed="${lp.p === id}"><span style="background:radial-gradient(ellipse 60% 70% at 50% 100%,${a}${Look.con(r, '#000000') > 6 ? '99' : '66'},transparent),${r};color:${Look.con(r, '#000000') > 6 ? w : mx2(a, '#ffffff', 0.55)}">Aa</span>${l}</button>`).join('')}</div><div class="lpc">${[
       ['lamp', 'Lamp'],
       ['word', 'Words'],
       ['room', 'Room'],
