@@ -71,6 +71,7 @@ const il = (s) =>
     .replace(/`([^`]+)`/g, '<code>$1</code>')
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/\*([^*\s][^*]*)\*/g, '<em>$1</em>')
+    .replace(/~~([^~]+)~~/g, '<s>$1</s>')
     .replace(/\[\[([^\]]+)\]\]/g, '<span class="lk" role="link" tabindex="0" data-l="$1">$1</span>')
     .replace(HTAG, (m, a, t) =>
       // In an open note a tag can be pressed. On a card the card itself is the button.

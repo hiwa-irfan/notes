@@ -40,6 +40,7 @@ Press **Write** (the pen on a phone). There's no save button for a note: it save
 |---|---|
 | Heading | `# Heading` |
 | Bold, italic | `**bold**`, `*italic*` |
+| Crossed out | `~~words~~` |
 | Bullets | `- item` |
 | Tick list | `- [ ] item`, or `- [x] item` when done |
 | Quote | `> words` |
@@ -53,7 +54,11 @@ Brackets close themselves: type `(`, `[` or `{` and the other half appears. With
 
 - **Quick note** is a small box for one thought. On a computer, press Ctrl Enter to save it.
 - **Focus** is a blank page with nothing else on it.
-- **Typewriter** is a dark page with a lamp in the cursor. The light goes along with it and shines up over what you just wrote. Scroll back and the whole page can be read. Under **Colours** you can change the light, or write on lit paper: Paper, Rose, Sage or Sky.
+- **Typewriter** is a dark page with a lamp in the cursor. The light goes along with it and shines up over what you just wrote. Scroll back and the whole page can be read. Under **Options** you can change the light, or write on lit paper: Paper, Rose, Sage or Sky. There are three switches too:
+    - **No going back:** Backspace crosses out instead of deleting. The words stay in the note as `~~words~~`, and you can tidy up later in the normal editor.
+    - **Fading ribbon:** the ink gets paler as you write. Press the ribbon button for a fresh one. The note itself doesn't change.
+    - **Light one sentence:** only the sentence you're writing is lit.
+- **Replay** types a note out again, letter by letter. It's in the menu of an open note, and in the typewriter's **Options**. Tap the page to pause. The rhythm is made up, and the note isn't changed.
 
 Below a note you may see **Similar notes**, which share unusual words with it.
 

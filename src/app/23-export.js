@@ -130,7 +130,7 @@ function runs(s, extra = '') {
         : '';
   let o = '',
     i = 0;
-  for (const m of s.matchAll(/\*\*([^*]+)\*\*|\*([^*\s][^*]*)\*|`([^`]+)`|\[\[([^\]]+)\]\]/g)) {
+  for (const m of s.matchAll(/\*\*([^*]+)\*\*|\*([^*\s][^*]*)\*|`([^`]+)`|\[\[([^\]]+)\]\]|~~([^~]+)~~/g)) {
     o += one(s.slice(i, m.index));
     o += m[1]
       ? one(m[1], '<w:b/><w:bCs/>')
@@ -138,7 +138,9 @@ function runs(s, extra = '') {
         ? one(m[2], '<w:i/><w:iCs/>')
         : m[3]
           ? one(m[3], '<w:rFonts w:ascii="Consolas" w:hAnsi="Consolas" w:cs="Consolas"/>')
-          : one(m[4]);
+          : m[4]
+            ? one(m[4])
+            : one(m[5], '<w:strike/>');
     i = m.index + m[0].length;
   }
   return o + one(s.slice(i));

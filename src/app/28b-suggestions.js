@@ -7,11 +7,13 @@ AC.setAttribute('role', 'listbox');
 AC.setAttribute('aria-label', 'Suggestions');
 // The top layer keeps the list from being cut off by a small window. Older browsers get a plain one.
 if (AC.showPopover) AC.setAttribute('popover', 'manual');
-let ac = null;
+let ac = null,
+  putting = false;
 // Changes the text like typing does, so Ctrl+Z still works
 function put8(x, a, b, s, at) {
   x.focus({ preventScroll: true });
   x.setSelectionRange(a, b);
+  putting = true;
   let ok = a === b && !s;
   try {
     ok = ok || document.execCommand(s ? 'insertText' : 'delete', false, s);
@@ -20,6 +22,7 @@ function put8(x, a, b, s, at) {
     x.setRangeText(s, a, b, 'end');
     x.dispatchEvent(new Event('input', { bubbles: true }));
   }
+  putting = false;
   if (at !== undefined) x.setSelectionRange(at, at);
 }
 function acHide() {

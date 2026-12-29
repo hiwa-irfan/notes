@@ -328,6 +328,8 @@ const refresh = () => {
     ['zt', cur.b],
   ]) {
     const x = $(id);
+    // A replay shows a part of the note on purpose
+    if (Z.play && id[0] === 'z') continue;
     if (x.value !== v) {
       const a = x.selectionStart,
         b = x.selectionEnd;

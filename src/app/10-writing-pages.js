@@ -111,11 +111,13 @@ function zenMode() {
   zen.classList.toggle('tw', Z.mode === 'type');
   ls('leaves-write', Z.mode);
   zen.querySelectorAll('.zq button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.z === Z.mode));
-  $('zx').textContent = Z.mode === 'type' ? 'Colours' : 'Appearance';
+  $('zx').textContent = Z.mode === 'type' ? 'Options' : 'Appearance';
+  zenTools();
   pan(false);
   count();
   pill(zen.querySelector('.zq'), zen.querySelector('.zq [aria-pressed=true]'), 'zq');
 }
+const zenTools = () => ($('zrb').hidden = !(Z.mode === 'type' && lp.fade));
 const count = () => {
   const w = words(cur || { b: '' }),
     d = w - Z.w0;
@@ -134,7 +136,7 @@ function size() {
 window.visualViewport && visualViewport.addEventListener('resize', () => zen.open && size());
 addEventListener('resize', () => zen.open && size());
 function spot() {
-  const T = document.activeElement === $('zn');
+  const T = document.activeElement === $('zn') && !Z.play;
   if (T) {
     const r = $('zn').getBoundingClientRect(),
       z = zs.getBoundingClientRect();
@@ -147,9 +149,10 @@ function spot() {
   const p = zt.selectionEnd,
     v = zt.value;
   zm.replaceChildren(
-    document.createTextNode(v.slice(0, p)),
+    ...copyText(v, 0, p),
     mk,
-    document.createTextNode(v.slice(p) + '\u200b'),
+    ...copyText(v, p, v.length),
+    '\u200b',
   );
   // The next letter goes to the left after Arabic or Kurdish, to the right after anything else
   const last = v.slice(0, p).match(/(?:([\u0590-\u08ff\ufb1d-\ufefc])|\p{L})[^\p{L}]*$/u);
@@ -171,6 +174,7 @@ function place(now) {
   zen.classList.remove('up');
   Z.px = x;
   Z.py = y;
+  extras(document.activeElement === $('zn'));
   Z.sc = Math.max(0, y - h * (!$('zk').hidden && innerWidth <= 820 ? 0.26 : Z.mode === 'type' ? 0.6 : 0.48));
   if (now || calm.matches) {
     zs.scrollTop = Z.sc;
@@ -205,7 +209,8 @@ function guide() {
   zen.style.setProperty('--cx', x.toFixed(1) + 'px');
   zen.style.setProperty('--cy', y.toFixed(1) + 'px');
   zen.style.setProperty('--sy', -zs.scrollTop + 'px');
-  const on = Z.mode === 'type' && document.activeElement === zt && zt.selectionStart === zt.selectionEnd;
+  const on =
+    Z.mode === 'type' && (!!Z.play || (document.activeElement === zt && zt.selectionStart === zt.selectionEnd));
   zen.classList.toggle('on', on);
   if (!on) return;
   zen.classList.toggle('mid', /\S/.test(zt.value.slice(zt.selectionEnd)));
@@ -247,6 +252,7 @@ function tick() {
 // Scrolling back lifts the lamp, so older lines can be read
 const lift = () => {
   if (Z.mode !== 'type') return;
+  if (Z.play && Z.play.on) replayPause(false);
   Z.look = true;
   Z.ts = 2.3;
   zen.classList.add('up');
@@ -328,6 +334,15 @@ function clack(k) {
   } catch (e) {}
 }
 zt.oninput = (e) => {
+  // While a note replays, the page shows only a part of it. That part must never be saved.
+  if (Z.play) return;
+  if (e && e.isTrusted && !putting && hard()) {
+    const k = kept(cur.b, zt.value, e);
+    if (k) {
+      zt.value = k[0];
+      zt.setSelectionRange(k[1], k[1]);
+    }
+  }
   cur.b = zt.value;
   touch();
   count();
@@ -348,6 +363,7 @@ zt.onkeydown = (e) => {
   if (!e.isComposing) carry(e);
 };
 $('zn').oninput = () => {
+  if (Z.play) return;
   $('et').value = $('zn').value;
   $('et').oninput();
   strike('key');
@@ -371,6 +387,7 @@ document.addEventListener('selectionchange', () => {
 zt.addEventListener('pointerup', () => setTimeout(() => place(), 0));
 zen.addEventListener('close', () => {
   wake();
+  if (Z.play) replayStop();
   if (!cur) return;
   const n = cur;
   if (Z.own) {
@@ -400,6 +417,10 @@ for (const D0 of [zen, $('qk')])
       $('qk').close();
       zenOpen(z === 'qtype' ? 'type' : 'focus', t);
     } else if (z === 'done') zen.close();
+    else if (z === 'ribbon') {
+      freshRibbon();
+      zt.focus();
+    }
     else if (z === 'pan') {
       if (Z.mode === 'type') {
         pan($('zk').hidden);
@@ -491,6 +512,7 @@ function pan(o) {
     was = !k.hidden;
   k.hidden = !o;
   $('zx').setAttribute('aria-expanded', !!o);
+  $('zk').scrollTop = 0;
   if (o) {
     if (innerWidth <= 820) document.activeElement.blur();
     panDraw();
@@ -507,26 +529,43 @@ function panDraw() {
       .map(([k, l]) => `<label><input type="color" data-lc="${k}" value="${lp[k]}">${l}</label>`)
       .join(
         '',
-      )}</div><label class="lpr">Brightness<input type="range" data-lr="b" min="10" max="90" value="${lp.b}"></label><label class="lpr">Spread<input type="range" data-lr="r" min="60" max="200" value="${lp.r}"></label><div class="lpb"><button data-p3="snd" aria-pressed="${Z.snd}">${Z.snd ? 'Sound on' : 'Sound off'}</button><button data-p3="reset">Reset</button></div>`;
+      )}</div><label class="lpr">Brightness<input type="range" data-lr="b" min="10" max="90" value="${lp.b}"></label><label class="lpr">Spread<input type="range" data-lr="r" min="60" max="200" value="${lp.r}"></label><div class="lpx">${[
+      ['hard', 'No going back', 'Backspace crosses out instead of deleting'],
+      ['fade', 'Fading ribbon', 'The ink gets paler until you put in a fresh ribbon'],
+      ['sent', 'Light one sentence', 'The rest of the page goes dim'],
+    ]
+      .map(
+        ([k, l, d]) =>
+          `<button role="switch" data-p6="${k}" aria-checked="${!!lp[k]}"><span>${l}<small>${d}</small></span><i></i></button>`,
+      )
+      .join('')}</div><div class="lpb"><button data-p3="replay">Replay</button><button data-p3="snd" aria-pressed="${Z.snd}">${Z.snd ? 'Sound on' : 'Sound off'}</button><button data-p3="reset">Reset</button></div>`;
 }
 $('zk').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
   e.stopPropagation();
   const p = LP.find((x) => x[0] === b.dataset.p2);
-  if (p) lp = { ...lp, p: p[0], lamp: p[2], word: p[3], room: p[4] };
+  if (b.dataset.p3 === 'replay') {
+    pan(false);
+    return replay(false);
+  }
+  if (b.dataset.p6) lp[b.dataset.p6] = !lp[b.dataset.p6];
+  else if (p) lp = { ...lp, p: p[0], lamp: p[2], word: p[3], room: p[4] };
   else if (b.dataset.p3 === 'snd') {
     Z.snd = !Z.snd;
     ls('leaves-keys', Z.snd ? 'on' : 'off');
     if (Z.snd) clack('key');
-  } else lp = { p: 'candle', lamp: LP[0][2], word: LP[0][3], room: LP[0][4], b: 45, r: 100 };
-  const f = b.dataset.p2 ? `[data-p2=${b.dataset.p2}]` : `[data-p3=${b.dataset.p3}]`;
+  } else lp = { ...lp, p: 'candle', lamp: LP[0][2], word: LP[0][3], room: LP[0][4], b: 45, r: 100 };
+  const f = b.dataset.p6 ? `[data-p6=${b.dataset.p6}]` : b.dataset.p2 ? `[data-p2=${b.dataset.p2}]` : `[data-p3=${b.dataset.p3}]`;
   ls('leaves-lamp', JSON.stringify(lp));
   lamp();
   if (zen.open) light();
   size();
+  zenTools();
+  const y = $('zk').scrollTop;
   panDraw();
-  $('zk').querySelector(f).focus();
+  $('zk').querySelector(f).focus({ preventScroll: true });
+  $('zk').scrollTop = y;
 });
 $('zk').addEventListener('input', (e) => {
   const d = e.target.dataset;
