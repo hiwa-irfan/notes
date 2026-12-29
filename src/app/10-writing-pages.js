@@ -73,6 +73,9 @@ const Z = {
     raf: 0,
     idle: 0,
     look: false,
+    pf: 1,
+    pt: 1,
+    wide: 1,
     cx: null,
   },
   zen = $('zen'),
@@ -165,12 +168,13 @@ function spot() {
 }
 const zm = $('zm');
 function place(now) {
-  if (!zen.open) return;
+  // After a replay the page rests as it is
+  if (!zen.open || (Z.play && Z.play.fin)) return;
   grow(zt);
   const [x, y] = spot(),
     h = zs.clientHeight;
   Z.look = false;
-  Z.ts = 1;
+  Z.ts = Z.play ? Z.wide || 1 : 1;
   zen.classList.remove('up');
   Z.px = x;
   Z.py = y;
@@ -195,6 +199,7 @@ const light = () => {
   s.setProperty('--lx', Z.x.toFixed(1) + 'px');
   s.setProperty('--ly', (Z.y - 9).toFixed(1) + 'px');
   s.setProperty('--ls', Z.s.toFixed(3));
+  s.setProperty('--pf', Z.pf.toFixed(3));
   const lt = parseFloat(s.getPropertyValue('--lt')) || 400,
     // The middle of the light lies a little above the line, where the beam opens
     c = Z.y - 26;
@@ -237,7 +242,10 @@ function tick() {
     gy = Z.look ? zs.clientHeight * 0.62 : Z.py - zs.scrollTop;
   Z.x += (gx - Z.x) * 0.26;
   Z.y += (gy - Z.y) * 0.26;
-  Z.s += (Z.ts - Z.s) * 0.12;
+  // At the end of a replay the light opens slowly
+  Z.s += (Z.ts - Z.s) * (Z.play && Z.play.fin ? 0.022 : Z.play ? 0.05 : 0.12);
+  Z.pf += ((Z.play ? Z.pt : 1) - Z.pf) * 0.055;
+  if (Math.abs((Z.play ? Z.pt : 1) - Z.pf) > 0.006) more = true;
   Z.gx += (Z.px - Z.gx) * 0.42;
   Z.gy += (Z.py - Z.gy) * 0.42;
   if (Math.abs(Z.px - Z.gx) + Math.abs(Z.py - Z.gy) > 0.3) more = true;
@@ -252,7 +260,11 @@ function tick() {
 // Scrolling back lifts the lamp, so older lines can be read
 const lift = () => {
   if (Z.mode !== 'type') return;
-  if (Z.play && Z.play.on) replayPause(false);
+  if (Z.play) {
+    Z.play.held = true;
+    if (Z.play.fin) return;
+    if (Z.play.on || Z.play.last) replayPause(false);
+  }
   Z.look = true;
   Z.ts = 2.3;
   zen.classList.add('up');
@@ -287,11 +299,17 @@ function strike(kind) {
         { duration: 130, easing: 'ease-out' },
       );
   if (!calm.matches)
-    for (const e of [$('zg'), zen.querySelector('.zc')])
-      e.animate([{ filter: 'brightness(1.35)' }, { filter: 'none' }], {
-        duration: kind === 'line' ? 420 : 170,
+    // More light, not brighter colours: those would turn an amber lamp green
+    for (const [e, k] of [
+      [$('zg'), Z.day ? 0.78 : 0.7],
+      [zen.querySelector('.zc'), Z.day ? 0.86 : 0.76],
+    ]) {
+      const o = Math.min(1, (Z.day ? 1 : Z.gl) * k * Z.pf);
+      e.animate([{ opacity: Math.min(1, o * 1.32) }, { opacity: o }], {
+        duration: kind === 'line' ? 420 : 190,
         easing: 'ease-out',
       });
+    }
   if (Z.snd) clack(kind);
 }
 function clack(k) {
@@ -501,7 +519,8 @@ function lamp() {
   s('dim', mx2(lp.room, '#2c1a14', 0.6 + b * 0.12));
   s('g1', light ? lp.word : mx2(L, W, 0.2));
   s('g2', light ? mx2(lp.word, L, 0.6) : mx2(L, K, Math.min(1, up)));
-  s('gl', (light ? 0.22 : 1) * (0.45 + b * 1.22));
+  Z.gl = 0.45 + b * 1.22;
+  s('gl', (light ? 0.22 : 1) * Z.gl);
   s('b1', mx2(L, W, 0.45));
   s('b2', mx2(L, '#0a0a0a', 0.24));
   s('b3', light ? '#120d08' : mx2(lp.room, K, 0.9));

@@ -2659,6 +2659,9 @@ const Z = {
     raf: 0,
     idle: 0,
     look: false,
+    pf: 1,
+    pt: 1,
+    wide: 1,
     cx: null,
   },
   zen = $('zen'),
@@ -2751,12 +2754,13 @@ function spot() {
 }
 const zm = $('zm');
 function place(now) {
-  if (!zen.open) return;
+  // After a replay the page rests as it is
+  if (!zen.open || (Z.play && Z.play.fin)) return;
   grow(zt);
   const [x, y] = spot(),
     h = zs.clientHeight;
   Z.look = false;
-  Z.ts = 1;
+  Z.ts = Z.play ? Z.wide || 1 : 1;
   zen.classList.remove('up');
   Z.px = x;
   Z.py = y;
@@ -2781,6 +2785,7 @@ const light = () => {
   s.setProperty('--lx', Z.x.toFixed(1) + 'px');
   s.setProperty('--ly', (Z.y - 9).toFixed(1) + 'px');
   s.setProperty('--ls', Z.s.toFixed(3));
+  s.setProperty('--pf', Z.pf.toFixed(3));
   const lt = parseFloat(s.getPropertyValue('--lt')) || 400,
     // The middle of the light lies a little above the line, where the beam opens
     c = Z.y - 26;
@@ -2823,7 +2828,10 @@ function tick() {
     gy = Z.look ? zs.clientHeight * 0.62 : Z.py - zs.scrollTop;
   Z.x += (gx - Z.x) * 0.26;
   Z.y += (gy - Z.y) * 0.26;
-  Z.s += (Z.ts - Z.s) * 0.12;
+  // At the end of a replay the light opens slowly
+  Z.s += (Z.ts - Z.s) * (Z.play && Z.play.fin ? 0.022 : Z.play ? 0.05 : 0.12);
+  Z.pf += ((Z.play ? Z.pt : 1) - Z.pf) * 0.055;
+  if (Math.abs((Z.play ? Z.pt : 1) - Z.pf) > 0.006) more = true;
   Z.gx += (Z.px - Z.gx) * 0.42;
   Z.gy += (Z.py - Z.gy) * 0.42;
   if (Math.abs(Z.px - Z.gx) + Math.abs(Z.py - Z.gy) > 0.3) more = true;
@@ -2838,7 +2846,11 @@ function tick() {
 // Scrolling back lifts the lamp, so older lines can be read
 const lift = () => {
   if (Z.mode !== 'type') return;
-  if (Z.play && Z.play.on) replayPause(false);
+  if (Z.play) {
+    Z.play.held = true;
+    if (Z.play.fin) return;
+    if (Z.play.on || Z.play.last) replayPause(false);
+  }
   Z.look = true;
   Z.ts = 2.3;
   zen.classList.add('up');
@@ -2873,11 +2885,17 @@ function strike(kind) {
         { duration: 130, easing: 'ease-out' },
       );
   if (!calm.matches)
-    for (const e of [$('zg'), zen.querySelector('.zc')])
-      e.animate([{ filter: 'brightness(1.35)' }, { filter: 'none' }], {
-        duration: kind === 'line' ? 420 : 170,
+    // More light, not brighter colours: those would turn an amber lamp green
+    for (const [e, k] of [
+      [$('zg'), Z.day ? 0.78 : 0.7],
+      [zen.querySelector('.zc'), Z.day ? 0.86 : 0.76],
+    ]) {
+      const o = Math.min(1, (Z.day ? 1 : Z.gl) * k * Z.pf);
+      e.animate([{ opacity: Math.min(1, o * 1.32) }, { opacity: o }], {
+        duration: kind === 'line' ? 420 : 190,
         easing: 'ease-out',
       });
+    }
   if (Z.snd) clack(kind);
 }
 function clack(k) {
@@ -3087,7 +3105,8 @@ function lamp() {
   s('dim', mx2(lp.room, '#2c1a14', 0.6 + b * 0.12));
   s('g1', light ? lp.word : mx2(L, W, 0.2));
   s('g2', light ? mx2(lp.word, L, 0.6) : mx2(L, K, Math.min(1, up)));
-  s('gl', (light ? 0.22 : 1) * (0.45 + b * 1.22));
+  Z.gl = 0.45 + b * 1.22;
+  s('gl', (light ? 0.22 : 1) * Z.gl);
   s('b1', mx2(L, W, 0.45));
   s('b2', mx2(L, '#0a0a0a', 0.24));
   s('b3', light ? '#120d08' : mx2(lp.room, K, 0.9));
@@ -3503,9 +3522,15 @@ function extras(title) {
   f ? zen.style.setProperty('--fd', f) : zen.style.removeProperty('--fd');
 }
 
-/* Replay: the note types itself again. The note is only read, never changed. */
+/* Replay: the note types itself again, as a small performance. The note is only read, never changed. */
+// Every step knows how long it rests afterwards. The rhythm comes from the words.
 function replayOps(b) {
-  const O = [];
+  const O = [],
+    lines = b.split('\n'),
+    full = lines.filter((l) => l.trim()),
+    mid = full.map((l) => l.length).sort((x, y) => x - y)[full.length >> 1] || 0,
+    poem = full.length > 2 && mid < 46,
+    any = (a, z) => a + Math.random() * (z - a);
   let at = 0;
   const plain = (to) => {
     for (const ch of b.slice(at, to)) {
@@ -3518,13 +3543,60 @@ function replayOps(b) {
     // Crossed-out words are typed first, and then crossed out
     const L = [...m[1]];
     L.forEach((ch, j) => O.push({ i: at, s: L.slice(0, j + 1).join(''), ch }));
+    O[O.length - 1].stop = any(520, 760);
     L.forEach((ch, j) =>
-      O.push({ i: at, s: L.slice(0, L.length - j - 1).join('') + '~~' + L.slice(L.length - j - 1).join('') + '~~', ch: '', x: !j }),
+      O.push({
+        i: at,
+        s: L.slice(0, L.length - j - 1).join('') + '~~' + L.slice(L.length - j - 1).join('') + '~~',
+        ch: '',
+        x: j + 1,
+        w: any(70, 105),
+      }),
     );
+    O[O.length - 1].stop = any(260, 420);
     at += m[0].length;
-    O.push({ i: at, ch: ' ', quiet: true });
+    O.push({ i: at, ch: '', quiet: true, w: 0 });
   }
   plain(b.length);
+  // How far into its sentence each letter is, and how long that sentence is
+  let from = 0;
+  // The space before the last word
+  let last = O.length - 1;
+  while (last >= 0 && !/\S/.test(O[last].ch)) last--;
+  while (last >= 0 && !/\s/.test(O[last].ch)) last--;
+  let word = 1;
+  for (let k = 0; k < O.length; k++) {
+    const o = O[k],
+      nx = O[k + 1];
+    if (o.w !== undefined) continue;
+    const ends = o.ch === '\n' || (/[.!?؟…]/.test(o.ch) && (!nx || /\s/.test(nx.ch)));
+    if (k === from || O[k - 1].len === undefined) {
+      let z = k;
+      while (z < O.length - 1 && !(O[z].ch === '\n' || (/[.!?؟…]/.test(O[z].ch) && /\s/.test(O[z + 1].ch)))) z++;
+      o.len = z - k + 1;
+      o.from = k;
+    } else {
+      o.len = O[k - 1].len;
+      o.from = O[k - 1].from;
+    }
+    // A long sentence gathers speed and slows down again before its end. Short lines and poems take their time.
+    const rush = 1 - 0.5 * Math.min(1, o.len / 150) * Math.sin((Math.PI * (k - o.from)) / Math.max(1, o.len)),
+      slow = poem || o.len < 28 ? 112 : 88;
+    if (/\s/.test(o.ch)) {
+      word = any(0.82, 1.2);
+      let n = 0;
+      while (O[k + 1 + n] && /[\p{L}\p{M}]/u.test(O[k + 1 + n].ch)) n++;
+      // A moment to look for a big word
+      if (n > 8 && Math.random() < 0.65) o.stop = any(190, 400);
+    }
+    o.w = slow * rush * word * any(0.72, 1.28);
+    if (k > last && last >= 0) o.w *= 1.55;
+    if (k === last) o.stop = Math.max(o.stop || 0, 420);
+    if (o.ch === '\n') o.stop = nx && nx.ch === '\n' ? any(700, 900) : k && O[k - 1].ch === '\n' ? any(420, 620) : poem ? any(430, 620) : any(300, 430);
+    else if (ends) o.stop = /[?؟…]/.test(o.ch) ? any(680, 900) : any(440, 620);
+    else if (/[,;:،؛—–]/.test(o.ch)) o.stop = any(190, 290);
+    if (ends) from = k + 1;
+  }
   return O;
 }
 const RATES = [0.25, 0.5, 0.75, 1, 2, 5, 12],
@@ -3547,17 +3619,24 @@ function replay(note) {
   Z.play = { note, was, b, O: replayOps(b), n: 0, rate: rateNow() || (b.length > 6000 ? 12 : b.length > 2500 ? 5 : 1), on: true, t: 0 };
   zt.readOnly = $('zn').readOnly = true;
   zen.classList.add('play');
-  $('zpl').hidden = false;
+  $('zpl').hidden = $('zps').hidden = false;
   zt.value = '';
   zt.focus();
   place(true);
+  // The lamp comes up from almost nothing
+  if (!calm.matches) Z.pf = 0.05;
+  mood(0.8, 1);
+  ambience();
   replayDraw();
-  Z.play.t = setTimeout(replayStep, 900);
+  Z.play.t = setTimeout(replayStep, 1200);
 }
 function replayDraw() {
   const p = Z.play,
     q = (k) => $('zpl').querySelector(`[data-zp=${k}]`),
-    end = p.n >= p.O.length;
+    end = p.n >= p.O.length,
+    a = AMB.find((x) => x[0] === (lp.amb || '')) || AMB[0];
+  $('zps').textContent = a[1];
+  $('zps').setAttribute('aria-label', 'Background sound: ' + (a[0] ? a[1] : 'none'));
   q('pause').textContent = end ? 'Again' : p.on ? 'Pause' : 'Go on';
   q('rate').textContent = p.rate + '×';
   q('slow').disabled = p.rate === RATES[0];
@@ -3571,44 +3650,186 @@ function replayShow() {
   zt.setSelectionRange(zt.value.length, zt.value.length);
   place();
 }
+// The light plays along: low while the writing rests, higher when it runs
+function mood(beam, wide) {
+  if (calm.matches) beam = wide = 1;
+  Z.pt = beam;
+  Z.ts = Z.wide = wide;
+  run();
+}
 function replayStep() {
   const p = Z.play;
   if (!p || !p.on) return;
   let wait = 0,
-    kind = '';
+    kind = '',
+    heat = 0;
   // At high speed several letters go into one step
   while (wait < 26 && p.n < p.O.length) {
-    const o = p.O[p.n++],
-      next = p.O[p.n];
+    const o = p.O[p.n++];
     if (!o.quiet) kind = o.ch === '\n' ? 'line' : kind || (o.ch === ' ' ? 'space' : 'key');
-    wait +=
-      (o.quiet
-        ? 0
-        : o.ch === '\n'
-          ? 520
-          : /[.!?؟…]/.test(o.ch) && next && /\s/.test(next.ch)
-            ? 430
-            : /[,;:،؛]/.test(o.ch)
-              ? 210
-              : 50 + Math.random() * 62) / p.rate;
-    if (next && next.x) wait += 450 / p.rate;
+    wait += (o.w + (o.stop || 0)) / p.rate;
+    heat = o.stop ? 0 : Math.max(0, Math.min(1, (115 - o.w) / 75));
+    // The light trembles once at a crossed-out word. Never often enough to disturb.
+    if (o.x === 1 && !calm.matches && performance.now() - (p.shook || 0) > 900) {
+      p.shook = performance.now();
+      Z.pf = 0.3;
+    }
   }
+  if (wait > 330) mood(0.42, 0.86);
+  else mood(0.74 + 0.26 * heat, 1 + 0.16 * heat);
   replayShow();
   if (kind) strike(kind);
   if (p.n >= p.O.length) {
     p.on = false;
+    p.last = true;
+    mood(0.5, 0.95);
+    hush(5);
     replayDraw();
+    p.t = setTimeout(replayEnd, 1300);
   } else p.t = setTimeout(replayStep, wait);
+}
+// The end: the lamp opens slowly until the whole page is there, with the day it was written above it
+function replayEnd(fast) {
+  const p = Z.play;
+  if (!p || p.fin) return;
+  p.fin = true;
+  p.last = false;
+  clearTimeout(p.t);
+  hush(fast === true ? 1 : 5);
+  replayDraw();
+  zen.classList.add('fin');
+  $('zdt').textContent = cur ? full8(made(cur)) : '';
+  $('zdt').style.top = (cur && cur.t ? $('zn').offsetTop : zt.parentElement.offsetTop) - 36 + 'px';
+  Z.look = true;
+  Z.ts = 4;
+  Z.pt = 1;
+  zen.classList.add('up');
+  const a = zs.scrollTop,
+    top = cur && cur.t ? $('zn').offsetTop : zt.parentElement.offsetTop,
+    tall = zt.parentElement.offsetTop + zt.offsetHeight - top,
+    // A short piece ends up in the middle, a longer one at its beginning
+    b = Math.max(0, top - Math.max(innerWidth <= 820 ? 92 : 104, (zs.clientHeight - tall) / 2)),
+    far = Math.abs(a - b) > zs.clientHeight * 4;
+  run();
+  if (calm.matches || fast === true) zs.scrollTop = b;
+  else if (far) {
+    an(zs, [{ opacity: 1 }, { opacity: 0 }], { duration: 600, easing: 'ease', fill: 'forwards' });
+    p.t = setTimeout(() => {
+      zs.scrollTop = b;
+      zs.getAnimations().forEach((x) => x.cancel());
+      an(zs, [{ opacity: 0 }, { opacity: 1 }], { duration: 1500, easing: 'ease' });
+    }, 620);
+  } else {
+    const t0 = performance.now(),
+      T = 2600,
+      go = (t) => {
+        if (Z.play !== p || !p.fin || p.held) return;
+        const k = Math.min(1, (t - t0) / T);
+        zs.scrollTop = a + (b - a) * (k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2);
+        if (k < 1) requestAnimationFrame(go);
+      };
+    requestAnimationFrame(go);
+  }
+}
+const finOff = () => {
+  zen.classList.remove('fin', 'up');
+  zs.getAnimations().forEach((x) => x.cancel());
+  Z.look = false;
+  Z.pt = 1;
+  Z.wide = 1;
+};
+
+/* Quiet sound behind a replay, made on the device from plain noise */
+const AMB = [
+  ['', 'No background sound'],
+  ['rain', 'Rain'],
+  ['fire', 'Fireplace'],
+];
+let amb = null;
+function hush(sec) {
+  const a = amb;
+  amb = null;
+  if (!a) return;
+  clearTimeout(a.t);
+  try {
+    const t = a.c.currentTime;
+    a.g.gain.cancelScheduledValues(t);
+    a.g.gain.setValueAtTime(a.g.gain.value, t);
+    a.g.gain.linearRampToValueAtTime(0, t + sec);
+    a.s.stop(t + sec + 0.1);
+  } catch (e) {}
+}
+function ambience() {
+  const kind = lp.amb;
+  if (!kind || amb) return;
+  try {
+    const c = Z.cx || (Z.cx = new (window.AudioContext || webkitAudioContext)());
+    if (c.state === 'suspended') c.resume();
+    const g = c.createGain(),
+      n = c.sampleRate * 5,
+      b = c.createBuffer(1, n, c.sampleRate),
+      d = b.getChannelData(0),
+      s = c.createBufferSource(),
+      f = (type, hz) => {
+        const q = c.createBiquadFilter();
+        q.type = type;
+        q.frequency.value = hz;
+        return q;
+      };
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    s.buffer = b;
+    s.loop = true;
+    const bed = c.createGain();
+    if (kind === 'rain') {
+      bed.gain.value = 0.05;
+      s.connect(f('highpass', 700)).connect(f('lowpass', 5200)).connect(bed).connect(g);
+    } else {
+      bed.gain.value = 0.55;
+      s.connect(f('lowpass', 150)).connect(f('lowpass', 260)).connect(bed).connect(g);
+    }
+    g.gain.setValueAtTime(0, c.currentTime);
+    g.gain.linearRampToValueAtTime(1, c.currentTime + 2);
+    g.connect(c.destination);
+    s.start();
+    const a = (amb = { c, g, s, kind, t: 0 }),
+      // Single drops, or the crackle of the wood
+      bit = () => {
+        if (amb !== a) return;
+        const q = c.createBufferSource(),
+          v = c.createGain(),
+          t = c.currentTime,
+          len = kind === 'rain' ? 0.02 + Math.random() * 0.03 : 0.008 + Math.random() * 0.03,
+          p = f('bandpass', kind === 'rain' ? 1800 + Math.random() * 3200 : 900 + Math.random() * 2600);
+        p.Q.value = kind === 'rain' ? 6 : 1.6;
+        q.buffer = b;
+        v.gain.setValueAtTime((kind === 'rain' ? 0.1 : 0.22) * Math.random() ** 2, t);
+        v.gain.exponentialRampToValueAtTime(0.0001, t + len);
+        q.connect(p).connect(v).connect(g);
+        q.start(t, Math.random() * 4, len + 0.02);
+        a.t = setTimeout(bit, kind === 'rain' ? 30 + Math.random() * 150 : Math.random() < 0.3 ? 40 : 160 + Math.random() * 900);
+      };
+    bit();
+  } catch (e) {
+    amb = null;
+  }
 }
 function replayPause(on) {
   const p = Z.play;
   if (!p) return;
-  if (on && p.n >= p.O.length) p.n = 0;
-  p.on = on;
   clearTimeout(p.t);
+  if (on && p.n >= p.O.length) {
+    p.n = 0;
+    p.fin = p.last = p.held = false;
+    finOff();
+  }
+  p.on = on;
   if (on) {
     replayShow();
-    p.t = setTimeout(replayStep, 250);
+    ambience();
+    p.t = setTimeout(replayStep, p.n ? 250 : 900);
+  } else {
+    hush(1.2);
+    mood(0.7, 1);
   }
   replayDraw();
 }
@@ -3617,10 +3838,12 @@ function replayStop() {
   const p = Z.play;
   if (!p) return;
   clearTimeout(p.t);
+  hush(0.8);
+  finOff();
   Z.play = null;
   zt.readOnly = $('zn').readOnly = false;
   zen.classList.remove('play');
-  $('zpl').hidden = true;
+  $('zpl').hidden = $('zps').hidden = true;
   zt.value = cur ? cur.b : '';
   $('zn').value = cur ? cur.t : '';
   Z.mode = p.was;
@@ -3648,8 +3871,16 @@ $('zpl').addEventListener('click', (e) => {
     replayPause(false);
     p.n = p.O.length;
     replayShow();
-    replayDraw();
+    replayEnd(true);
   } else replayStop();
+});
+$('zps').addEventListener('click', (e) => {
+  e.stopPropagation();
+  lp.amb = AMB[(AMB.findIndex((x) => x[0] === (lp.amb || '')) + 1) % AMB.length][0];
+  ls('leaves-lamp', JSON.stringify(lp));
+  hush(0.5);
+  if (Z.play && Z.play.on) ambience();
+  if (Z.play) replayDraw();
 });
 zs.addEventListener('click', () => {
   if (Z.play && Z.play.n < Z.play.O.length) replayPause(!Z.play.on);

@@ -238,30 +238,30 @@
 /* the lamp sits in the cursor: a small glow around it */
 .zg {
   z-index: 0;
-  opacity: calc(0.8 * var(--gl));
+  opacity: calc(0.7 * var(--gl) * var(--pf, 1));
   background:
     radial-gradient(
       circle 46px at var(--cx) calc(var(--cy) + 12px),
-      color-mix(in srgb, var(--l1) 80%, transparent),
-      color-mix(in srgb, var(--la) 34%, transparent) 40%,
+      color-mix(in srgb, var(--l1) 90%, transparent),
+      color-mix(in srgb, var(--la) 39%, transparent) 40%,
       transparent
     ),
     radial-gradient(
       circle 190px at var(--cx) calc(var(--cy) + 12px),
-      color-mix(in srgb, var(--la) 26%, transparent),
+      color-mix(in srgb, var(--la) 30%, transparent),
       transparent
     );
 }
 /* its beam opens upwards, over what has just been written */
 .zc {
   z-index: 0;
-  opacity: var(--gl);
+  opacity: calc(0.76 * var(--gl) * var(--pf, 1));
   background: conic-gradient(
     from -66deg at var(--cx) calc(var(--cy) + 14px),
     transparent,
-    color-mix(in srgb, var(--la) 50%, transparent) 30deg,
-    color-mix(in srgb, var(--la) 66%, transparent) 66deg,
-    color-mix(in srgb, var(--la) 50%, transparent) 102deg,
+    color-mix(in srgb, var(--la) 64%, transparent) 30deg,
+    color-mix(in srgb, var(--la) 84%, transparent) 66deg,
+    color-mix(in srgb, var(--la) 64%, transparent) 102deg,
     transparent 132deg
   );
   -webkit-mask: radial-gradient(circle var(--lt) at var(--cx) calc(var(--cy) + 14px), #000, #0009 45%, #0003 75%, transparent);
@@ -280,7 +280,7 @@
   display: none;
 }
 #zen.tw.day .zg {
-  opacity: 0.9;
+  opacity: calc(0.78 * var(--pf, 1));
   background: radial-gradient(
     circle 150px at var(--cx) calc(var(--cy) + 12px),
     color-mix(in srgb, var(--rm) 75%, transparent),
@@ -289,7 +289,7 @@
   );
 }
 #zen.tw.day .zc {
-  opacity: 0.95;
+  opacity: calc(0.86 * var(--pf, 1));
   background: conic-gradient(
     from -66deg at var(--cx) calc(var(--cy) + 14px),
     transparent,
