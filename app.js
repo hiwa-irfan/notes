@@ -3527,7 +3527,11 @@ function replayOps(b) {
   plain(b.length);
   return O;
 }
-const RATES = [1, 2, 5, 12];
+const RATES = [0.25, 0.5, 0.75, 1, 2, 5, 12],
+  rateNow = () => {
+    const r = +ls('leaves-rate');
+    return RATES.includes(r) ? r : 0;
+  };
 function replay(note) {
   if (!cur) return;
   if (!cur.b.trim()) return toast('There are no words to replay yet.');
@@ -3540,7 +3544,7 @@ function replay(note) {
   ls('leaves-write', was);
   pan(false);
   const b = cur.b;
-  Z.play = { note, was, b, O: replayOps(b), n: 0, rate: b.length > 6000 ? 12 : b.length > 2500 ? 5 : 1, on: true, t: 0 };
+  Z.play = { note, was, b, O: replayOps(b), n: 0, rate: rateNow() || (b.length > 6000 ? 12 : b.length > 2500 ? 5 : 1), on: true, t: 0 };
   zt.readOnly = $('zn').readOnly = true;
   zen.classList.add('play');
   $('zpl').hidden = false;
@@ -3556,7 +3560,8 @@ function replayDraw() {
     end = p.n >= p.O.length;
   q('pause').textContent = end ? 'Again' : p.on ? 'Pause' : 'Go on';
   q('rate').textContent = p.rate + '×';
-  q('rate').setAttribute('aria-label', `Speed: ${p.rate} times`);
+  q('slow').disabled = p.rate === RATES[0];
+  q('fast').disabled = p.rate === RATES[RATES.length - 1];
   q('end').hidden = end;
 }
 function replayShow() {
@@ -3635,8 +3640,9 @@ $('zpl').addEventListener('click', (e) => {
   e.stopPropagation();
   const k = b.dataset.zp;
   if (k === 'pause') replayPause(!p.on);
-  else if (k === 'rate') {
-    p.rate = RATES[(RATES.indexOf(p.rate) + 1) % RATES.length];
+  else if (k === 'slow' || k === 'fast') {
+    p.rate = RATES[RATES.indexOf(p.rate) + (k === 'slow' ? -1 : 1)] || p.rate;
+    ls('leaves-rate', p.rate);
     replayDraw();
   } else if (k === 'end') {
     replayPause(false);

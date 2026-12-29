@@ -58,7 +58,7 @@ Brackets close themselves: type `(`, `[` or `{` and the other half appears. With
     - **No going back:** Backspace crosses out instead of deleting. The words stay in the note as `~~words~~`, and you can tidy up later in the normal editor.
     - **Fading ribbon:** the ink gets paler as you write. Press the ribbon button for a fresh one. The note itself doesn't change.
     - **Light one sentence:** only the sentence you're writing is lit.
-- **Replay** types a note out again, letter by letter. It's in the menu of an open note, and in the typewriter's **Options**. Tap the page to pause. The rhythm is made up, and the note isn't changed.
+- **Replay** types a note out again, letter by letter. It's in the menu of an open note, and in the typewriter's **Options**. Tap the page to pause. The minus and plus change the speed, from a quarter to twelve times, and Leaves remembers it. The rhythm is made up, and the note isn't changed.
 
 Below a note you may see **Similar notes**, which share unusual words with it.
 

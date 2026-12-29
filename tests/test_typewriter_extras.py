@@ -47,7 +47,7 @@ with sync_playwright() as p:
     J("document.querySelector('#zx').click()");g.wait_for_timeout(200);g.click('[data-p3=replay]');g.wait_for_timeout(1500);a=val();ck('starts from nothing',0<len(a)<len(T) and T.startswith(a[:6]),a);ck('page is locked',J("document.querySelector('#zt').readOnly&&document.querySelector('#zn').readOnly"))
     g.keyboard.type('zzz');g.keyboard.press('Backspace');J("document.querySelector('#zt').dispatchEvent(new Event('input',{bubbles:true}))");g.wait_for_timeout(900);ck('typing changes nothing',T in J(DB),J(DB))
     g.keyboard.press(' ');a=val();g.wait_for_timeout(500);ck('pause',a==val());g.keyboard.press(' ')
-    J("(()=>{window.seen=[];const z=document.querySelector('#zt'),i=setInterval(()=>{seen.push(z.value)},8);setTimeout(()=>clearInterval(i),20000)})()");g.click('[data-zp=rate]')
+    J("(()=>{window.seen=[];const z=document.querySelector('#zt'),i=setInterval(()=>{seen.push(z.value)},8);setTimeout(()=>clearInterval(i),20000)})()");[g.click('[data-zp=slow]') for _ in range(3)];ck('slower, down to a quarter',g.inner_text('[data-zp=rate]')=='0.25×' and g.is_disabled('[data-zp=slow]'));a=len(val());g.wait_for_timeout(1500);n=len(val())-a;ck('and it is slow',0<=n<9,n);[g.click('[data-zp=fast]') for _ in range(5)];ck('buttons fit on the screen',J("[...document.querySelectorAll('#zpl button')].every(x=>{const r=x.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.height<60})"))
     for _ in range(150):
       g.wait_for_timeout(100)
       if g.inner_text('[data-zp=pause]')=='Again':break
@@ -55,7 +55,7 @@ with sync_playwright() as p:
     g.click('[data-zp=pause]');g.wait_for_timeout(700);ck('again',len(val())<len(T));g.keyboard.press('Escape');g.wait_for_timeout(300)
     ck('back to writing',val()==T and not J("document.querySelector('#zt').readOnly") and J("document.querySelector('#zen').open"),val());g.keyboard.type('!');ck('and it goes on',val()==T+'!')
     J("document.querySelector('#zen [data-z=done]').click()");g.wait_for_timeout(700)
-    g.click(f"#v >> text=End");g.wait_for_timeout(500);ck('crossed out in the note too',g.locator('#ep s').inner_text()=='not');g.click('#mo8b');g.click('[data-a=replay]');g.wait_for_timeout(1600);ck('from an open note',J("document.querySelector('#zen').classList.contains('play')") and len(val())<len(T))
+    g.click(f"#v >> text=End");g.wait_for_timeout(500);ck('crossed out in the note too',g.locator('#ep s').inner_text()=='not');g.click('#mo8b');g.click('[data-a=replay]');g.wait_for_timeout(1600);ck('the speed is remembered',g.inner_text('[data-zp=rate]')=='5×');ck('from an open note',J("document.querySelector('#zen').classList.contains('play')") and len(val())<len(T))
     J("document.querySelector('#zen').close()");g.wait_for_timeout(700);ck('closed halfway: the note is whole',T+'!' in J(DB) and g.input_value('#ex')==T+'!',J(DB))
     c.close()
 print(er,'FAILS',bad)
