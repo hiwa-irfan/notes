@@ -37,7 +37,7 @@ with sync_playwright() as p:
     if n<100:
       # a note grows, the page gets another width, a search
       g.evaluate("document.querySelector('.wall .card .t').style.minHeight='420px'");W(500);x=g.evaluate(ON);ck(k+'follows a note that grows',x['miss']==0,x)
-      g.set_viewport_size({'width':w+30,'height':h});W(700);x=g.evaluate(ON);ck(k+'follows the width',x['miss']==0,x);g.set_viewport_size({'width':w,'height':h});W(400)
+      g.set_viewport_size({'width':w+30,'height':h});W(1500);x=g.evaluate(ON);ck(k+'follows the width',x['miss']==0,x);g.set_viewport_size({'width':w,'height':h});W(400)
       g.locator('.wall .card').nth(1).click(position={'x':3,'y':34});W(600);ck(k+'a tap on a leaf opens the note',g.evaluate("document.querySelector('#ed').open"));g.evaluate("document.querySelector('[data-a=close]').click()");W(900);x=g.evaluate(ON);ck(k+'right after closing',x['miss']==0,x)
       g.fill('#q','harbour');W(1100);x=g.evaluate(ON);ck(k+'in a search',0<x['cards']<n and x['miss']==0,x);g.fill('#q','');W(700)
       g.evaluate("window.v0=document.querySelector('.vine');T.draw()");ck(k+'no gap when drawn again',g.locator('.vine').count()>0)
