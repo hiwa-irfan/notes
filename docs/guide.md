@@ -46,11 +46,16 @@ Press **Write** (the pen on a phone). There's no save button for a note: it save
 | Quote | `> words` |
 | Link note | `[[Title of the other note]]` |
 | Web link | Just the address, or `[words](https://address)` |
+| List inside a list | Two spaces before the `-` or the number |
+| Table | `\| One \| Two \|`, then `\| --- \| --- \|`, then a line for each row |
+| Code | ` ``` ` on the line before and after |
 | Photo | |
 | Handwriting | |
 | Date and time | |
 
 Brackets close themselves: type `(`, `[` or `{` and the other half appears. With words selected, they go inside the brackets. After `[[`, your notes come up to choose from.
+
+**Pasting** keeps the formatting of web pages, Google Docs, Word and other apps: headings, bold, italic, crossed out, lists, tick boxes, quotes, links, tables and code. Colours, fonts and pictures don't come along, because a note is a plain text file. For the words alone, press **Plain text** in the message that follows, or paste with Ctrl Shift V.
 
 - **Quick note** is a small box for one thought. On a computer, press Ctrl Enter to save it.
 - **Focus** is a blank page with nothing else on it.

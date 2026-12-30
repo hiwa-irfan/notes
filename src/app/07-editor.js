@@ -359,11 +359,11 @@ const add = (o) => {
   };
 let asked = false;
 let tt = 0;
-function toast(s, u) {
+function toast(s, u, label) {
   $('toast').textContent = s;
   if (u) {
     const b = document.createElement('button');
-    b.textContent = 'Undo';
+    b.textContent = label || 'Undo';
     b.onclick = () => {
       $('toast').hidden = true;
       u();

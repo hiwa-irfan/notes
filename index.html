@@ -804,6 +804,53 @@ h2.s {
   height: 1px;
   background: var(--line);
 }
+.md .in1 {
+  margin-inline-start: 1.3em;
+}
+.md .in2 {
+  margin-inline-start: 2.6em;
+}
+.md .in3 {
+  margin-inline-start: 3.9em;
+}
+.md .in4 {
+  margin-inline-start: 5.2em;
+}
+.md ul .in1::marker,
+.md ul .in3::marker {
+  content: '◦  ';
+}
+.md .tb {
+  overflow-x: auto;
+  margin: 0.7em 0;
+}
+.md table {
+  border-collapse: collapse;
+  font-size: 0.95em;
+}
+.md :is(th, td) {
+  padding: 6px 12px 6px 0;
+  text-align: start;
+  vertical-align: top;
+  min-width: 4.5em;
+  border-bottom: 1px solid var(--line);
+}
+.md th {
+  font-weight: 600;
+}
+.md pre {
+  margin: 0.7em 0;
+  padding: 11px 13px;
+  overflow-x: auto;
+  border-radius: 10px;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  text-align: left;
+}
+.md pre code {
+  background: none;
+  padding: 0;
+  white-space: pre;
+}
 .md code {
   background: var(--field);
   border-radius: 4px;

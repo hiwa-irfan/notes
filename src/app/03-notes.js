@@ -65,7 +65,7 @@ const linked = (s) =>
           }
           return web(a, a) + u.slice(a.length);
         })
-    : s;
+    : s.replace(/\[([^\]\n]+)\]\(https?:\/\/[^\s()<>]+\)/g, '$1');
 const il = (s) =>
   linked(esc(s))
     .replace(/`([^`]+)`/g, '<code>$1</code>')
@@ -88,12 +88,37 @@ function md(b) {
       P = [];
     },
     fl = () => {
-      if (L) o.push(`<${L[0]}>${L[1].join('')}</${L[0]}>`);
+      if (L) o.push(`<${L[0]}${L[2] > 1 ? ` start="${L[2]}"` : ''}>${L[1].join('')}</${L[0]}>`);
       L = null;
-    };
-  b.split('\n').forEach((l, i) => {
+    },
+    // How far a list item is moved in
+    li = (l, t) => {
+      const n = Math.min(4, l.match(/^\s*/)[0].replace(/\t/g, '  ').length >> 1);
+      return `<li${n ? ` class="in${n}"` : ''}>${il(t)}</li>`;
+    },
+    cells = (l) => l.trim().replace(/^\||\|$/g, '').split('|'),
+    A = b.split('\n');
+  let to = 0;
+  A.forEach((l, i) => {
     let m;
-    if ((m = l.match(/^\s*[-*] \[([ xX])\] ?(.*)/))) {
+    if (i < to) return;
+    if (/^```/.test(l) && (m = A.findIndex((x, j) => j > i && /^```\s*$/.test(x))) > 0) {
+      fp();
+      fl();
+      o.push(`<pre dir="ltr"><code>${esc(A.slice(i + 1, m).join('\n'))}</code></pre>`);
+      to = m + 1;
+    } else if (/^\s*\|.*\|\s*$/.test(l) && /^\s*\|(\s*:?-+:?\s*\|)+\s*$/.test(A[i + 1] || '')) {
+      fp();
+      fl();
+      for (to = i + 2; /^\s*\|.*\|\s*$/.test(A[to] || ''); ) to++;
+      o.push(
+        `<div class="tb"><table><thead><tr>${cells(l)
+          .map((c) => `<th>${il(c.trim())}</th>`)
+          .join('')}</tr></thead><tbody>${A.slice(i + 2, to)
+          .map((r) => `<tr>${cells(r).map((c) => `<td>${il(c.trim())}</td>`).join('')}</tr>`)
+          .join('')}</tbody></table></div>`,
+      );
+    } else if ((m = l.match(/^\s*[-*] \[([ xX])\] ?(.*)/))) {
       fp();
       fl();
       const on = m[1] !== ' ';
@@ -106,14 +131,14 @@ function md(b) {
         fl();
         L = ['ul', []];
       }
-      L[1].push('<li>' + il(m[1]) + '</li>');
+      L[1].push(li(l, m[1]));
     } else if ((m = l.match(/^\s*\d+[.)] (.*)/))) {
       fp();
       if (!L || L[0] !== 'ol') {
         fl();
-        L = ['ol', []];
+        L = ['ol', [], parseInt(l, 10)];
       }
-      L[1].push('<li>' + il(m[1]) + '</li>');
+      L[1].push(li(l, m[1]));
     } else {
       fl();
       if ((m = l.match(/^(#{1,4}) (.*)/))) {

@@ -160,8 +160,28 @@ function bodyX(b, num) {
     );
     P = [];
   };
-  for (const l of b.replace(/\s+$/, '').split('\n')) {
+  const A = b.replace(/\s+$/, '').split('\n'),
+    isRow = (l) => /^\s*\|.*\|\s*$/.test(l || '');
+  let to = 0;
+  for (const [i, l] of A.entries()) {
     let m;
+    if (i < to) continue;
+    // The marks around a block of code
+    if (/^```/.test(l)) {
+      fp();
+      continue;
+    }
+    if (isRow(l) && /^\s*\|(\s*:?-+:?\s*\|)+\s*$/.test(A[i + 1] || '')) {
+      fp();
+      for (to = i + 2; isRow(A[to]); ) to++;
+      const R = [l, ...A.slice(i + 2, to)].map((r) => r.trim().replace(/^\||\|$/g, '').split('|')),
+        n = Math.max(...R.map((r) => r.length)),
+        w = Math.floor(9000 / n);
+      o.push(
+        `<w:tbl><w:tblPr><w:tblW w:w="0" w:type="auto"/><w:tblBorders>${['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map((k) => `<w:${k} w:val="single" w:sz="4" w:space="0" w:color="BBBBBB"/>`).join('')}</w:tblBorders></w:tblPr><w:tblGrid>${`<w:gridCol w:w="${w}"/>`.repeat(n)}</w:tblGrid>${R.map((r, j) => `<w:tr>${Array.from({ length: n }, (_, k) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/></w:tcPr><w:p>${runs(j || !(r[k] || '').trim() || /\*/.test(r[k]) ? (r[k] || '').trim() : `**${r[k].trim()}**`)}</w:p></w:tc>`).join('')}</w:tr>`).join('')}</w:tbl><w:p/>`,
+      );
+      continue;
+    }
     const isO = /^\s*\d+[.)] /.test(l);
     if (!isO && l.trim()) ol = 0;
     if ((m = l.match(/^\s*[-*] \[([ xX])\] ?(.*)/))) {
