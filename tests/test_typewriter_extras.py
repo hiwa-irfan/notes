@@ -34,12 +34,13 @@ with sync_playwright() as p:
     print('switched off');start();g.keyboard.type('hello');g.keyboard.press('Backspace');ck('Backspace deletes',val()=='hell',val());ck('no ribbon button',not g.is_visible('#zrb'))
 
     print('ribbon and sentence');start(fade=True,sent=True)
+    INKS=lambda:[float(x) for x in J("[...document.querySelectorAll('#zm .zi')].map(e=>getComputedStyle(e).getPropertyValue('--a')||'1')")]
     V=lambda n:J(f"getComputedStyle(document.querySelector('#zen')).getPropertyValue('{n}')")
     g.keyboard.insert_text('First one. ');g.keyboard.insert_text('Some words here and there. '*50);g.keyboard.insert_text('Now the last');g.wait_for_timeout(800)
-    ck('ink is paler',J("+localStorage.getItem('leaves-ribbon')")>1300 and 'rgb(0 0 0/0.49' in V('--fd'),V('--fd'));ck('low ribbon is marked',J("document.querySelector('#zrb').classList.contains('low')"))
-    ck('one sentence is lit','sent' in cls().split(),cls());q=V('--q0').split()[0];ck('and only that one',float(q[:-2])<w*.75 if w>1000 else True,q)
+    ck('ink is paler',J("+localStorage.getItem('leaves-ribbon')")>1300 and min(INKS())<.55 and max(INKS())<=1,INKS());ck('low ribbon is marked',J("document.querySelector('#zrb').classList.contains('low')"))
+    ck('one sentence is lit','sent' in cls().split(),cls());ck('and only that one',''.join(J("[...document.querySelectorAll('#zm .zi:not(.un)')].map(e=>e.textContent)")).strip().startswith('Now the last'),J("[...document.querySelectorAll('#zm .zi:not(.un)')].map(e=>e.textContent)"));ck('every word is still there',J("document.querySelector('#zm').textContent.replace('\u200b','')===document.querySelector('#zt').value"))
     J("document.querySelector('#zrb').click()");g.wait_for_timeout(300);ck('fresh ribbon',J("localStorage.getItem('leaves-ribbon')")=='0' and J("document.activeElement.id")=='zt')
-    a=[float(x) for x in __import__('re').findall(r'\+ (-?[\d.]+)px',V('--fd'))];ck('it shows on this very line',a==sorted(a) and V('--fd').count('/1.000')>3,V('--fd'));g.keyboard.type(' word.');ck('the note is only the words',val().endswith('Now the last word.') and '~' not in val())
+    g.keyboard.type(' fresh');g.wait_for_timeout(200);ck('the next letters are dark',INKS()[-1]>.98,INKS());[g.keyboard.press('Backspace') for _ in range(6)];g.keyboard.type(' word.');ck('the note is only the words',val().endswith('Now the last word.') and '~' not in val())
     J("document.querySelector('#zx').click()");g.wait_for_timeout(200);g.click('[data-p6=sent]');J("document.querySelector('#zx').click()");g.wait_for_timeout(400);ck('switched off again','sent' not in cls().split(),cls());ck('remembered',J("JSON.parse(localStorage.getItem('leaves-lamp')).sent")==False)
     J("document.querySelector('#zen [data-z=done]').click()");g.wait_for_timeout(500)
 

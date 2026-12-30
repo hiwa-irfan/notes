@@ -103,44 +103,40 @@ addEventListener(
   true,
 );
 
-/* The hidden copy of the text shows the lines through what is crossed out */
-function copyText(v, a, b) {
-  const o = [];
-  let i = a;
-  if (Z.mode === 'type' && v.includes('~~'))
-    for (const m of v.matchAll(SPAN)) {
-      const s = Math.max(a, m.index),
-        e = Math.min(b, m.index + m[0].length);
-      if (e <= s) continue;
-      o.push(v.slice(i, s));
-      const x = document.createElement('s');
-      x.textContent = v.slice(s, e);
-      o.push(x);
-      i = e;
-    }
-  o.push(v.slice(i, b));
-  return o;
-}
-// Where a place in the text is, measured from the top of the page
-function lineAt(a, b = a) {
-  const w = document.createTreeWalker(zm, NodeFilter.SHOW_TEXT),
-    r = document.createRange();
-  let n,
-    at = 0,
-    on = false;
-  while ((n = w.nextNode())) {
-    const z = at + n.data.length;
-    if (!on && a <= z) {
-      r.setStart(n, a - at);
-      on = true;
-    }
-    if (on && b <= z) {
-      r.setEnd(n, b - at);
-      break;
-    }
-    at = z;
+/* The copy of the text. Mostly it is hidden and only tells where the cursor is. It also draws the lines through what is
+   crossed out, and with a fading ribbon or light on one sentence it is the copy that you see, piece by piece. */
+function mirror(v, p) {
+  const type = Z.mode === 'type',
+    title = document.activeElement === $('zn'),
+    S = type && lp.sent && !title && !(Z.play && Z.play.fin) ? sentence(v, p) : null,
+    ink = type && lp.fade && !Z.play && cur ? inkParts(v) : [],
+    out = type && v.includes('~~') ? [...v.matchAll(SPAN)].map((m) => [m.index, m.index + m[0].length]) : [],
+    show = !!S || ink.length > 0;
+  zen.classList.toggle('sent', !!S);
+  zen.classList.toggle('mir', show);
+  if (!show && !out.length) return [v.slice(0, p), mk, v.slice(p)];
+  const cuts = [...new Set([0, p, v.length, ...(S || []), ...ink.flatMap((x) => [x.a, x.b]), ...out.flat()])].sort((a, b) => a - b),
+    o = p === 0 ? [mk] : [];
+  let i = 0,
+    j = 0;
+  for (let c = 0; c + 1 < cuts.length; c++) {
+    const a = cuts[c],
+      b = cuts[c + 1];
+    while (i < out.length && out[i][1] <= a) i++;
+    while (j < ink.length && ink[j].b <= a) j++;
+    const gone = i < out.length && out[i][0] <= a;
+    if (gone || show) {
+      const e = document.createElement(gone ? 's' : 'span');
+      e.textContent = v.slice(a, b);
+      if (show) {
+        e.className = S && (a < S[0] || a >= S[1]) ? 'zi un' : 'zi';
+        if (j < ink.length && ink[j].a <= a) e.style.setProperty('--a', ink[j].k.toFixed(2));
+      }
+      o.push(e);
+    } else o.push(v.slice(a, b));
+    if (b === p) o.push(mk);
   }
-  return r;
+  return o;
 }
 
 /* A ribbon that fades: what you type gets paler, until you put in a fresh one. Only how it looks, never the note. */
@@ -165,28 +161,20 @@ function freshRibbon() {
   if (Z.snd) clack('line');
   place();
 }
-function fadeStops(top) {
-  const v = zt.value,
-    len = v.length,
-    o = ['#000 0'],
-    y = (p, low) => {
-      const r = lineAt(p).getBoundingClientRect();
-      return ((low ? r.bottom + 6 : r.top - 6) - top).toFixed(0);
-    },
-    stop = (a, h) => o.push(`rgb(0 0 0/${a.toFixed(3)}) calc(var(--sy,0px) + ${h}px)`);
+// Parts of the text with how dark their ink is. They end at spaces, because Arabic letters belong together.
+function inkParts(v) {
+  ribbon();
+  const o = [];
   RB.seg.forEach((s, i) => {
-    const e = i + 1 < RB.seg.length ? RB.seg[i + 1].p : len;
-    if (e < s.p || (e === s.p && (!i || i + 1 < RB.seg.length))) return;
-    // A fresh ribbon shows at once, on the whole line. In a note from before, the old lines keep their ink.
-    const h = y(s.p, !i && s.p > 0 && v[s.p - 1] !== '\n');
-    stop(i ? pale(RB.seg[i - 1].u + s.p - RB.seg[i - 1].p) : 1, h);
-    stop(pale(s.u), h);
-    const full = s.p + INK - s.u;
-    if (full > s.p && full < e) stop(pale(INK), y(full));
-    // It ends where the next ribbon begins: above the line that got a fresh one
-    stop(pale(s.u + e - s.p), y(e, i + 1 === RB.seg.length));
+    const e = i + 1 < RB.seg.length ? RB.seg[i + 1].p : v.length;
+    for (let a = s.p; a < e; ) {
+      let b = s.u + a - s.p >= INK ? e : Math.min(e, a + 50);
+      while (b < e && !/\s/.test(v[b])) b++;
+      o.push({ a, b, k: pale(s.u + (a + Math.min(b, a + 50)) / 2 - s.p) });
+      a = b;
+    }
   });
-  return `linear-gradient(${o.join(',')}${o.length < 2 ? ',#000' : ''})`;
+  return o;
 }
 
 /* Light on one sentence */
@@ -207,54 +195,6 @@ function sentence(v, p) {
   while (a < b && /\s/.test(v[a])) a++;
   return a < b ? [a, b] : null;
 }
-function sentenceLight(top) {
-  const S = sentence(zt.value, zt.selectionEnd);
-  if (!S) return false;
-  const L = [];
-  for (const r of lineAt(...S).getClientRects()) {
-    if (!r.width) continue;
-    const l = L.find((x) => Math.abs(x.t + x.b - r.top - r.bottom) < 12);
-    if (l) {
-      l.l = Math.min(l.l, r.left);
-      l.r = Math.max(l.r, r.right);
-    } else L.push({ l: r.left, r: r.right, t: r.top, b: r.bottom });
-  }
-  if (!L.length) return false;
-  L.sort((a, b) => a.t - b.t);
-  // First line, last line, and everything between them as one block
-  const box = [L[0], L[L.length - 1]];
-  if (L.length > 2) {
-    const M = L.slice(1, -1);
-    box.push({
-      l: Math.min(...M.map((x) => x.l)),
-      r: Math.max(...M.map((x) => x.r)),
-      t: M[0].t,
-      b: M[M.length - 1].b,
-    });
-  } else box.push(box[0]);
-  const left = zs.getBoundingClientRect().left;
-  box.forEach((x, i) => {
-    zen.style.setProperty(
-      `--p${i}`,
-      `${(x.l - left - 3).toFixed(1)}px calc(var(--sy,0px) + ${(x.t - top - 5).toFixed(1)}px)`,
-    );
-    zen.style.setProperty(`--q${i}`, `${(x.r - x.l + 8).toFixed(1)}px ${(x.b - x.t + 10).toFixed(1)}px`);
-  });
-  return true;
-}
-// Runs each time the cursor finds its place
-function extras(title) {
-  const type = Z.mode === 'type',
-    top = zs.getBoundingClientRect().top - zs.scrollTop;
-  zen.classList.toggle('sent', !!(type && lp.sent && !title && sentenceLight(top)));
-  let f = '';
-  if (type && lp.fade && !Z.play && cur) {
-    ribbon();
-    f = fadeStops(top);
-  }
-  f ? zen.style.setProperty('--fd', f) : zen.style.removeProperty('--fd');
-}
-
 /* Replay: the note types itself again, as a small performance. The note is only read, never changed. */
 // Every step knows how long it rests afterwards. The rhythm comes from the words.
 function replayOps(b) {

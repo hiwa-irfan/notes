@@ -1,39 +1,41 @@
-/* What lies over the text, from the top: gaps in the ink, the fading ribbon, then the light */
-#zen.tw .zs {
-  --base: linear-gradient(#000, #000);
-  -webkit-mask-image: var(--wear), var(--fd, linear-gradient(#000, #000)), var(--base);
-  mask-image: var(--wear), var(--fd, linear-gradient(#000, #000)), var(--base);
-  -webkit-mask-position: 0 var(--sy, 0), 0 0, 0 0;
-  mask-position: 0 var(--sy, 0), 0 0, 0 0;
-  -webkit-mask-composite: source-in, source-in, source-over;
-  mask-composite: intersect, intersect, add;
+/* Where the copy is what you see, the text box itself only takes the typing */
+#zen.tw.mir #zt {
+  -webkit-text-fill-color: transparent;
 }
-#zen.tw:not(.day) .zs {
-  --base: var(--mk);
+#zen.tw.mir #zt::placeholder {
+  -webkit-text-fill-color: var(--wd);
 }
-/* one sentence: its first line, its last line and the block between them are lit, the rest is dim */
-#zen.tw.sent:not(.up) .zs {
-  --one: linear-gradient(#000, #000);
-  --dim1: linear-gradient(#0000003d, #0000003d);
-  -webkit-mask-image: var(--wear), var(--fd, var(--one)), var(--one), var(--one), var(--one), var(--dim1);
-  mask-image: var(--wear), var(--fd, var(--one)), var(--one), var(--one), var(--one), var(--dim1);
-  -webkit-mask-position: 0 var(--sy, 0), 0 0, var(--p0), var(--p1), var(--p2), 0 0;
-  mask-position: 0 var(--sy, 0), 0 0, var(--p0), var(--p1), var(--p2), 0 0;
-  -webkit-mask-size: auto, auto, var(--q0), var(--q1), var(--q2), auto;
-  mask-size: auto, auto, var(--q0), var(--q1), var(--q2), auto;
-  -webkit-mask-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat;
-  mask-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat;
-  -webkit-mask-composite: source-in, source-in, source-over, source-over, source-over, source-over;
-  mask-composite: intersect, intersect, add, add, add, add;
+#zen.tw.mir #zt::selection {
+  background: color-mix(in srgb, var(--la) 45%, transparent);
 }
-#zen.tw.sent.day:not(.up) .zs {
-  --dim1: linear-gradient(#00000059, #00000059);
+#zm .zi {
+  visibility: visible;
+  opacity: calc(var(--a, 1) * var(--d, 1));
+}
+#zm .un {
+  --d: 0.27;
+}
+#zen.day #zm .un {
+  --d: 0.42;
+}
+#zen.up #zm .un {
+  --d: 1;
+}
+/* the sentence brings its own dark */
+#zen.tw.sent:not(.up) .zk1 {
+  display: none;
+}
+#zen.tw.sent:not(.up) #zn {
+  opacity: 0.35;
 }
 /* lines through what is crossed out */
 #zm s {
   visibility: visible;
   color: transparent;
   text-decoration: line-through 2px color-mix(in srgb, var(--g1) 80%, transparent);
+}
+#zen.mir #zm s {
+  color: inherit;
 }
 .zrb {
   position: relative;
@@ -214,7 +216,7 @@
   opacity: 0.75;
   transition: opacity 2.4s 1.4s;
 }
-#zen.fin :is(.zg, .zc) {
+#zen.tw.fin .zc {
   transition: opacity 2.6s;
 }
 #zen.fin.day {

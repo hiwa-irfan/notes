@@ -73,6 +73,10 @@ const Z = {
     raf: 0,
     idle: 0,
     look: false,
+    gx: 0,
+    gy: 0,
+    cw: 0,
+    lt: 0,
     pf: 1,
     pt: 1,
     wide: 1,
@@ -98,15 +102,24 @@ function zenOpen(mode, text) {
   $('zn').value = cur.t;
   Z.w0 = words(cur);
   zenMode();
-  if (!zen.open) zen.showModal();
+  if (!zen.open) {
+    Z.from = document.activeElement;
+    zen.showModal();
+    // Safari goes on drawing all the notes behind this page, which makes everything slow
+    document.body.classList.add('zenon');
+  }
   zenMode();
+  Z.o = Z.key = null;
   size();
   zt.focus();
   zt.setSelectionRange(zt.value.length, zt.value.length);
   warm();
 }
 const warm = () => {
-  if (Z.mode === 'type' && !calm.matches) Z.s = 0.1;
+  if (Z.mode === 'type' && !calm.matches) {
+    Z.s = 0.82;
+    Z.pf = 0.08;
+  }
   an($('zs'), [{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease' });
   place(true);
 };
@@ -118,6 +131,10 @@ function zenMode() {
   zenTools();
   pan(false);
   count();
+  if (zen.open) {
+    sameWidth();
+    paintLight();
+  }
   pill(zen.querySelector('.zq'), zen.querySelector('.zq [aria-pressed=true]'), 'zq');
 }
 const zenTools = () => ($('zrb').hidden = !(Z.mode === 'type' && lp.fade));
@@ -132,12 +149,31 @@ function size() {
   zen.style.setProperty('--zh', h + 'px');
   zen.style.setProperty('--zt', (v ? v.offsetTop : 0) + 'px');
   const w = innerWidth;
-  zen.style.setProperty('--lw', (Math.min(620, Math.max(330, w * 0.62)) * lp.r) / 100 + 'px');
-  zen.style.setProperty('--lt', (Math.min(430, Math.max(300, h * 0.62)) * lp.r) / 100 + 'px');
+  Z.lw = (Math.min(620, Math.max(330, w * 0.62)) * lp.r) / 100;
+  Z.lt = (Math.min(430, Math.max(300, h * 0.62)) * lp.r) / 100;
+  Z.W = w;
+  Z.H = h;
+  if (zen.open) paintLight();
   if (zen.open) place(true);
 }
-window.visualViewport && visualViewport.addEventListener('resize', () => zen.open && size());
-addEventListener('resize', () => zen.open && size());
+// While the keyboard slides in, many of these come at once. One a frame is enough.
+let sized = 0;
+const resized = () => {
+  if (!zen.open || sized) return;
+  sized = requestAnimationFrame(() => {
+    sized = 0;
+    if (zen.open) size();
+  });
+};
+addEventListener('resize', resized);
+if (window.visualViewport) {
+  visualViewport.addEventListener('resize', resized);
+  // An iPad can also move the visible part without changing its size
+  visualViewport.addEventListener(
+    'scroll',
+    () => zen.open && zen.style.setProperty('--zt', visualViewport.offsetTop + 'px'),
+  );
+}
 function spot() {
   const T = document.activeElement === $('zn') && !Z.play;
   if (T) {
@@ -151,17 +187,14 @@ function spot() {
   }
   const p = zt.selectionEnd,
     v = zt.value;
-  zm.replaceChildren(
-    ...copyText(v, 0, p),
-    mk,
-    ...copyText(v, p, v.length),
-    '\u200b',
-  );
+  Z.pv = v;
+  Z.pe = p;
+  zm.replaceChildren(...mirror(v, p), '\u200b');
   // The next letter goes to the left after Arabic or Kurdish, to the right after anything else
   const last = v.slice(0, p).match(/(?:([\u0590-\u08ff\ufb1d-\ufefc])|\p{L})[^\p{L}]*$/u);
   Z.rtl = !!(last && last[1]);
-  Z.cw = parseFloat(getComputedStyle(zm).fontSize) * 0.6;
-  zen.style.setProperty('--cw', Z.cw + 'px');
+  const cw = parseFloat(getComputedStyle(zm).fontSize) * 0.6;
+  if (cw !== Z.cw) $('zu').style.setProperty('--cw', (Z.cw = cw) + 'px');
   const m = mk.getBoundingClientRect(),
     z = zs.getBoundingClientRect();
   return [m.left, m.bottom - z.top + zs.scrollTop, 0];
@@ -170,15 +203,20 @@ const zm = $('zm');
 function place(now) {
   // After a replay the page rests as it is
   if (!zen.open || (Z.play && Z.play.fin)) return;
-  grow(zt);
   const [x, y] = spot(),
     h = zs.clientHeight;
+  // The copy has the same lines as the text, so one measurement gives the height as well
+  const tall = zm.offsetHeight + 'px';
+  if (zt.style.height !== tall) zt.style.height = tall;
+  Z.h = h;
+  // The lamp comes back gently after a look at older lines
+  if (Z.look && !calm.matches) Z.pf = Math.min(Z.pf, 0.2);
   Z.look = false;
   Z.ts = Z.play ? Z.wide || 1 : 1;
   zen.classList.remove('up');
   Z.px = x;
   Z.py = y;
-  extras(document.activeElement === $('zn'));
+  state();
   Z.sc = Math.max(0, y - h * (!$('zk').hidden && innerWidth <= 820 ? 0.26 : Z.mode === 'type' ? 0.6 : 0.48));
   if (now || calm.matches) {
     zs.scrollTop = Z.sc;
@@ -194,60 +232,167 @@ function place(now) {
   }
   run();
 }
+/* The light is painted once, small, and after that only moved. Safari can move a finished picture quickly,
+   but takes far too long to paint a new one over the whole screen for every step. */
+const shift8 = (e, x, y, k) => {
+  e.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)${k ? ` scale(${k.toFixed(3)})` : ''}`;
+};
 const light = () => {
-  const s = zen.style;
-  s.setProperty('--lx', Z.x.toFixed(1) + 'px');
-  s.setProperty('--ly', (Z.y - 9).toFixed(1) + 'px');
-  s.setProperty('--ls', Z.s.toFixed(3));
-  s.setProperty('--pf', Z.pf.toFixed(3));
-  const lt = parseFloat(s.getPropertyValue('--lt')) || 400,
-    // The middle of the light lies a little above the line, where the beam opens
-    c = Z.y - 26;
-  s.setProperty('--lc', c.toFixed(1) + 'px');
-  s.setProperty('--lh', (lt * (Z.day ? 1.15 : 0.95) * Z.s).toFixed(1) + 'px');
+  if (Z.mode === 'type') {
+    if (!Z.day) shift8($('zdk'), Z.x - Z.W * 1.25, Z.y - 26 - Z.H * 1.25, Math.max(0.8, Z.s));
+    const o = beamNow().toFixed(3);
+    if (o !== Z.o) zlc.style.opacity = Z.o = o;
+  }
   guide();
 };
 // The cursor glides to its place in the text, and the lamp in it goes along
 function guide() {
+  if (Z.mode !== 'type') return;
   const x = Z.gx + (Z.rtl ? -Z.cw : Z.cw) / 2,
     y = Z.gy - zs.scrollTop;
-  zen.style.setProperty('--cx', x.toFixed(1) + 'px');
-  zen.style.setProperty('--cy', y.toFixed(1) + 'px');
-  zen.style.setProperty('--sy', -zs.scrollTop + 'px');
+  shift8($('zu'), x, y - 2);
+  shift8(zlc, x - Z.lt, y + 14 - Z.lt);
+}
+// Whether the cursor shows, and whether there is text after it
+function state() {
   const on =
     Z.mode === 'type' && (!!Z.play || (document.activeElement === zt && zt.selectionStart === zt.selectionEnd));
   zen.classList.toggle('on', on);
-  if (!on) return;
-  zen.classList.toggle('mid', /\S/.test(zt.value.slice(zt.selectionEnd)));
-  $('zu').style.transform =
-    `translate(${x.toFixed(1)}px,${(y - 2).toFixed(1)}px)`;
+  if (on) zen.classList.toggle('mid', /\S/.test(zt.value.slice(zt.selectionEnd)));
+}
+const zlc = $('zlc'),
+  beamNow = () => Math.min(1, (Z.day ? 0.86 : 0.76 * Z.gl) * Z.pf),
+  // A value between points: [place, value, place, value, ...]
+  ramp = (t, a) => {
+    for (let i = 2; i < a.length; i += 2)
+      if (t < a[i]) return a[i - 1] + ((a[i + 1] - a[i - 1]) * (t - a[i - 2])) / (a[i] - a[i - 2]);
+    return a[a.length - 1];
+  },
+  rgb3 = (h) => [1, 3, 5].map((i) => parseInt(h.substr(i, 2), 16));
+function paintLight() {
+  const key = [Z.lt, Z.lw, Z.W, Z.H, lp.lamp, lp.room, lp.b, Z.day].join();
+  if (key === Z.key || !Z.lt) return;
+  Z.key = key;
+  const dot = (c, n, f) => {
+    c.width = c.height = n;
+    const g = c.getContext('2d'),
+      m = g.createImageData(n, n);
+    for (let j = 0, i = 0; j < n; j++)
+      for (let k = 0; k < n; k++, i += 4) {
+        const [r, a] = f(((k + 0.5) / n) * 2 - 1, ((j + 0.5) / n) * 2 - 1);
+        m.data[i] = r[0];
+        m.data[i + 1] = r[1];
+        m.data[i + 2] = r[2];
+        // A little noise, so that the light has no visible steps
+        m.data[i + 3] = a > 0 ? a * 255 + Math.random() : 0;
+      }
+    g.putImageData(m, 0, 0);
+  };
+  const la = rgb3(lp.lamp),
+    l1 = rgb3(mx2(lp.lamp, '#ffffff', 0.2)),
+    rm = rgb3(lp.room),
+    T = Z.lt;
+  // The beam, open upwards, and the small glow around the cursor
+  dot(zlc, 460, (x, y) => {
+    const q = Math.hypot(x, y);
+    if (q >= 1) return [la, 0];
+    const w = (Math.abs(Math.atan2(x, -y)) * 180) / Math.PI,
+      far = ramp(q, [0, 1, 0.45, 0.6, 0.75, 0.2, 1, 0]);
+    if (Z.day) {
+      const a = ramp(w, [0, 1, 32, 1, 66, 0, 180, 0]) * far,
+        b = ramp((q * T) / 150, [0, 0.68, 0.45, 0.24, 1, 0]);
+      return [rm, 1 - (1 - a) * (1 - b)];
+    }
+    const a = ramp(w, [0, 0.84, 36, 0.64, 66, 0, 180, 0]) * far,
+      b = ramp((q * T) / 190, [0, 0.28, 1, 0]),
+      c = ramp((q * T) / 46, [0, 0.83, 0.4, 0.36, 1, 0]),
+      u = 1 - (1 - a) * (1 - b),
+      all = 1 - (1 - u) * (1 - c),
+      k = all ? Math.max(0, (c - 0.36) / 0.47) : 0;
+    return [la.map((v, i) => v + (l1[i] - v) * k), all];
+  });
+  zlc.style.width = zlc.style.height = 2 * T + 'px';
+  // The dark around it, which lies over the words far from the lamp
+  if (!Z.day) {
+    const e = $('zdk');
+    dot(e, 256, (x, y) => [
+      rm,
+      ramp(Math.hypot((x * Z.W * 1.25) / Z.lw, (y * Z.H * 1.25) / (T * 0.95)), [0, 0, 0.26, 0, 0.45, 0.13, 0.65, 0.4, 0.85, 0.6, 1, 0.73]),
+    ]);
+    e.style.width = Z.W * 2.5 + 'px';
+    e.style.height = Z.H * 2.5 + 'px';
+  }
+  // Small gaps in the letters, as a worn ribbon leaves them
+  const c = document.createElement('canvas');
+  c.width = c.height = 440;
+  const g = c.getContext('2d');
+  let s = 7;
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  g.fillStyle = Z.day ? mx2(lp.room, '#2c1a14', 0.8) : lp.room;
+  g.globalAlpha = Z.day ? 0.28 : 0.34;
+  for (let i = 0; i < 330; i++) {
+    g.beginPath();
+    g.arc(rnd() * 440, rnd() * 440, [0.8, 1, 1.2, 1.6, 2][(rnd() * 5) | 0], 0, 7);
+    g.fill();
+  }
+  zt.parentElement.style.setProperty('--wear', `url(${c.toDataURL()})`);
+}
+/* An iPad puts three hidden pixels beside the words in a text box. Without them in the copy, lines would break
+   elsewhere and the cursor would stand in the wrong place. So this measures what the browser really does. */
+function sameWidth() {
+  const t = document.createElement('textarea'),
+    s = document.createElement('span'),
+    c = getComputedStyle(zt),
+    css = 'position:absolute;visibility:hidden;left:0;top:0;border:0;margin:0;min-height:0;letter-spacing:0;overflow-wrap:normal;';
+  t.style.cssText = css + 'height:1px;resize:none;overflow:hidden;white-space:pre-wrap;box-sizing:border-box;padding:' + c.padding;
+  s.style.cssText = css + 'white-space:pre';
+  t.style.font = s.style.font = c.font;
+  t.tabIndex = -1;
+  t.value = s.textContent = 'mm mm mm mm';
+  zt.parentElement.append(t, s);
+  const w = s.getBoundingClientRect().width,
+    one = parseFloat(c.lineHeight) * 1.5;
+  let p = 0;
+  for (; p < 14; p++) {
+    t.style.width = w + p + 0.4 + 'px';
+    if (t.scrollHeight < one) break;
+  }
+  t.remove();
+  s.remove();
+  zm.style.padding = p && p < 14 ? `0 ${p / 2}px` : '';
 }
 zs.addEventListener('scroll', () => zen.open && guide(), { passive: true });
 function run() {
-  if (!Z.raf) Z.raf = requestAnimationFrame(tick);
+  if (!Z.raf) {
+    Z.was = 0;
+    Z.raf = requestAnimationFrame(tick);
+  }
 }
-function tick() {
+function tick(now) {
   Z.raf = 0;
+  // Some screens show 60 steps a second and an iPad Pro 120. The movement takes the same time on both.
+  const f = Z.was ? Math.min(4, Math.max(0.2, (now - Z.was) / 16.7)) : 1,
+    part = (k) => 1 - (1 - k) ** f;
   if (!zen.open) return;
   let more = false;
   if (!Z.look) {
     const d = Z.sc - zs.scrollTop,
       b = zs.scrollTop;
     if (Math.abs(d) > 1) {
-      zs.scrollTop = b + (Math.abs(d) < 6 ? Math.sign(d) * Math.min(1, Math.abs(d)) : d * 0.18);
+      zs.scrollTop = b + (Math.abs(d) < 6 ? Math.sign(d) * Math.min(1, Math.abs(d)) : d * part(0.18));
       if (zs.scrollTop !== b) more = true;
     }
   }
   const gx = Z.look ? innerWidth / 2 : Z.px,
-    gy = Z.look ? zs.clientHeight * 0.62 : Z.py - zs.scrollTop;
-  Z.x += (gx - Z.x) * 0.26;
-  Z.y += (gy - Z.y) * 0.26;
+    gy = Z.look ? Z.h * 0.62 : Z.py - zs.scrollTop;
+  Z.x += (gx - Z.x) * part(0.26);
+  Z.y += (gy - Z.y) * part(0.26);
   // At the end of a replay the light opens slowly
-  Z.s += (Z.ts - Z.s) * (Z.play && Z.play.fin ? 0.022 : Z.play ? 0.05 : 0.12);
-  Z.pf += ((Z.play ? Z.pt : 1) - Z.pf) * 0.055;
+  Z.s += (Z.ts - Z.s) * part(Z.play && Z.play.fin ? 0.022 : Z.play ? 0.05 : 0.12);
+  Z.pf += ((Z.play ? Z.pt : 1) - Z.pf) * part(Z.play ? 0.055 : 0.11);
   if (Math.abs((Z.play ? Z.pt : 1) - Z.pf) > 0.006) more = true;
-  Z.gx += (Z.px - Z.gx) * 0.42;
-  Z.gy += (Z.py - Z.gy) * 0.42;
+  Z.gx += (Z.px - Z.gx) * part(0.42);
+  Z.gy += (Z.py - Z.gy) * part(0.42);
   if (Math.abs(Z.px - Z.gx) + Math.abs(Z.py - Z.gy) > 0.3) more = true;
   else {
     Z.gx = Z.px;
@@ -255,7 +400,10 @@ function tick() {
   }
   if (Math.abs(gx - Z.x) + Math.abs(gy - Z.y) > 0.4 || Math.abs(Z.ts - Z.s) > 0.004) more = true;
   light();
-  if (more) run();
+  if (more) {
+    Z.was = now;
+    Z.raf = requestAnimationFrame(tick);
+  }
 }
 // Scrolling back lifts the lamp, so older lines can be read
 const lift = () => {
@@ -300,16 +448,10 @@ function strike(kind) {
       );
   if (!calm.matches)
     // More light, not brighter colours: those would turn an amber lamp green
-    for (const [e, k] of [
-      [$('zg'), Z.day ? 0.78 : 0.7],
-      [zen.querySelector('.zc'), Z.day ? 0.86 : 0.76],
-    ]) {
-      const o = Math.min(1, (Z.day ? 1 : Z.gl) * k * Z.pf);
-      e.animate([{ opacity: Math.min(1, o * 1.32) }, { opacity: o }], {
-        duration: kind === 'line' ? 420 : 190,
-        easing: 'ease-out',
-      });
-    }
+    zlc.animate([{ opacity: Math.min(1, beamNow() * 1.32) }, { opacity: beamNow() }], {
+      duration: kind === 'line' ? 420 : 190,
+      easing: 'ease-out',
+    });
   if (Z.snd) clack(kind);
 }
 function clack(k) {
@@ -396,14 +538,21 @@ $('zn').onkeydown = (e) => {
   }
 };
 $('zn').onfocus = () => place();
-zt.addEventListener('blur', () => zen.open && guide());
+zt.addEventListener('blur', () => zen.open && state());
 // Letters change width when their font arrives
 document.fonts && document.fonts.addEventListener('loadingdone', () => zen.open && place(true));
 document.addEventListener('selectionchange', () => {
-  if (zen.open && document.activeElement === zt && !Z.look) place();
+  // Typing has already placed the cursor by the time this comes
+  if (zen.open && document.activeElement === zt && !Z.look) {
+    if (zt.selectionStart !== zt.selectionEnd || Z.pe !== zt.selectionEnd || Z.pv !== zt.value) place();
+    else state();
+  }
 });
 zt.addEventListener('pointerup', () => setTimeout(() => place(), 0));
 zen.addEventListener('close', () => {
+  document.body.classList.remove('zenon');
+  if (Z.from && Z.from.isConnected && document.activeElement === document.body) Z.from.focus({ preventScroll: true });
+  Z.from = null;
   wake();
   if (Z.play) replayStop();
   if (!cur) return;
@@ -525,6 +674,10 @@ function lamp() {
   s('b2', mx2(L, '#0a0a0a', 0.24));
   s('b3', light ? '#120d08' : mx2(lp.room, K, 0.9));
   s('b4', mx2(L, '#121212', 0.09));
+  if (zen.open) {
+    paintLight();
+    run();
+  }
 }
 function pan(o) {
   const k = $('zk'),

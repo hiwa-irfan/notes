@@ -10,7 +10,7 @@ with sync_playwright() as p:
   for w,h in((1280,800),(390,700)):
     g=b.new_page(viewport={'width':w,'height':h});g.on('pageerror',lambda e:er.append(str(e)));g.goto('http://localhost:8821/#type');g.wait_for_timeout(1200);t=lambda s:(g.keyboard.insert_text(s),g.wait_for_timeout(900))
     t('Morning');a=g.evaluate(WHERE);ck(f'{w}: stands after the last letter',abs(a[0]-a[2])<2 and a[3]=='block',a)
-    L=g.evaluate("()=>{const c=getComputedStyle(document.querySelector('#zen')),r=document.querySelector('#zu i').getBoundingClientRect();return [parseFloat(c.getPropertyValue('--cx')),r.left+r.width/2,parseFloat(c.getPropertyValue('--cy')),r.top]}");ck('the light starts at the cursor',abs(L[0]-L[1])<2 and abs(L[2]-L[3])<9,L)
+    L=g.evaluate("()=>{const c=document.querySelector('#zlc').getBoundingClientRect(),r=document.querySelector('#zu i').getBoundingClientRect();return [c.left+c.width/2,r.left+r.width/2,c.top+c.height/2-14,r.top]}");ck('the light starts at the cursor',abs(L[0]-L[1])<2 and abs(L[2]-L[3])<9,L)
     t('\n\nئەم بەیانییە');a=g.evaluate(WHERE);ck('left of a Kurdish line',abs(a[1]-a[2])<2 and a[2]>w*.4,a)
     t('\nend');g.evaluate("document.querySelector('#zt').setSelectionRange(3,3)");g.wait_for_timeout(500);a=g.evaluate(WHERE);ck('in the middle: small',abs(a[0]-a[2])<2 and g.locator('#zen.mid').count()==1,a)
     g.evaluate("document.querySelector('#zt').select()");g.wait_for_timeout(300);ck('selected text: no cursor',g.evaluate(WHERE)[3]=='none')

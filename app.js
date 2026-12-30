@@ -2684,6 +2684,10 @@ const Z = {
     raf: 0,
     idle: 0,
     look: false,
+    gx: 0,
+    gy: 0,
+    cw: 0,
+    lt: 0,
     pf: 1,
     pt: 1,
     wide: 1,
@@ -2709,15 +2713,24 @@ function zenOpen(mode, text) {
   $('zn').value = cur.t;
   Z.w0 = words(cur);
   zenMode();
-  if (!zen.open) zen.showModal();
+  if (!zen.open) {
+    Z.from = document.activeElement;
+    zen.showModal();
+    // Safari goes on drawing all the notes behind this page, which makes everything slow
+    document.body.classList.add('zenon');
+  }
   zenMode();
+  Z.o = Z.key = null;
   size();
   zt.focus();
   zt.setSelectionRange(zt.value.length, zt.value.length);
   warm();
 }
 const warm = () => {
-  if (Z.mode === 'type' && !calm.matches) Z.s = 0.1;
+  if (Z.mode === 'type' && !calm.matches) {
+    Z.s = 0.82;
+    Z.pf = 0.08;
+  }
   an($('zs'), [{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease' });
   place(true);
 };
@@ -2729,6 +2742,10 @@ function zenMode() {
   zenTools();
   pan(false);
   count();
+  if (zen.open) {
+    sameWidth();
+    paintLight();
+  }
   pill(zen.querySelector('.zq'), zen.querySelector('.zq [aria-pressed=true]'), 'zq');
 }
 const zenTools = () => ($('zrb').hidden = !(Z.mode === 'type' && lp.fade));
@@ -2743,12 +2760,31 @@ function size() {
   zen.style.setProperty('--zh', h + 'px');
   zen.style.setProperty('--zt', (v ? v.offsetTop : 0) + 'px');
   const w = innerWidth;
-  zen.style.setProperty('--lw', (Math.min(620, Math.max(330, w * 0.62)) * lp.r) / 100 + 'px');
-  zen.style.setProperty('--lt', (Math.min(430, Math.max(300, h * 0.62)) * lp.r) / 100 + 'px');
+  Z.lw = (Math.min(620, Math.max(330, w * 0.62)) * lp.r) / 100;
+  Z.lt = (Math.min(430, Math.max(300, h * 0.62)) * lp.r) / 100;
+  Z.W = w;
+  Z.H = h;
+  if (zen.open) paintLight();
   if (zen.open) place(true);
 }
-window.visualViewport && visualViewport.addEventListener('resize', () => zen.open && size());
-addEventListener('resize', () => zen.open && size());
+// While the keyboard slides in, many of these come at once. One a frame is enough.
+let sized = 0;
+const resized = () => {
+  if (!zen.open || sized) return;
+  sized = requestAnimationFrame(() => {
+    sized = 0;
+    if (zen.open) size();
+  });
+};
+addEventListener('resize', resized);
+if (window.visualViewport) {
+  visualViewport.addEventListener('resize', resized);
+  // An iPad can also move the visible part without changing its size
+  visualViewport.addEventListener(
+    'scroll',
+    () => zen.open && zen.style.setProperty('--zt', visualViewport.offsetTop + 'px'),
+  );
+}
 function spot() {
   const T = document.activeElement === $('zn') && !Z.play;
   if (T) {
@@ -2762,17 +2798,14 @@ function spot() {
   }
   const p = zt.selectionEnd,
     v = zt.value;
-  zm.replaceChildren(
-    ...copyText(v, 0, p),
-    mk,
-    ...copyText(v, p, v.length),
-    '\u200b',
-  );
+  Z.pv = v;
+  Z.pe = p;
+  zm.replaceChildren(...mirror(v, p), '\u200b');
   // The next letter goes to the left after Arabic or Kurdish, to the right after anything else
   const last = v.slice(0, p).match(/(?:([\u0590-\u08ff\ufb1d-\ufefc])|\p{L})[^\p{L}]*$/u);
   Z.rtl = !!(last && last[1]);
-  Z.cw = parseFloat(getComputedStyle(zm).fontSize) * 0.6;
-  zen.style.setProperty('--cw', Z.cw + 'px');
+  const cw = parseFloat(getComputedStyle(zm).fontSize) * 0.6;
+  if (cw !== Z.cw) $('zu').style.setProperty('--cw', (Z.cw = cw) + 'px');
   const m = mk.getBoundingClientRect(),
     z = zs.getBoundingClientRect();
   return [m.left, m.bottom - z.top + zs.scrollTop, 0];
@@ -2781,15 +2814,20 @@ const zm = $('zm');
 function place(now) {
   // After a replay the page rests as it is
   if (!zen.open || (Z.play && Z.play.fin)) return;
-  grow(zt);
   const [x, y] = spot(),
     h = zs.clientHeight;
+  // The copy has the same lines as the text, so one measurement gives the height as well
+  const tall = zm.offsetHeight + 'px';
+  if (zt.style.height !== tall) zt.style.height = tall;
+  Z.h = h;
+  // The lamp comes back gently after a look at older lines
+  if (Z.look && !calm.matches) Z.pf = Math.min(Z.pf, 0.2);
   Z.look = false;
   Z.ts = Z.play ? Z.wide || 1 : 1;
   zen.classList.remove('up');
   Z.px = x;
   Z.py = y;
-  extras(document.activeElement === $('zn'));
+  state();
   Z.sc = Math.max(0, y - h * (!$('zk').hidden && innerWidth <= 820 ? 0.26 : Z.mode === 'type' ? 0.6 : 0.48));
   if (now || calm.matches) {
     zs.scrollTop = Z.sc;
@@ -2805,60 +2843,167 @@ function place(now) {
   }
   run();
 }
+/* The light is painted once, small, and after that only moved. Safari can move a finished picture quickly,
+   but takes far too long to paint a new one over the whole screen for every step. */
+const shift8 = (e, x, y, k) => {
+  e.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)${k ? ` scale(${k.toFixed(3)})` : ''}`;
+};
 const light = () => {
-  const s = zen.style;
-  s.setProperty('--lx', Z.x.toFixed(1) + 'px');
-  s.setProperty('--ly', (Z.y - 9).toFixed(1) + 'px');
-  s.setProperty('--ls', Z.s.toFixed(3));
-  s.setProperty('--pf', Z.pf.toFixed(3));
-  const lt = parseFloat(s.getPropertyValue('--lt')) || 400,
-    // The middle of the light lies a little above the line, where the beam opens
-    c = Z.y - 26;
-  s.setProperty('--lc', c.toFixed(1) + 'px');
-  s.setProperty('--lh', (lt * (Z.day ? 1.15 : 0.95) * Z.s).toFixed(1) + 'px');
+  if (Z.mode === 'type') {
+    if (!Z.day) shift8($('zdk'), Z.x - Z.W * 1.25, Z.y - 26 - Z.H * 1.25, Math.max(0.8, Z.s));
+    const o = beamNow().toFixed(3);
+    if (o !== Z.o) zlc.style.opacity = Z.o = o;
+  }
   guide();
 };
 // The cursor glides to its place in the text, and the lamp in it goes along
 function guide() {
+  if (Z.mode !== 'type') return;
   const x = Z.gx + (Z.rtl ? -Z.cw : Z.cw) / 2,
     y = Z.gy - zs.scrollTop;
-  zen.style.setProperty('--cx', x.toFixed(1) + 'px');
-  zen.style.setProperty('--cy', y.toFixed(1) + 'px');
-  zen.style.setProperty('--sy', -zs.scrollTop + 'px');
+  shift8($('zu'), x, y - 2);
+  shift8(zlc, x - Z.lt, y + 14 - Z.lt);
+}
+// Whether the cursor shows, and whether there is text after it
+function state() {
   const on =
     Z.mode === 'type' && (!!Z.play || (document.activeElement === zt && zt.selectionStart === zt.selectionEnd));
   zen.classList.toggle('on', on);
-  if (!on) return;
-  zen.classList.toggle('mid', /\S/.test(zt.value.slice(zt.selectionEnd)));
-  $('zu').style.transform =
-    `translate(${x.toFixed(1)}px,${(y - 2).toFixed(1)}px)`;
+  if (on) zen.classList.toggle('mid', /\S/.test(zt.value.slice(zt.selectionEnd)));
+}
+const zlc = $('zlc'),
+  beamNow = () => Math.min(1, (Z.day ? 0.86 : 0.76 * Z.gl) * Z.pf),
+  // A value between points: [place, value, place, value, ...]
+  ramp = (t, a) => {
+    for (let i = 2; i < a.length; i += 2)
+      if (t < a[i]) return a[i - 1] + ((a[i + 1] - a[i - 1]) * (t - a[i - 2])) / (a[i] - a[i - 2]);
+    return a[a.length - 1];
+  },
+  rgb3 = (h) => [1, 3, 5].map((i) => parseInt(h.substr(i, 2), 16));
+function paintLight() {
+  const key = [Z.lt, Z.lw, Z.W, Z.H, lp.lamp, lp.room, lp.b, Z.day].join();
+  if (key === Z.key || !Z.lt) return;
+  Z.key = key;
+  const dot = (c, n, f) => {
+    c.width = c.height = n;
+    const g = c.getContext('2d'),
+      m = g.createImageData(n, n);
+    for (let j = 0, i = 0; j < n; j++)
+      for (let k = 0; k < n; k++, i += 4) {
+        const [r, a] = f(((k + 0.5) / n) * 2 - 1, ((j + 0.5) / n) * 2 - 1);
+        m.data[i] = r[0];
+        m.data[i + 1] = r[1];
+        m.data[i + 2] = r[2];
+        // A little noise, so that the light has no visible steps
+        m.data[i + 3] = a > 0 ? a * 255 + Math.random() : 0;
+      }
+    g.putImageData(m, 0, 0);
+  };
+  const la = rgb3(lp.lamp),
+    l1 = rgb3(mx2(lp.lamp, '#ffffff', 0.2)),
+    rm = rgb3(lp.room),
+    T = Z.lt;
+  // The beam, open upwards, and the small glow around the cursor
+  dot(zlc, 460, (x, y) => {
+    const q = Math.hypot(x, y);
+    if (q >= 1) return [la, 0];
+    const w = (Math.abs(Math.atan2(x, -y)) * 180) / Math.PI,
+      far = ramp(q, [0, 1, 0.45, 0.6, 0.75, 0.2, 1, 0]);
+    if (Z.day) {
+      const a = ramp(w, [0, 1, 32, 1, 66, 0, 180, 0]) * far,
+        b = ramp((q * T) / 150, [0, 0.68, 0.45, 0.24, 1, 0]);
+      return [rm, 1 - (1 - a) * (1 - b)];
+    }
+    const a = ramp(w, [0, 0.84, 36, 0.64, 66, 0, 180, 0]) * far,
+      b = ramp((q * T) / 190, [0, 0.28, 1, 0]),
+      c = ramp((q * T) / 46, [0, 0.83, 0.4, 0.36, 1, 0]),
+      u = 1 - (1 - a) * (1 - b),
+      all = 1 - (1 - u) * (1 - c),
+      k = all ? Math.max(0, (c - 0.36) / 0.47) : 0;
+    return [la.map((v, i) => v + (l1[i] - v) * k), all];
+  });
+  zlc.style.width = zlc.style.height = 2 * T + 'px';
+  // The dark around it, which lies over the words far from the lamp
+  if (!Z.day) {
+    const e = $('zdk');
+    dot(e, 256, (x, y) => [
+      rm,
+      ramp(Math.hypot((x * Z.W * 1.25) / Z.lw, (y * Z.H * 1.25) / (T * 0.95)), [0, 0, 0.26, 0, 0.45, 0.13, 0.65, 0.4, 0.85, 0.6, 1, 0.73]),
+    ]);
+    e.style.width = Z.W * 2.5 + 'px';
+    e.style.height = Z.H * 2.5 + 'px';
+  }
+  // Small gaps in the letters, as a worn ribbon leaves them
+  const c = document.createElement('canvas');
+  c.width = c.height = 440;
+  const g = c.getContext('2d');
+  let s = 7;
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  g.fillStyle = Z.day ? mx2(lp.room, '#2c1a14', 0.8) : lp.room;
+  g.globalAlpha = Z.day ? 0.28 : 0.34;
+  for (let i = 0; i < 330; i++) {
+    g.beginPath();
+    g.arc(rnd() * 440, rnd() * 440, [0.8, 1, 1.2, 1.6, 2][(rnd() * 5) | 0], 0, 7);
+    g.fill();
+  }
+  zt.parentElement.style.setProperty('--wear', `url(${c.toDataURL()})`);
+}
+/* An iPad puts three hidden pixels beside the words in a text box. Without them in the copy, lines would break
+   elsewhere and the cursor would stand in the wrong place. So this measures what the browser really does. */
+function sameWidth() {
+  const t = document.createElement('textarea'),
+    s = document.createElement('span'),
+    c = getComputedStyle(zt),
+    css = 'position:absolute;visibility:hidden;left:0;top:0;border:0;margin:0;min-height:0;letter-spacing:0;overflow-wrap:normal;';
+  t.style.cssText = css + 'height:1px;resize:none;overflow:hidden;white-space:pre-wrap;box-sizing:border-box;padding:' + c.padding;
+  s.style.cssText = css + 'white-space:pre';
+  t.style.font = s.style.font = c.font;
+  t.tabIndex = -1;
+  t.value = s.textContent = 'mm mm mm mm';
+  zt.parentElement.append(t, s);
+  const w = s.getBoundingClientRect().width,
+    one = parseFloat(c.lineHeight) * 1.5;
+  let p = 0;
+  for (; p < 14; p++) {
+    t.style.width = w + p + 0.4 + 'px';
+    if (t.scrollHeight < one) break;
+  }
+  t.remove();
+  s.remove();
+  zm.style.padding = p && p < 14 ? `0 ${p / 2}px` : '';
 }
 zs.addEventListener('scroll', () => zen.open && guide(), { passive: true });
 function run() {
-  if (!Z.raf) Z.raf = requestAnimationFrame(tick);
+  if (!Z.raf) {
+    Z.was = 0;
+    Z.raf = requestAnimationFrame(tick);
+  }
 }
-function tick() {
+function tick(now) {
   Z.raf = 0;
+  // Some screens show 60 steps a second and an iPad Pro 120. The movement takes the same time on both.
+  const f = Z.was ? Math.min(4, Math.max(0.2, (now - Z.was) / 16.7)) : 1,
+    part = (k) => 1 - (1 - k) ** f;
   if (!zen.open) return;
   let more = false;
   if (!Z.look) {
     const d = Z.sc - zs.scrollTop,
       b = zs.scrollTop;
     if (Math.abs(d) > 1) {
-      zs.scrollTop = b + (Math.abs(d) < 6 ? Math.sign(d) * Math.min(1, Math.abs(d)) : d * 0.18);
+      zs.scrollTop = b + (Math.abs(d) < 6 ? Math.sign(d) * Math.min(1, Math.abs(d)) : d * part(0.18));
       if (zs.scrollTop !== b) more = true;
     }
   }
   const gx = Z.look ? innerWidth / 2 : Z.px,
-    gy = Z.look ? zs.clientHeight * 0.62 : Z.py - zs.scrollTop;
-  Z.x += (gx - Z.x) * 0.26;
-  Z.y += (gy - Z.y) * 0.26;
+    gy = Z.look ? Z.h * 0.62 : Z.py - zs.scrollTop;
+  Z.x += (gx - Z.x) * part(0.26);
+  Z.y += (gy - Z.y) * part(0.26);
   // At the end of a replay the light opens slowly
-  Z.s += (Z.ts - Z.s) * (Z.play && Z.play.fin ? 0.022 : Z.play ? 0.05 : 0.12);
-  Z.pf += ((Z.play ? Z.pt : 1) - Z.pf) * 0.055;
+  Z.s += (Z.ts - Z.s) * part(Z.play && Z.play.fin ? 0.022 : Z.play ? 0.05 : 0.12);
+  Z.pf += ((Z.play ? Z.pt : 1) - Z.pf) * part(Z.play ? 0.055 : 0.11);
   if (Math.abs((Z.play ? Z.pt : 1) - Z.pf) > 0.006) more = true;
-  Z.gx += (Z.px - Z.gx) * 0.42;
-  Z.gy += (Z.py - Z.gy) * 0.42;
+  Z.gx += (Z.px - Z.gx) * part(0.42);
+  Z.gy += (Z.py - Z.gy) * part(0.42);
   if (Math.abs(Z.px - Z.gx) + Math.abs(Z.py - Z.gy) > 0.3) more = true;
   else {
     Z.gx = Z.px;
@@ -2866,7 +3011,10 @@ function tick() {
   }
   if (Math.abs(gx - Z.x) + Math.abs(gy - Z.y) > 0.4 || Math.abs(Z.ts - Z.s) > 0.004) more = true;
   light();
-  if (more) run();
+  if (more) {
+    Z.was = now;
+    Z.raf = requestAnimationFrame(tick);
+  }
 }
 // Scrolling back lifts the lamp, so older lines can be read
 const lift = () => {
@@ -2911,16 +3059,10 @@ function strike(kind) {
       );
   if (!calm.matches)
     // More light, not brighter colours: those would turn an amber lamp green
-    for (const [e, k] of [
-      [$('zg'), Z.day ? 0.78 : 0.7],
-      [zen.querySelector('.zc'), Z.day ? 0.86 : 0.76],
-    ]) {
-      const o = Math.min(1, (Z.day ? 1 : Z.gl) * k * Z.pf);
-      e.animate([{ opacity: Math.min(1, o * 1.32) }, { opacity: o }], {
-        duration: kind === 'line' ? 420 : 190,
-        easing: 'ease-out',
-      });
-    }
+    zlc.animate([{ opacity: Math.min(1, beamNow() * 1.32) }, { opacity: beamNow() }], {
+      duration: kind === 'line' ? 420 : 190,
+      easing: 'ease-out',
+    });
   if (Z.snd) clack(kind);
 }
 function clack(k) {
@@ -3007,14 +3149,21 @@ $('zn').onkeydown = (e) => {
   }
 };
 $('zn').onfocus = () => place();
-zt.addEventListener('blur', () => zen.open && guide());
+zt.addEventListener('blur', () => zen.open && state());
 // Letters change width when their font arrives
 document.fonts && document.fonts.addEventListener('loadingdone', () => zen.open && place(true));
 document.addEventListener('selectionchange', () => {
-  if (zen.open && document.activeElement === zt && !Z.look) place();
+  // Typing has already placed the cursor by the time this comes
+  if (zen.open && document.activeElement === zt && !Z.look) {
+    if (zt.selectionStart !== zt.selectionEnd || Z.pe !== zt.selectionEnd || Z.pv !== zt.value) place();
+    else state();
+  }
 });
 zt.addEventListener('pointerup', () => setTimeout(() => place(), 0));
 zen.addEventListener('close', () => {
+  document.body.classList.remove('zenon');
+  if (Z.from && Z.from.isConnected && document.activeElement === document.body) Z.from.focus({ preventScroll: true });
+  Z.from = null;
   wake();
   if (Z.play) replayStop();
   if (!cur) return;
@@ -3136,6 +3285,10 @@ function lamp() {
   s('b2', mx2(L, '#0a0a0a', 0.24));
   s('b3', light ? '#120d08' : mx2(lp.room, K, 0.9));
   s('b4', mx2(L, '#121212', 0.09));
+  if (zen.open) {
+    paintLight();
+    run();
+  }
 }
 function pan(o) {
   const k = $('zk'),
@@ -3395,44 +3548,40 @@ addEventListener(
   true,
 );
 
-/* The hidden copy of the text shows the lines through what is crossed out */
-function copyText(v, a, b) {
-  const o = [];
-  let i = a;
-  if (Z.mode === 'type' && v.includes('~~'))
-    for (const m of v.matchAll(SPAN)) {
-      const s = Math.max(a, m.index),
-        e = Math.min(b, m.index + m[0].length);
-      if (e <= s) continue;
-      o.push(v.slice(i, s));
-      const x = document.createElement('s');
-      x.textContent = v.slice(s, e);
-      o.push(x);
-      i = e;
-    }
-  o.push(v.slice(i, b));
-  return o;
-}
-// Where a place in the text is, measured from the top of the page
-function lineAt(a, b = a) {
-  const w = document.createTreeWalker(zm, NodeFilter.SHOW_TEXT),
-    r = document.createRange();
-  let n,
-    at = 0,
-    on = false;
-  while ((n = w.nextNode())) {
-    const z = at + n.data.length;
-    if (!on && a <= z) {
-      r.setStart(n, a - at);
-      on = true;
-    }
-    if (on && b <= z) {
-      r.setEnd(n, b - at);
-      break;
-    }
-    at = z;
+/* The copy of the text. Mostly it is hidden and only tells where the cursor is. It also draws the lines through what is
+   crossed out, and with a fading ribbon or light on one sentence it is the copy that you see, piece by piece. */
+function mirror(v, p) {
+  const type = Z.mode === 'type',
+    title = document.activeElement === $('zn'),
+    S = type && lp.sent && !title && !(Z.play && Z.play.fin) ? sentence(v, p) : null,
+    ink = type && lp.fade && !Z.play && cur ? inkParts(v) : [],
+    out = type && v.includes('~~') ? [...v.matchAll(SPAN)].map((m) => [m.index, m.index + m[0].length]) : [],
+    show = !!S || ink.length > 0;
+  zen.classList.toggle('sent', !!S);
+  zen.classList.toggle('mir', show);
+  if (!show && !out.length) return [v.slice(0, p), mk, v.slice(p)];
+  const cuts = [...new Set([0, p, v.length, ...(S || []), ...ink.flatMap((x) => [x.a, x.b]), ...out.flat()])].sort((a, b) => a - b),
+    o = p === 0 ? [mk] : [];
+  let i = 0,
+    j = 0;
+  for (let c = 0; c + 1 < cuts.length; c++) {
+    const a = cuts[c],
+      b = cuts[c + 1];
+    while (i < out.length && out[i][1] <= a) i++;
+    while (j < ink.length && ink[j].b <= a) j++;
+    const gone = i < out.length && out[i][0] <= a;
+    if (gone || show) {
+      const e = document.createElement(gone ? 's' : 'span');
+      e.textContent = v.slice(a, b);
+      if (show) {
+        e.className = S && (a < S[0] || a >= S[1]) ? 'zi un' : 'zi';
+        if (j < ink.length && ink[j].a <= a) e.style.setProperty('--a', ink[j].k.toFixed(2));
+      }
+      o.push(e);
+    } else o.push(v.slice(a, b));
+    if (b === p) o.push(mk);
   }
-  return r;
+  return o;
 }
 
 /* A ribbon that fades: what you type gets paler, until you put in a fresh one. Only how it looks, never the note. */
@@ -3457,28 +3606,20 @@ function freshRibbon() {
   if (Z.snd) clack('line');
   place();
 }
-function fadeStops(top) {
-  const v = zt.value,
-    len = v.length,
-    o = ['#000 0'],
-    y = (p, low) => {
-      const r = lineAt(p).getBoundingClientRect();
-      return ((low ? r.bottom + 6 : r.top - 6) - top).toFixed(0);
-    },
-    stop = (a, h) => o.push(`rgb(0 0 0/${a.toFixed(3)}) calc(var(--sy,0px) + ${h}px)`);
+// Parts of the text with how dark their ink is. They end at spaces, because Arabic letters belong together.
+function inkParts(v) {
+  ribbon();
+  const o = [];
   RB.seg.forEach((s, i) => {
-    const e = i + 1 < RB.seg.length ? RB.seg[i + 1].p : len;
-    if (e < s.p || (e === s.p && (!i || i + 1 < RB.seg.length))) return;
-    // A fresh ribbon shows at once, on the whole line. In a note from before, the old lines keep their ink.
-    const h = y(s.p, !i && s.p > 0 && v[s.p - 1] !== '\n');
-    stop(i ? pale(RB.seg[i - 1].u + s.p - RB.seg[i - 1].p) : 1, h);
-    stop(pale(s.u), h);
-    const full = s.p + INK - s.u;
-    if (full > s.p && full < e) stop(pale(INK), y(full));
-    // It ends where the next ribbon begins: above the line that got a fresh one
-    stop(pale(s.u + e - s.p), y(e, i + 1 === RB.seg.length));
+    const e = i + 1 < RB.seg.length ? RB.seg[i + 1].p : v.length;
+    for (let a = s.p; a < e; ) {
+      let b = s.u + a - s.p >= INK ? e : Math.min(e, a + 50);
+      while (b < e && !/\s/.test(v[b])) b++;
+      o.push({ a, b, k: pale(s.u + (a + Math.min(b, a + 50)) / 2 - s.p) });
+      a = b;
+    }
   });
-  return `linear-gradient(${o.join(',')}${o.length < 2 ? ',#000' : ''})`;
+  return o;
 }
 
 /* Light on one sentence */
@@ -3499,54 +3640,6 @@ function sentence(v, p) {
   while (a < b && /\s/.test(v[a])) a++;
   return a < b ? [a, b] : null;
 }
-function sentenceLight(top) {
-  const S = sentence(zt.value, zt.selectionEnd);
-  if (!S) return false;
-  const L = [];
-  for (const r of lineAt(...S).getClientRects()) {
-    if (!r.width) continue;
-    const l = L.find((x) => Math.abs(x.t + x.b - r.top - r.bottom) < 12);
-    if (l) {
-      l.l = Math.min(l.l, r.left);
-      l.r = Math.max(l.r, r.right);
-    } else L.push({ l: r.left, r: r.right, t: r.top, b: r.bottom });
-  }
-  if (!L.length) return false;
-  L.sort((a, b) => a.t - b.t);
-  // First line, last line, and everything between them as one block
-  const box = [L[0], L[L.length - 1]];
-  if (L.length > 2) {
-    const M = L.slice(1, -1);
-    box.push({
-      l: Math.min(...M.map((x) => x.l)),
-      r: Math.max(...M.map((x) => x.r)),
-      t: M[0].t,
-      b: M[M.length - 1].b,
-    });
-  } else box.push(box[0]);
-  const left = zs.getBoundingClientRect().left;
-  box.forEach((x, i) => {
-    zen.style.setProperty(
-      `--p${i}`,
-      `${(x.l - left - 3).toFixed(1)}px calc(var(--sy,0px) + ${(x.t - top - 5).toFixed(1)}px)`,
-    );
-    zen.style.setProperty(`--q${i}`, `${(x.r - x.l + 8).toFixed(1)}px ${(x.b - x.t + 10).toFixed(1)}px`);
-  });
-  return true;
-}
-// Runs each time the cursor finds its place
-function extras(title) {
-  const type = Z.mode === 'type',
-    top = zs.getBoundingClientRect().top - zs.scrollTop;
-  zen.classList.toggle('sent', !!(type && lp.sent && !title && sentenceLight(top)));
-  let f = '';
-  if (type && lp.fade && !Z.play && cur) {
-    ribbon();
-    f = fadeStops(top);
-  }
-  f ? zen.style.setProperty('--fd', f) : zen.style.removeProperty('--fd');
-}
-
 /* Replay: the note types itself again, as a small performance. The note is only read, never changed. */
 // Every step knows how long it rests afterwards. The rhythm comes from the words.
 function replayOps(b) {
