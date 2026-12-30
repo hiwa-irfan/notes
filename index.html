@@ -6817,9 +6817,18 @@ dialog[open]::backdrop {
   margin: 10px 0 4px;
 }
 /* On a dark page a window needs an edge to stand out */
-dialog:modal:not(#zen, #ink, #al, #pv) {
+dialog:modal:not(#zen, #ink, #al, #pv, #rd) {
   outline: 1px solid var(--ring);
   outline-offset: -1px;
+}
+/* A note that fills the whole screen has nothing to stand out from */
+dialog#ed.full:modal {
+  outline: 0;
+}
+@media (max-width: 820px) {
+  dialog#ed:modal {
+    outline: 0;
+  }
 }
 .pk {
   overflow-wrap: anywhere;

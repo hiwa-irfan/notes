@@ -16,6 +16,11 @@ with sync_playwright() as p:
     g.fill('#et','');g.focus('#et');g.keyboard.insert_text('Pasted\nin two');W(150);ck(k+'a pasted title stays one line of text',g.input_value('#et')=='Pasted in two',g.input_value('#et'))
     g.keyboard.press('Enter');W(300);ck(k+'Enter goes to the text',J("document.activeElement.id")=='ex' and g.input_value('#et')=='Pasted in two');g.keyboard.type('body');g.keyboard.press('Escape');W(500);ck(k+'saved','Pasted in two' in g.inner_text('#v'))
     ck(k+'nothing sticks out',J("document.documentElement.scrollWidth<=innerWidth"));c.close()
+  # A thin edge belongs round a small window, not round one that fills the screen
+  for w,h in((360,780),(820,1180),(1000,800)):
+    g=b.new_context(viewport={'width':w,'height':h},service_workers='block').new_page();g.goto('http://localhost:8821/');g.wait_for_timeout(500)
+    O=lambda d,full=False:g.evaluate("([i,f])=>{const d=document.querySelector(i);d.classList.toggle('full',f);d.showModal();const s=getComputedStyle(d),o=s.outlineStyle!='none'&&parseFloat(s.outlineWidth)>0;d.close();d.classList.remove('full');return o}",[d,full])
+    ck(f'{w}: no frame round a full screen note',not O('#ed',True) and (w>820 or not O('#ed')));ck(f'{w}: no frame round the reading page',not O('#rd'));ck(f'{w}: small windows keep their edge',O('#so') and (w<=820 or O('#ed')));g.context.close()
   # The dot means the same in every theme
   g=b.new_context(service_workers='block').new_page();g.goto('http://localhost:8821/');g.wait_for_timeout(500);C=lambda t:g.evaluate("t=>{Look.set({theme:t});const s=getComputedStyle(document.documentElement);return ['--wait','--ok','--busy','--bad'].map(k=>s.getPropertyValue(k))}",t);ck('status colours are the same in Vine',C('snow')==C('vine') and all(C('vine')),C('vine'))
 print(er[:3],'FAILS',bad+len(er))
