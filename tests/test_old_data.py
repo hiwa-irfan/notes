@@ -8,7 +8,7 @@ def ck(n,c,x=''):
 git=lambda *a:subprocess.run(['git','-C',ROOT,*a],capture_output=True)
 OLD=[c for c in('3aeda50','219b0c0','e8b27ec','859911b') if git('cat-file','-e',c).returncode==0]
 if not OLD:print('no older versions here, nothing to test')
-HK=lambda s:s.rstrip()[:-1]+"window.T={get N(){return N},get BIN(){return BIN},save,saveNow,draw,sync,SY,due,toBin};}"
+HK=lambda s:s.rstrip()[:-1]+";window.T={get N(){return N},get BIN(){return BIN},save,saveNow,draw,sync,SY,due,toBin};}"
 with sync_playwright() as p:
   b=p.chromium.launch(executable_path=CHROME)
   for v in OLD:

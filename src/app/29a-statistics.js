@@ -1,13 +1,7 @@
 /* Statistics: what is in the notes, in numbers. Counted here on the device, each time the page opens.
    Words count on the day the note was made, because that is the only day every note has. */
 let SPR = ls('leaves-stats') || 'y';
-const wc = (n) => {
-    if (n._wb !== n.b) {
-      n._wb = n.b;
-      n._wc = words(n);
-    }
-    return n._wc;
-  },
+const wc = words,
   num = (x) => Math.round(x).toLocaleString('en-US'),
   short8 = (x) => (x >= 1e6 ? +(x / 1e6).toFixed(1) + 'M' : x >= 1e4 ? Math.round(x / 1e3) + 'k' : num(x)),
   long8 = (s) => {
@@ -78,7 +72,7 @@ function stats(L0) {
   // Words over time: days, months or years, whichever leaves columns wide enough to touch
   const first = new Date(Math.min(...L.map(made))),
     B = [];
-  const mon = (d, o) => d.toLocaleDateString('en-GB', o);
+  const mon = (d, o) => dtext(d, 'en-GB', o);
   if (SPR === '30')
     for (let i = 0; i < 30; i++) {
       const d = new Date(Y, now.getMonth(), now.getDate() - 29 + i);
@@ -152,7 +146,7 @@ function stats(L0) {
       : '';
   // When: only notes that know their time
   const T = L.filter(timed),
-    hr = (h) => new Date(2026, 0, 1, h).toLocaleTimeString('en-US', { hour: 'numeric' }),
+    hr = (h) => dtext(new Date(2026, 0, 1, h), 'en-US', { hour: 'numeric' }),
     HR8 = Array.from({ length: 24 }, (_, h) => ({ h, v: 0, l: h % 6 ? '' : hr(h).replace(' ', ' ') })),
     WD = Array.from({ length: 7 }, (_, i) => ({ v: 0, nm: mon(new Date(2026, 0, 4 + i), { weekday: 'long' }), l: mon(new Date(2026, 0, 4 + i), { weekday: 'short' }) }));
   T.forEach((n) => HR8[new Date(made(n)).getHours()].v++);

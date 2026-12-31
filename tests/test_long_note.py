@@ -21,7 +21,7 @@ with sync_playwright() as p:
     # a sync while you scroll
     J("()=>{window.MU=0;new MutationObserver(m=>{MU+=m.length;(window.MT=window.MT||[]).push(...m.map(x=>x.target.id+x.target.className+':'+[...x.addedNodes].map(y=>y.outerHTML||y.data).join('').slice(0,150)))}).observe(document.querySelector('.eb'),{childList:true,subtree:true});new MutationObserver(m=>MU+=m.length).observe(document.querySelector('#tg'),{childList:true})}")
     J("document.querySelector('.eb').scrollTop=3000");a=top()
-    D.put('Another.md','new one',parent=fold);J("document.querySelector('[data-a=drive]').click()");Z(200);g.click('[data-y=now]');Z(2500);g.click('[data-y=x]');Z(300);ck(k+'a sync leaves the open note alone',J('MU')==0 and top()==a,(J('MU'),J('window.MT'),top(),a));ck(k+'and it did run',J("document.querySelectorAll('.card').length")>=31,J("document.querySelectorAll('.card').length"))
+    D.put('Another.md','new one',parent=fold);J("document.querySelector('[data-a=drive]').click()");Z(200);g.click('[data-y=now]');Z(2500);g.click('[data-y=x]');Z(300);ck(k+'a sync leaves the open note alone',J('MU')==0 and top()==a,(J('MU'),J('window.MT'),top(),a));ck(k+'and it did run',J("+document.querySelector('#navs [data-v=notes] span').textContent")>=31,J("document.querySelector('#navs [data-v=notes] span').textContent"))
     # touch a word in the middle
     for m in('marker20x','marker47x'):
       J("y=>document.querySelector('.eb').scrollTop+=y-330",Y(m)[1]);x,y,_=Y(m);g.mouse.click(x+3,y+8);Z(450)

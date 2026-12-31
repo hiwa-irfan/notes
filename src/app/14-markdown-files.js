@@ -87,6 +87,7 @@ const unq = (s) => {
       .replace(/[^\p{L}\p{N}_/-]/gu, '')
       .replace(/\/{2,}/g, '/')
       .replace(/^\/|\/$/g, '');
+/** @returns {Read8} */
 function fromText(txt, fn) {
   const o = { t: bare(fn), b: '', g: [], fm: '' };
   txt = txt.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');

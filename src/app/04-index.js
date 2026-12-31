@@ -31,7 +31,7 @@ const on = (n) => (cur === n && docked() ? 'sel' : '') + slc(n);
 // A small view of a note, used inside the pockets
 const mini = (n) => {
   const ls = n.b.match(/^\s*[-*] \[[ xX]\] .*/gm);
-  if (n.img) return `<img src="${esc(pic(n))}" alt=""><b class="mt" dir="auto">${esc(name(n))}</b>`;
+  if (n.img) return `<img${phn(n)} src="${esc(small(n))}" alt=""><b class="mt" dir="auto">${esc(name(n))}</b>`;
   if (n.audio)
     return `<b dir="auto">${esc(name(n))}</b>${wave(n)}${n.b ? `<span dir="auto">${esc(snip(n))}</span>` : ''}`;
   if (ls)
@@ -58,7 +58,7 @@ const day = (n) => {
 const tline = (n) => {
   const p = snip(n),
     g = tagsOf(n);
-  return `<button class="tl2 ${on(n)}" data-f="${esc(n.id)}" data-n="${esc(n.id)}">${n.img ? `<img src="${esc(pic(n))}" alt="">` : ''}<span class="tlm"><b dir="auto">${esc(name(n))}</b>${n.audio && !p ? wave(n) : p ? `<span dir="auto">${esc(p)}</span>` : ''}<small class="tlt"><time datetime="${iso(made(n))}">${clock(made(n))}</time>${edited(n) ? `<time datetime="${iso(n.at)}" title="${full8(n.at)}">Edited ${day({ made: n.at }) === day(n) ? clock(n.at) : dmy(n.at) + ', ' + clock(n.at)}</time>` : ''}</small></span><span class="tld">${g.map((t) => `<i style="${col(t)}" title="${esc(t)}"></i>`).join('')}</span></button>`;
+  return `<button class="tl2 ${on(n)}" data-f="${esc(n.id)}" data-n="${esc(n.id)}">${n.img ? `<img${phn(n)} src="${esc(small(n))}" alt="">` : ''}<span class="tlm"><b dir="auto">${esc(name(n))}</b>${n.audio && !p ? wave(n) : p ? `<span dir="auto">${esc(p)}</span>` : ''}<small class="tlt"><time datetime="${iso(made(n))}">${clock(made(n))}</time>${edited(n) ? `<time datetime="${iso(n.at)}" title="${full8(n.at)}">Edited ${day({ made: n.at }) === day(n) ? clock(n.at) : dmy(n.at) + ', ' + clock(n.at)}</time>` : ''}</small></span><span class="tld">${g.map((t) => `<i style="${col(t)}" title="${esc(t)}"></i>`).join('')}</span></button>`;
 };
 const ord = (ns) =>
   [...ns].sort(
@@ -77,7 +77,8 @@ function index(L) {
     const K = gf && KN.find((k) => k[0] === gf),
       ns = ord(tag ? L : L.filter((n) => kind(n) === gf)),
       ti = tag || K[1];
-    v.innerHTML =
+    page8(
+      v,
       `<div class="ih" style="${tag ? col(tag) : ''}"><button class="ic" data-a="up" aria-label="${tag.includes('/') ? 'Back to ' + esc(upOf(tag)) : 'Back to the whole index'}">${ico('back')}</button><h2 dir="auto">${tag ? pathName(tag) : esc(ti)}</h2><small>${ns.length} ${ns.length === 1 ? 'note' : 'notes'}</small>${tag && !yr(tag) ? `<button class="tb8 tmv" data-a="tagmove">Rename or move</button><button class="tb8 tpn" data-a="tagpin" aria-pressed="${pinned().includes(tag)}">${pinned().includes(tag) ? 'Pinned' : 'Pin'}</button>` : ''}</div>${tag ? innerTags(L) : ''}<div class="sb" role="group" aria-label="Order">${[
         ['at', 'Last edited'],
         ['c', 'Created'],
@@ -87,7 +88,8 @@ function index(L) {
       ]
         .map(([k, l]) => `<button data-s="${k}" aria-pressed="${so === k}">${l}</button>`)
         .join('')}</div>` +
-      (ns.length ? '<div class="wall" id="w3"></div>' : '<div class="none">No notes match.</div>');
+      (ns.length ? '<div class="wall" id="w3"></div>' : '<div class="none">No notes match.</div>'),
+    );
     if (ns.length) wall($('w3'), ns);
     return;
   }
@@ -116,18 +118,20 @@ function index(L) {
       });
     let mo = '',
       t0 = new Date().setHours(0, 0, 0, 0);
-    v.innerHTML =
-      head +
-      `<div class="tm">${[...days]
-        .map(([d, ns]) => {
+    v.innerHTML = head + '<div class="tm"></div>';
+    strand8(
+      v.querySelector('.tm'),
+      [...days].map(([d, ns]) => {
           const D0 = new Date(d),
-            m = D0.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }),
+            m = dtext(D0, 'en-GB', { month: 'long', year: 'numeric' }),
             nm = m !== mo;
           mo = m;
-          return `${nm ? `<h3 class="tmo">${m}</h3>` : ''}<section class="td ${d === t0 ? 'now' : ''}"><div class="dd"><b>${D0.getDate()}</b><small>${d === t0 ? 'Today' : D0.toLocaleDateString('en-GB', { weekday: 'short' })}</small></div><div class="dn">${ns.map(tline).join('')}</div></section>`;
-        })
-        .join('')}</div>`;
-    vineOnto(v.querySelector('.tm'));
+          return [
+            ns.length,
+            () => `${nm ? `<h3 class="tmo">${m}</h3>` : ''}<section class="td ${d === t0 ? 'now' : ''}"><div class="dd"><b>${D0.getDate()}</b><small>${d === t0 ? 'Today' : dtext(D0, 'en-GB', { weekday: 'short' })}</small></div><div class="dn">${ns.map(tline).join('')}</div></section>`,
+          ];
+        }),
+    );
     return;
   }
   if (grp === 'az') {

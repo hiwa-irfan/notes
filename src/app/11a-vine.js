@@ -73,7 +73,7 @@ function vineIn(el, bits) {
 }
 // When a note slides to another place, its leaf goes along
 function vineMove(id, k, o) {
-  for (const x of document.querySelectorAll(`.vine [data-l="${CSS.escape(id)}"]`)) an(x, k, o);
+  return [...document.querySelectorAll(`.vine [data-l="${CSS.escape(id)}"]`)].map((x) => an(x, k, o));
 }
 // The stem in pieces of the same length as the drawings
 const stemBits = (X, y0, y1, w) => {
@@ -179,7 +179,13 @@ const vineLen = (el) => (el.classList.contains('tm') ? 1 : [...el.children].redu
   });
 // Called while a long page fills up: if you are near the end of the vine, it goes on at once
 function vineNear(el) {
-  if (vineOn() && el.vh && el.offsetHeight > el.vh + 40 && el.getBoundingClientRect().top + el.vh < innerHeight * 2.5) vine(el);
+  if (!vineOn() || !el.vh || el.offsetHeight <= el.vh + 40 || el.getBoundingClientRect().top + el.vh >= innerHeight * 2.5) return;
+  // On a very long page it takes some time, so it waits a little longer before it goes on
+  const t = performance.now();
+  if (t - (el.vt || 0) < (el.vms || 0) * 3) return;
+  vine(el);
+  el.vt = performance.now();
+  el.vms = el.vt - t;
 }
 let vineT = 0;
 const vineQ = new Set();

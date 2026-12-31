@@ -225,6 +225,8 @@ if (
     flip,
     all: () => [...BASE, ...S.mine],
     dark: () => S.mode === 'dark' || (S.mode === 'device' && mq.matches),
+    // Changes when the letters get another size or shape
+    font8: () => S.font + ' ' + S.theme,
     now: () => L.all().find((t) => t.id === S.theme) || BASE[1],
     pal: (t) => (L.dark() ? t.d : t.l),
     // The card colours of a theme: six, seven if they go by topic, or none if all its cards look the same
@@ -282,6 +284,8 @@ if (
     },
   });
   L.apply();
+  // The chosen font starts loading right away, before anything asks for it
+  if (document.fonts) document.fonts.load('16px ' + el.style.getPropertyValue('--ui')).catch(() => {});
   mq.addEventListener('change', () => {
     L.apply();
     L.redraw && L.redraw();

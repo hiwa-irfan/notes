@@ -5,7 +5,7 @@ from fake_drive import *
 bad=0;er=[]
 def ck(n,c,x=''):
   global bad;print(('ok   ' if c else 'FAIL ')+n,'' if c else str(x)[:400],flush=True);bad+=not c
-SRC=open(ROOT+'/app.js').read().rstrip();SRC=SRC[:-1]+"window.T={get N(){return N},sync,SY,kvGet};}"
+SRC=open(ROOT+'/app.js').read().rstrip();SRC=SRC[:-1]+";window.T={get N(){return N},sync,SY,kvGet};}"
 class Dr(Drive):
   noabout=False;mail='me@example.com';seq=()
   def handle(s,route):

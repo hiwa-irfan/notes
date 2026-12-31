@@ -27,6 +27,27 @@ const blobIt = async (d) => {
     } catch (e) {}
   return b || null;
 };
+// Only the photos you come across are opened, so the others are brought to this device one by one in the background.
+// That way every photo is here when there's no internet.
+let HERE = null,
+  kpr = false;
+async function keepPhotos() {
+  if (kpr || document.hidden || !navigator.onLine || !SY.folder || SY.run || !N.some((n) => n.img && n.img.id)) return;
+  kpr = true;
+  try {
+    if (!HERE) HERE = new Set(await tx('media', 'readonly', (s) => s.getAllKeys()));
+    let no = 0;
+    for (const n of N.slice()) {
+      const d = n.img;
+      if (!d || d instanceof Blob || !d.id || HERE.has(d.n)) continue;
+      if (document.hidden || !navigator.onLine || SY.run || no > 3) break;
+      (await blobIt(d)) ? HERE.add(d.n) : no++;
+      await nap(120);
+    }
+  } catch (e) {}
+  kpr = false;
+}
+setInterval(keepPhotos, 20000);
 async function shrink(f) {
   try {
     const b = await createImageBitmap(f),

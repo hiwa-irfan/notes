@@ -7,6 +7,7 @@ const BID = (window.LEAVES || {}).client || '',
   PATH = location.pathname.replace(/index\.html$/i, ''),
   HOME = location.origin + (/\.github\.io$/.test(location.hostname) ? PATH.toLowerCase() : PATH),
   SCOPE = 'https://www.googleapis.com/auth/drive';
+/** @type {Sync8} */
 const SY = {
   folder: null,
   auth: null,

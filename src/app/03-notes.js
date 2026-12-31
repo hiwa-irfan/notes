@@ -1,17 +1,17 @@
 // Every note has two times: when it was made and when it was last changed
 const made = (n) => n.made || n.at,
   edited = (n) => n.at - made(n) > 6e4,
-  clock = (t) => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }),
+  clock = (t) => dtext(t, 'en-US', { hour: 'numeric', minute: '2-digit' }),
   dmy = (t, y) => {
     const d = new Date(t);
-    return d.toLocaleDateString('en-GB', {
+    return dtext(d, 'en-GB', {
       day: 'numeric',
       month: 'short',
       ...(y || d.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}),
     });
   },
   full8 = (t) =>
-    new Date(t).toLocaleDateString('en-GB', { weekday: 'short' }) + ' ' + dmy(t, 1) + ', ' + clock(t);
+    dtext(t, 'en-GB', { weekday: 'short' }) + ' ' + dmy(t, 1) + ', ' + clock(t);
 const iso = (t) => {
   const d = new Date(t),
     o = -d.getTimezoneOffset(),
@@ -177,10 +177,10 @@ async function fetchMedia(n, k) {
     }
     if (b && n[k] === d) {
       n[u] = URL.createObjectURL(b);
+      if (k === 'img') shown8(d.n, n[u]);
       clearTimeout(mdt);
       mdt = setTimeout(() => {
         if (cur && (cur.img || cur.audio) && $('ed').open && !write) ed(true);
-        if (!cur || docked()) draw();
       }, 140);
     }
   } catch (e) {}
@@ -190,13 +190,81 @@ const pic = (n) =>
       ? ''
       : n.img instanceof Blob
         ? n.url || (n.url = URL.createObjectURL(n.img))
-        : n.url || (fetchMedia(n, 'img'), BLANK),
+        : n.url || (fetchMedia(n, 'img'), SMALL.get(n.img.n) || BLANK),
   snd = (n) =>
     !n.audio
       ? ''
       : n.audio instanceof Blob
         ? n.aurl || (n.aurl = URL.createObjectURL(n.audio))
         : n.aurl || (fetchMedia(n, 'audio'), '');
+/* Cards show a small copy of a photo, made once and kept on this device. The photo itself is only opened with its note. */
+const SMALL = new Map(),
+  SMT = new Map(),
+  SMQ = [];
+let smr = false;
+async function smallOf(b) {
+  if (b.type === 'image/gif') return b;
+  const m = await createImageBitmap(b),
+    k = 640 / m.width;
+  if (k >= 1 || b.size < 6e4) {
+    m.close && m.close();
+    return b;
+  }
+  const c = document.createElement('canvas');
+  c.width = 640;
+  c.height = Math.max(1, Math.round(m.height * k));
+  const g = c.getContext('2d');
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(m, 0, 0, c.width, c.height);
+  m.close && m.close();
+  return (await new Promise((r) => c.toBlob(r, b.type === 'image/jpeg' ? 'image/jpeg' : 'image/png', 0.82))) || b;
+}
+// One photo at a time, the ones that were asked for last first: those are on the screen now
+async function smallRun() {
+  if (smr) return;
+  smr = true;
+  while (SMQ.length) {
+    const d = SMQ.pop();
+    if (SMALL.has(d.n)) continue;
+    try {
+      let s = await mGet('small:' + d.n);
+      if (!s) {
+        const b = await blobIt(d);
+        if (!b) continue;
+        s = await smallOf(b).catch(() => b);
+        if (s !== b) await mPut('small:' + d.n, s).catch(() => {});
+      }
+      const u = URL.createObjectURL(s);
+      SMALL.set(d.n, u);
+      shown8(d.n, u);
+    } catch (e) {}
+  }
+  smr = false;
+}
+const small = (n) => {
+  const d = n.img;
+  if (!d || d instanceof Blob || isInk(d)) return pic(n);
+  if (SMALL.has(d.n)) return SMALL.get(d.n);
+  if (!(Date.now() - SMT.get(d.n) < 8000)) {
+    SMT.set(d.n, Date.now());
+    SMQ.push(d);
+    smallRun();
+  }
+  return n.url || BLANK;
+};
+const phn = (n) => (n.img && n.img.n ? ` data-ph="${esc(n.img.n)}"` : '');
+// A photo has arrived: only its own pictures change, the page isn't drawn again
+function shown8(name, u) {
+  const v = $('v'),
+    was = esc(BLANK);
+  for (const i of v.querySelectorAll(`[data-ph="${CSS.escape(name)}"]`)) {
+    if (i.getAttribute('src') !== BLANK) continue;
+    i.src = u;
+    const c = i.closest('.card');
+    if (c && c.h8) c.h8 = c.h8.replace(was, u);
+    else if (v.h8) v.h8 = v.h8.replace(was, u);
+  }
+}
 const isLoose = (n) => !n.lk && !tagsOf(n).some((t) => !yr(t));
 const listDone = (b) => {
   const m = b.match(/^\s*[-*] \[[ xX]\]/gm);
@@ -235,7 +303,7 @@ function card(n) {
   if (isInk(n.img))
     return (
       o.replace('card photo', 'card inkc') +
-      `<img src="${esc(pic(n))}" alt="Handwriting">${n.t ? `<h3 dir="auto">${esc(n.t)}</h3>` : ''}${n.b.trim() ? `<div class="t md" dir="auto">${q && !n.bin ? hitline(n) : md(n.b)}</div>` : ''}${f}</div>`
+      `<img${phn(n)} src="${esc(pic(n))}" alt="Handwriting">${n.t ? `<h3 dir="auto">${esc(n.t)}</h3>` : ''}${n.b.trim() ? `<div class="t md" dir="auto">${q && !n.bin ? hitline(n) : md(n.b)}</div>` : ''}${f}</div>`
     );
   if (k === 'photo') {
     const d =
@@ -246,7 +314,7 @@ function card(n) {
         .slice(0, 60);
     return (
       o +
-      `<img src="${esc(pic(n))}" alt="">${n.im && n.im.length ? `<span class="mor">+${n.im.length}</span>` : ''}<div class="cp">${n.t ? `<h3 dir="auto">${esc(n.t)}</h3>` : ''}${d ? `<p dir="auto">${esc(d)}</p>` : ''}${when(n)}</div></div>`
+      `<img${phn(n)} src="${esc(small(n))}" alt="" decoding="async">${n.im && n.im.length ? `<span class="mor">+${n.im.length}</span>` : ''}<div class="cp">${n.t ? `<h3 dir="auto">${esc(n.t)}</h3>` : ''}${d ? `<p dir="auto">${esc(d)}</p>` : ''}${when(n)}</div></div>`
     );
   }
   if (k === 'voice')
@@ -286,34 +354,169 @@ function play(id) {
   }
   draw();
 }
-let wt = 0;
+/* The wall. Only the notes near the screen are on the page, and the rest join while you scroll.
+   When it's drawn again, a card that looks the same is used again, so nothing blinks and little has to be worked out. */
+let POOL = new Map(),
+  FTN = 0,
+  WALLS = [];
+// Before the page is drawn again: which cards are there
+const wallKeep = () => {
+  POOL = new Map();
+  WALLS.forEach((w) => w.end());
+  for (const w of WALLS)
+    if (w.el.isConnected)
+      for (const c of w.cols)
+        for (const e of c.children) POOL.set(e.dataset.n, e);
+  WALLS = [];
+};
+// A font that arrives late changes how high the notes are
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => FTN++);
+const bare8 = document.createElement('template');
 function wall(el, ns) {
   const w = el.clientWidth,
     k = Math.max(w < 300 ? 1 : 2, Math.floor((w + 14) / 246));
-  el.innerHTML = '<div></div>'.repeat(k);
-  const c = [...el.children];
-  const put = (n) => {
-      const m = c.reduce((a, b) => (b.offsetHeight < a.offsetHeight - 4 ? b : a));
-      m.insertAdjacentHTML('beforeend', card(n));
-    },
-    me = wt;
+  let cols = [...el.children].filter((x) => x.tagName === 'DIV');
+  if (cols.length !== k) {
+    el.innerHTML = '<div></div>'.repeat(k);
+    cols = [...el.children];
+  }
+  if (!vineOn()) el.querySelectorAll(':scope>.vine').forEach((x) => x.remove());
+  const gap = parseFloat(getComputedStyle(cols[0]).rowGap) || 0,
+    top = el.getBoundingClientRect().top + scrollY,
+    H = Array(k).fill(0),
+    at = Array(k).fill(0),
+    old = POOL,
+    // A card keeps the height it was placed with, so the notes stay in their columns. A new width or font makes them measure again,
+    // and so does a wall that became uneven because of its photos.
+    f = Look.font8() + FTN,
+    even = cols.map((c) => c.offsetHeight),
+    look = Math.max(...even) - Math.min(...even) > 700 ? {} : w + f;
   let i = 0;
-  // What you can see comes first, the rest follows in small batches
-  const far = Math.max(scrollY, keepY) + innerHeight * 1.6;
-  while (
-    i < ns.length &&
-    (i < k * 3 || i % k || Math.min(...c.map((x) => x.getBoundingClientRect().bottom + scrollY)) < far)
-  )
-    put(ns[i++]);
-  const more = () => {
-    if (me !== wt) return;
-    const t = performance.now();
-    while (i < ns.length && performance.now() - t < 7) put(ns[i++]);
-    vineNear(el);
-    if (i < ns.length) setTimeout(more, 12);
+  // Each note goes in the shortest column. A card that's still the same keeps its element and its known height.
+  const put = (n) => {
+    let c = 0;
+    for (let j = 1; j < k; j++) if (H[j] < H[c] - 4) c = j;
+    const html = card(n),
+      o = old.get(n.id),
+      here = cols[c].children[at[c]] || null;
+    let e;
+    if (o && o.h8 === html) {
+      e = o;
+      old.delete(n.id);
+    } else {
+      bare8.innerHTML = html;
+      e = bare8.content.firstElementChild;
+      e.h8 = html;
+    }
+    if (e !== here) cols[c].insertBefore(e, here);
+    if (e.look8 !== look) {
+      e.high8 = e.offsetHeight;
+      e.look8 = look;
+    }
+    H[c] += e.high8 + gap;
+    at[c]++;
   };
-  if (i < ns.length) setTimeout(more, 420);
+  const low = (y) => top + Math.min(...H) < y,
+    // The page is as long as it will be with every note on it, so the scroll bar tells the truth
+    tail = () => {
+      const left = ns.length - i;
+      el.style.marginBottom = left ? Math.round((left / k) * (Math.max(...H) / Math.max(1, i / k)) + 24) + 'px' : '';
+    };
+  // What you can see comes first. Cards that are here already cost little, so those come along.
+  const y = Math.max(scrollY, keepY);
+  while (i < ns.length && (i < k * 3 || i % k || low(y + innerHeight * 1.6) || (old.has(ns[i].id) && low(y + innerHeight * 3.5)))) put(ns[i++]);
+  cols.forEach((c, j) => {
+    while (c.children.length > at[j]) c.lastElementChild.remove();
+  });
+  tail();
+  const W8 = {
+    el,
+    cols,
+    t: 0,
+    more() {
+      W8.t = 0;
+      if (!el.isConnected || i >= ns.length) return;
+      // Photos can have changed where the columns really end
+      const off = Math.min(...cols.map((c) => c.getBoundingClientRect().bottom)) + scrollY - top - Math.min(...H),
+        want = scrollY + innerHeight * 3.5 - off;
+      if (!low(want)) return;
+      const t = performance.now(),
+        // If the end of the notes is already in sight there's no time to lose
+        ms = low(scrollY + innerHeight * 1.2 - off) ? 24 : 7;
+      while (i < ns.length && low(want) && performance.now() - t < ms) put(ns[i++]);
+      tail();
+      vineNear(el);
+      W8.soon(ms > 9 ? 0 : 12);
+    },
+    end() {
+      clearTimeout(W8.t);
+      W8.t = -1;
+    },
+    soon(d) {
+      if (!W8.t && i < ns.length) W8.t = setTimeout(W8.more, d);
+    },
+  };
+  WALLS.push(W8);
+  W8.soon(420);
   vineOnto(el);
+}
+// The same for a long page that goes straight down, such as the timeline. Each part says how many notes it has and how it's drawn.
+function strand8(el, D) {
+  const all = D.reduce((s, d) => s + d[0], 0);
+  let i = 0,
+    done = 0;
+  const end = () => el.getBoundingClientRect().bottom + scrollY,
+    put = () => {
+      let h = '',
+        c = 0;
+      while (i < D.length && c < 16) {
+        c += D[i][0];
+        h += D[i++][1]();
+      }
+      done += c;
+      el.insertAdjacentHTML('beforeend', h);
+    },
+    tail = () => (el.style.marginBottom = i < D.length ? Math.round(((all - done) * el.offsetHeight) / done) + 'px' : ''),
+    far = Math.max(scrollY, keepY) + innerHeight * 1.6;
+  while (i < D.length && (!i || end() < far)) put();
+  tail();
+  const W8 = {
+    el,
+    cols: [],
+    t: 0,
+    more() {
+      W8.t = 0;
+      if (!el.isConnected || i >= D.length) return;
+      const t = performance.now();
+      let n = 0;
+      while (i < D.length && end() < scrollY + innerHeight * 3.5 && performance.now() - t < 12) {
+        put();
+        n++;
+      }
+      if (!n) return;
+      tail();
+      vineNear(el);
+      W8.soon(0);
+    },
+    end() {
+      clearTimeout(W8.t);
+      W8.t = -1;
+    },
+    soon(d) {
+      if (!W8.t && i < D.length) W8.t = setTimeout(W8.more, d);
+    },
+  };
+  WALLS.push(W8);
+  W8.soon(420);
+  vineOnto(el);
+}
+for (const k of ['scroll', 'resize']) addEventListener(k, () => WALLS.forEach((w) => w.soon(0)), { passive: true });
+// Puts a page there, unless exactly the same one is there already. Its walls then only change where they have to.
+function page8(v, html) {
+  if (v.h8 === html && v.f8 && v.f8 === v.firstChild) return;
+  v.innerHTML = html;
+  v.h8 = html;
+  v.f8 = v.firstChild;
 }
 const docked = () => innerWidth >= 1180;
 let od = 0;
@@ -347,9 +550,9 @@ function chrome() {
     `<button data-v="notes" aria-label="Notes" ${view === 'notes' ? 'aria-current="page"' : ''}>${ico('notes')}Notes</button><button data-v="index" aria-label="Index" ${view === 'index' ? 'aria-current="page"' : ''}>${ico('index')}Index</button><button data-v="map" aria-label="Map" ${view === 'map' ? 'aria-current="page"' : ''}>${ico('map')}Map</button><button data-v="stats" aria-label="Statistics" ${view === 'stats' ? 'aria-current="page"' : ''}>${ico('stats')}Stats</button><button class="talk" data-a="talk" aria-label="Talk to make a note">${ico('mic')}</button><button class="pn" data-a="write" aria-haspopup="menu" aria-label="Write. Hold for a quick note">${ico('pen')}</button>`;
 }
 function draw0() {
-  wt++;
   LV++;
   chrome();
+  wallKeep();
   const v = $('v'),
     L = hits();
   if (sim) {
@@ -360,7 +563,8 @@ function draw0() {
   if (view === 'notes') {
     const p = L.filter((n) => n.pin),
       r = L.filter((n) => !n.pin);
-    v.innerHTML =
+    page8(
+      v,
       oldDay() +
       (L.length
         ? (p.length ? '<h2 class="s">Pinned</h2><div class="wall" id="w1"></div>' : '') +
@@ -371,7 +575,8 @@ function draw0() {
           ? '<div class="none">Nothing here. Try another word or tag.</div>'
           : SY.folder
             ? `<div class="none">${SY.run ? 'Reading your folder' : 'No notes yet. Press the pen to write your first one.'}</div>`
-            : '<div class="hero"><h2>Notes that live in your own Google Drive</h2><p>Every note is a plain Markdown file in a folder you choose. Write here or there, and both stay the same.</p><button class="nw" data-a="drive">Connect Google Drive</button><button class="b" data-a="quick">Write first</button></div>');
+            : '<div class="hero"><h2>Notes that live in your own Google Drive</h2><p>Every note is a plain Markdown file in a folder you choose. Write here or there, and both stay the same.</p><button class="nw" data-a="drive">Connect Google Drive</button><button class="b" data-a="quick">Write first</button></div>'),
+    );
     if (p.length) wall($('w1'), p);
     if (r.length) wall($('w2'), r);
   } else if (view === 'index') index(L);
@@ -379,6 +584,7 @@ function draw0() {
   else if (view === 'cols') cols();
   else if (view === 'stats') stats(L);
   else map(L);
+  POOL = new Map();
   fltDraw(L);
   if (SEL.size) selPaint();
 }

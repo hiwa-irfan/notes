@@ -12,6 +12,25 @@ try {
   MI = JSON.parse(localStorage.getItem('leaves-mapoff') || '[]');
 } catch (e) {}
 const plain = (n) => (n.t + '. ' + n.b).replace(/\[\[|\]\]|[*`#>]/g, ' ');
+// The words of a note that say something: the word, its stem and how often. Worked out again only when the note changes.
+const said8 = (n) => {
+  if (n._sb !== n.b || n._st !== n.t) {
+    n._sb = n.b;
+    n._st = n.t;
+    const W = new Map();
+    for (const m of plain({
+      t: /^Voice note, /.test(n.t) ? '' : n.t,
+      b: n.b.replace(/\[\[[^\]]*\]\]/g, ' '),
+    }).matchAll(/\p{L}[\p{L}'’]{3,}/gu)) {
+      const w = m[0].replace(/['’].*$/, '').toLowerCase(),
+        o = W.get(w);
+      if (o) o[2]++;
+      else W.set(w, [w, stem(w), 1]);
+    }
+    n._sw = [...W.values()].filter(([w, s]) => s.length >= 4 && !DULL.has(w) && !DULL.has(s));
+  }
+  return n._sw;
+};
 function terms(L) {
   const M = new Map(),
     own = new Set([
@@ -22,18 +41,11 @@ function terms(L) {
     ]);
   L.forEach((n) => {
     const seen = new Set();
-    for (const m of plain({
-      t: /^Voice note, /.test(n.t) ? '' : n.t,
-      b: n.b.replace(/\[\[[^\]]*\]\]/g, ' '),
-    }).matchAll(/\p{L}[\p{L}'’]{3,}/gu)) {
-      const raw = m[0].replace(/['’].*$/, ''),
-        w = raw.toLowerCase(),
-        s = stem(w);
-      if (s.length < 4 || DULL.has(w) || DULL.has(s)) continue;
+    for (const [w, s, c] of said8(n)) {
       let o = M.get(s);
       if (!o) M.set(s, (o = { s, f: new Map(), ns: [], hits: 0 }));
-      o.hits++;
-      o.f.set(w, (o.f.get(w) || 0) + 1);
+      o.hits += c;
+      o.f.set(w, (o.f.get(w) || 0) + c);
       if (!seen.has(s)) {
         seen.add(s);
         o.ns.push(n);
@@ -90,8 +102,8 @@ const together = (a, b) => {
   });
   return c;
 };
-function insight(L) {
-  const T = terms(L),
+function insight(L, T = terms(L)) {
+  const 
     small = L.length < 40,
     mn = small ? 2 : Math.max(3, Math.ceil(L.length / 90)),
     off = new Set(MI),

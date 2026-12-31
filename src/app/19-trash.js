@@ -1,4 +1,5 @@
 /* Trash. A deleted note waits here for 30 days: on this device, and in a folder called Trash inside the notes folder. */
+/** @type {Note8[]} */
 let BIN = [];
 const MON = 30 * D,
   TKEY = 'leavesDeleted',
@@ -294,11 +295,13 @@ const binHits = () => {
 function trash() {
   const L = binHits(),
     a = shown().length;
-  $('v').innerHTML =
+  page8(
+    $('v'),
     `<div class="trh"><h2>Trash</h2>${a ? '<button class="b" data-a="empty">Empty Trash</button>' : ''}<p>Notes stay here for 30 days, then they are deleted.</p></div>` +
     (L.length
       ? '<div class="wall" id="w4"></div>'
-      : `<div class="none">${a ? 'No notes match.' : 'Trash is empty.'}</div>`);
+      : `<div class="none">${a ? 'No notes match.' : 'Trash is empty.'}</div>`),
+  );
   if (L.length) wall($('w4'), L);
 }
 let bv = null;

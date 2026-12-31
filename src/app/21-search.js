@@ -331,6 +331,23 @@ function similar(n) {
     sim8 = [n.id, h];
   }, 260);
 }
+// While nothing else is going on, every note's words are made ready, so the first search and the first open note don't wait
+function warm8() {
+  const L = [...N].sort((a, b) => b.at - a.at),
+    idle = window.requestIdleCallback || ((f) => setTimeout(() => f({ timeRemaining: () => 6 }), 50));
+  let i = 0;
+  const go = (d) => {
+    while (i < L.length && d.timeRemaining() > 3) {
+      const n = L[i++];
+      if (n.lk) continue;
+      nx8(n);
+      tok8(n);
+      words(n);
+    }
+    if (i < L.length) idle(go);
+  };
+  idle(go);
+}
 /* On this day */
 function oldDay() {
   if (q || tag || fk || fy || ls('leaves-day') === 'off') return '';
@@ -356,7 +373,7 @@ function oldDay() {
   L.sort((a, b) => made(b) - made(a));
   const n = L[(Math.floor(d / D) + dayi) % L.length],
     y = new Date(made(n)).getFullYear();
-  return `<section class="otd" aria-label="${w}"><button class="otb" data-n="${esc(n.id)}">${n.img ? `<img src="${esc(pic(n))}" alt="">` : ''}<span><small>${w} in ${y}</small>${n.t ? `<b dir="auto">${esc(n.t)}</b>` : ''}<span dir="auto">${esc(snip(n) || name(n))}</span></span></button><span class="otx">${L.length > 1 ? '<button class="ic" data-a="daynext" aria-label="Another one" title="Another one">' + XI.next + '</button>' : ''}<button class="ic" data-a="dayoff" aria-label="Hide for today" title="Hide for today">${ico('cross')}</button></span></section>`;
+  return `<section class="otd" aria-label="${w}"><button class="otb" data-n="${esc(n.id)}">${n.img ? `<img${phn(n)} src="${esc(small(n))}" alt="">` : ''}<span><small>${w} in ${y}</small>${n.t ? `<b dir="auto">${esc(n.t)}</b>` : ''}<span dir="auto">${esc(snip(n) || name(n))}</span></span></button><span class="otx">${L.length > 1 ? '<button class="ic" data-a="daynext" aria-label="Another one" title="Another one">' + XI.next + '</button>' : ''}<button class="ic" data-a="dayoff" aria-label="Hide for today" title="Hide for today">${ico('cross')}</button></span></section>`;
 }
 let dayi = 0;
 Object.assign(A, {

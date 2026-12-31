@@ -5,7 +5,7 @@ from fake_drive import *
 bad=0;er=[]
 def ck(n,c,x=''):
   global bad;print(('ok   ' if c else 'FAIL ')+n,'' if c else str(x)[:400],flush=True);bad+=not c
-SRC=open(ROOT+'/app.js').read().rstrip();SRC=SRC[:-1]+"window.T={get N(){return N},get BIN(){return BIN},add,save,saveNow,draw,sync,SY,due,toBin,fromBin,wipeBin,bringIn,useFolder,token};}"
+SRC=open(ROOT+'/app.js').read().rstrip();SRC=SRC[:-1]+";window.T={get N(){return N},get BIN(){return BIN},add,save,saveNow,draw,sync,SY,due,toBin,fromBin,wipeBin,bringIn,useFolder,token};}"
 class Dr(Drive):
   revoked=False;odd=None;rate=0;lose=False;hold=False
   def handle(s,route):

@@ -2,7 +2,7 @@ import os;CHROME=os.environ.get('CHROME') or None;ROOT=os.path.dirname(os.path.d
 from playwright.sync_api import sync_playwright
 # The app is closed at every possible moment around deleting and restoring: a note is always in the notes or in Trash, never in both and never nowhere
 bad=0;er=[]
-SRC=open(ROOT+'/app.js').read().rstrip();SRC=SRC[:-1]+"window.T={get N(){return N},get BIN(){return BIN},add,saveNow,toBin,fromBin};}"
+SRC=open(ROOT+'/app.js').read().rstrip();SRC=SRC[:-1]+";window.T={get N(){return N},get BIN(){return BIN},add,saveNow,toBin,fromBin};}"
 with sync_playwright() as p:
   b=p.chromium.launch(executable_path=CHROME);c=b.new_context(service_workers='block');c.route('**/app.js',lambda r:r.fulfill(body=SRC,content_type='text/javascript'));g=c.new_page();g.on('pageerror',lambda e:er.append(e.stack[:300]));g.goto('http://localhost:8821/');g.wait_for_function('window.T');g.wait_for_timeout(300)
   n=0;W=[]

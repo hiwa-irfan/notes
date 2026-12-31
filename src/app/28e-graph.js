@@ -229,6 +229,7 @@ function map(L0) {
     dim = 0,
     hot = null,
     live = 0,
+    pre = 0,
     C = {},
     old = [];
   const sm = () => W < 620,
@@ -514,6 +515,22 @@ function map(L0) {
   const tick = () => {
     me.raf = 0;
     if (!cv.isConnected || sim !== me) return;
+    if (pre) {
+      const t = performance.now(),
+        end = calm.matches ? 0.013 : 0.34;
+      do {
+        graphStep(P, G.E, al);
+        al *= 0.972;
+      } while (al > end && performance.now() - t < 9);
+      if (al > end && t - pre < 1400) return run();
+      pre = 0;
+      if (cam().auto) fitTo(P, 1.9, true);
+      if (calm.matches) {
+        P.forEach((p) => (p.s = 1));
+        old = [];
+        al = 0;
+      }
+    }
     let more = live > 0;
     if (live > 0) {
       live--;
@@ -618,15 +635,11 @@ function map(L0) {
     old = [...was.values()].filter((p) => !g.V.has(p.id) && p.s > 0.1).slice(0, 400);
     if (nw || fresh) {
       al = Math.max(al, nw > P.length * 0.3 ? 1 : 0.32);
-      // The first rough arranging happens before anything shows
-      const t = performance.now();
-      if (nw > P.length * 0.5) while (al > (calm.matches ? 0.013 : 0.34) && performance.now() - t < (calm.matches ? 900 : 160)) {
-        graphStep(P, G.E, al);
-        al *= 0.972;
-      }
-      if (cam().auto) fitTo(P, 1.9, nw > P.length * 0.5);
-    }
-    if (calm.matches) {
+      // The first rough arranging happens before anything shows, a little in each frame so the page never stands still
+      pre = nw > P.length * 0.5 ? performance.now() : 0;
+      if (cam().auto && !pre) fitTo(P, 1.9);
+    } else pre = 0;
+    if (calm.matches && !pre) {
       P.forEach((p) => (p.s = 1));
       old = [];
       const t = performance.now();
@@ -651,9 +664,9 @@ function map(L0) {
       if (p.k !== 'n') GP.set('any' + p.id, o);
     });
   let Lf = L0;
-  const filt = (fresh) => {
+  const filt = (fresh, ready) => {
     Lf = L0.filter((n) => (!mkf || inTag(n, mkf)) && (!myf || yrOf(n) === myf));
-    I = insight(Lf);
+    I = ready || insight(Lf);
     if (
       (msel && msel[0] === 't' && !I.any.has(msel.slice(2))) ||
       (msel && msel[0] === 'n' && !Lf.some((n) => 'n:' + n.id === msel)) ||
@@ -941,8 +954,32 @@ function map(L0) {
   if (msel && msel[0] === 'p') msel = null;
   size();
   paint();
-  filt();
-  size();
-  bars();
+  const first = (ready) => {
+    filt(false, ready);
+    size();
+    bars();
+  };
+  // The first time, the words of all notes have to be read. The page shows at once and the reading goes in small pieces.
+  if (GP.size || L0.every((n) => n._sb === n.b && n._st === n.t)) first();
+  else {
+    bars();
+    let i = 0;
+    const read = () => {
+      if (sim !== me || !cv.isConnected) return;
+      const t = performance.now();
+      while (i < L0.length && performance.now() - t < 9) said8(L0[i++]);
+      if (i < L0.length) return requestAnimationFrame(read);
+      const L = L0.filter((n) => (!mkf || inTag(n, mkf)) && (!myf || yrOf(n) === myf)),
+        next = (f) => requestAnimationFrame(() => sim === me && cv.isConnected && f());
+      next(() => {
+        const T = terms(L);
+        next(() => {
+          const J = insight(L, T);
+          next(() => first(J));
+        });
+      });
+    };
+    requestAnimationFrame(read);
+  }
   pill(v.querySelector('.mms'), v.querySelector('.mms [aria-pressed=true]'), 'mms');
 }

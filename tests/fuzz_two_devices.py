@@ -2,7 +2,7 @@ import os;ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));CHROM
 import random,sys,re,json,time
 from playwright.sync_api import sync_playwright
 from fake_drive import *
-HOOK="window.T={get N(){return N},add,save,saveNow,sync,SY,due,DEL,MEMO,take:0,toText,fromText,sig,draw,open,get cur(){return cur},rm(id){N=N.filter(n=>n.id!==id);save();draw()}};}"
+HOOK=";window.T={get N(){return N},add,save,saveNow,sync,SY,due,DEL,MEMO,take:0,toText,fromText,sig,draw,open,get cur(){return cur},rm(id){N=N.filter(n=>n.id!==id);save();draw()}};}"
 SRC=open(ROOT+'/app.js').read().rstrip();assert SRC.endswith('}');SRC=SRC[:-1]+HOOK
 class Chaos(Drive):
   pages=None

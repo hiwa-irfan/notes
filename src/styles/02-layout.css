@@ -265,6 +265,15 @@ h2.s {
     0 0 0 1px var(--ring),
     0 3px 12px #1b1d2014;
 }
+/* A finger leaves no pointer behind, so nothing stays lit after a tap */
+@media (hover: none) {
+  .card:hover {
+    box-shadow: 0 0 0 1px var(--edge);
+  }
+  .ic:hover {
+    background: none;
+  }
+}
 .card.sel {
   box-shadow: 0 0 0 2px var(--go);
 }
@@ -652,6 +661,16 @@ button.chip {
   }
   .card.idea .t {
     font-size: 17px;
+  }
+  /* On a small card the words would cover the photo and run out at the top */
+  .card.photo .cp {
+    padding: 34px 14px 12px;
+  }
+  .card.photo :is(h3, p) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
   }
   .wall .vp {
     gap: 10px;

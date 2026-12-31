@@ -3,7 +3,7 @@ from playwright.sync_api import sync_playwright
 bad=0;er=[]
 def ck(n,c,x=''):
   global bad;print(('ok   ' if c else 'FAIL ')+n,'' if c else str(x)[:400],flush=True);bad+=not c
-SRC=open(ROOT+'/app.js').read().rstrip();assert SRC.endswith('}');SRC=SRC[:-1]+"window.T={get N(){return N},put(L){N=L;saveNow();draw()},draw,save,vine};}"
+SRC=open(ROOT+'/app.js').read().rstrip();assert SRC.endswith('}');SRC=SRC[:-1]+";window.T={get N(){return N},put(L){N=L;saveNow();draw()},draw,save,vine};}"
 def notes(n):
   R=random.Random(4);W='quiet harbour lantern orange winter ladder river the and slowly again window paper bird'.split();now=datetime.datetime(2026,12,25,20);L=[]
   for i in range(n):
@@ -12,10 +12,13 @@ def notes(n):
 # Every leaf lies on the edge of its own note, whatever moved
 ON="""()=>{const L=[...document.querySelectorAll('.vine g[transform]')].map(g=>{const r=g.getBoundingClientRect(),m=g.getScreenCTM();return [m.e,m.f,r.width]}).filter(x=>x[2]>7&&x[2]<24);
 const C=[...document.querySelectorAll('.wall .card,.tm .tl2')].map(e=>e.getBoundingClientRect());return {cards:C.length,leaves:L.length,miss:C.filter(r=>!L.some(([x,y])=>(Math.abs(x-r.left)<6||Math.abs(x-r.right)<6)&&y>r.top-1&&y<r.bottom+1)).length}}"""
+# Only the notes near the screen are drawn. Going down to the end brings the rest.
+def every(g,n,s='.card'):
+  while g.locator(s).count()<n:g.evaluate('scrollTo(0,1e9)');g.wait_for_timeout(30)
+  g.evaluate('scrollTo(0,0)');g.wait_for_timeout(500)
 def full(g,t,n):
   g.evaluate("t=>{Look.set({theme:t});window.t0=performance.now();T.draw()}",t)
-  while g.locator('.card').count()<n:g.wait_for_timeout(50)
-  return g.evaluate('performance.now()-t0')
+  every(g,n);return g.evaluate('performance.now()-t0')
 # Is a colour of the vine really on the screen?
 def seen(g,sel):
   from PIL import Image;import io
@@ -33,7 +36,7 @@ with sync_playwright() as p:
     g.evaluate("document.querySelector('[data-a=look]').click()");W(400);g.click('[data-lt=vine]');W(300);g.click('[data-la=x]');W(900+n*2)
     if n>99:
       a=full(g,'snow',n);W(500);z=full(g,'vine',n);print(f'     2,000 notes all on the page: Snow {a/1000:.1f} s, Vine {z/1000:.1f} s');ck(k+'loads about as fast',z<a*1.5+500);W(1500)
-    x=g.evaluate(ON);ck(k+'a leaf on every note',x['cards']==n and x['miss']==0,x);ck(k+'you can see it',seen(g,'#w2')>80,seen(g,'#w2'));ck(k+'nothing sticks out',g.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+    every(g,n);x=g.evaluate(ON);ck(k+'a leaf on every note',x['cards']==n and x['miss']==0,x);ck(k+'you can see it',seen(g,'#w2')>80,seen(g,'#w2'));ck(k+'nothing sticks out',g.evaluate("document.documentElement.scrollWidth<=innerWidth"))
     if n<100:
       # a note grows, the page gets another width, a search
       g.evaluate("document.querySelector('.wall .card .t').style.minHeight='420px'");W(500);x=g.evaluate(ON);ck(k+'follows a note that grows',x['miss']==0,x)
@@ -43,7 +46,7 @@ with sync_playwright() as p:
       g.evaluate("window.v0=document.querySelector('.vine');T.draw()");ck(k+'no gap when drawn again',g.locator('.vine').count()>0)
     else:
       t=g.evaluate("()=>{const e=document.querySelector('#w2'),t=performance.now();T.vine(e);return performance.now()-t}");d=g.evaluate("()=>{const t=performance.now();T.draw();return performance.now()-t}");Look="Look.set({theme:'%s'})";g.evaluate(Look%'snow');W(300);d0=g.evaluate("()=>{const t=performance.now();T.draw();return performance.now()-t}");print(f'     2,000 notes: all of the vine {t:.0f} ms, a redraw {d:.0f} ms, in Snow {d0:.0f} ms');ck(k+'quick',t<150 and d<d0+60,(t,d,d0));g.evaluate(Look%'vine');g.evaluate('T.draw()');W(4000)
-    g.evaluate("document.querySelector('[data-v=index]').click()");W(500);g.evaluate("document.querySelector('[data-gb=date]').click()");W(900);x=g.evaluate(ON);ck(k+'timeline',x['cards']==n and x['miss']==0,x);ck(k+'you can see it there',seen(g,'.tm')>40,seen(g,'.tm'));ck(k+'no empty space below',g.evaluate("()=>{const h=()=>document.documentElement.scrollHeight,a=h();document.querySelectorAll('.vine').forEach(x=>x.style.display='none');const b=h();document.querySelectorAll('.vine').forEach(x=>x.style.display='');return a-b}")<2);ck(k+'timeline fits',g.evaluate("document.documentElement.scrollWidth<=innerWidth"));g.screenshot(path=f'vt{w}_{n}.png')
+    g.evaluate("document.querySelector('[data-v=index]').click()");W(500);g.evaluate("document.querySelector('[data-gb=date]').click()");W(900);every(g,n,'.tl2');W(300);x=g.evaluate(ON);ck(k+'timeline',x['cards']==n and x['miss']==0,x);ck(k+'you can see it there',seen(g,'.tm')>40,seen(g,'.tm'));ck(k+'no empty space below',g.evaluate("()=>{const h=()=>document.documentElement.scrollHeight,a=h();document.querySelectorAll('.vine').forEach(x=>x.style.display='none');const b=h();document.querySelectorAll('.vine').forEach(x=>x.style.display='');return a-b}")<2);ck(k+'timeline fits',g.evaluate("document.documentElement.scrollWidth<=innerWidth"));g.screenshot(path=f'vt{w}_{n}.png')
     g.evaluate("scrollTo(0,99999999)");W(500);g.screenshot(path=f'vb{w}_{n}.png');g.evaluate("scrollTo(0,0)");g.evaluate("document.querySelector('[data-v=notes]').click()");W(900+n*2);g.screenshot(path=f'vn{w}_{n}.png')
     if n<100:
       g.evaluate("document.querySelector('[data-a=look]').click()");W(400);g.screenshot(path=f'vl{w}.png');g.click('[data-la=x]')

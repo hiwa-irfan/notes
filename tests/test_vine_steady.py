@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 bad=0;er=[]
 def ck(n,c,x=''):
   global bad;print(('ok   ' if c else 'FAIL ')+n,'' if c else str(x)[:400],flush=True);bad+=not c
-SRC=open(ROOT+'/app.js').read().rstrip();SRC=SRC[:-1]+"window.T={get N(){return N},set N(x){N=x},draw};}"
+SRC=open(ROOT+'/app.js').read().rstrip();SRC=SRC[:-1]+";window.T={get N(){return N},set N(x){N=x},draw};}"
 def notes(n):
   R=random.Random(4);W='quiet harbour lantern orange winter ladder river the and slowly again window paper bird'.split();now=datetime.datetime(2026,12,25,20);L=[]
   for i in range(n):

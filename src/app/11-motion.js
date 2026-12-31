@@ -52,18 +52,23 @@ const snap = () => {
   });
   return m;
 };
+let FLY = [];
 function flip(old) {
   const ids = new Set(N.map((n) => n.id)),
     now = new Map();
   document.querySelectorAll('#v [data-f]').forEach((e) => now.set(e.dataset.f, e));
   let c = 0;
+  // What was still on its way starts again from where it is now
+  FLY.forEach((a) => a && a.cancel());
+  FLY = [];
   const mv = (id, e, k, o) => {
-    an(e, k, o);
-    if (vineOn()) vineMove(id, k, o);
+    FLY.push(an(e, k, o));
+    if (vineOn()) FLY.push(...vineMove(id, k, o));
   };
-  for (const [id, e] of now) {
-    const r = e.getBoundingClientRect(),
-      o = old.get(id);
+  // Every place is read before anything moves, so the browser works out the page once
+  const at = [...now].map(([id, e]) => [id, e, e.getBoundingClientRect()]);
+  for (const [id, e, r] of at) {
+    const o = old.get(id);
     if (!inView(r) || c > 60) continue;
     c++;
     if (!o)

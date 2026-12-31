@@ -1,6 +1,9 @@
 const V = 'leaves-@@',
   // The part that runs a Whisper model. Kept the first time it's used, and only fetched again when it changes.
   W = 'lv-whisper-%%',
+  // Fonts are kept from one version of the app to the next
+  T = 'lv-fonts-~~',
+  G = ['fonts*'],
   F = [
     './',
     'index.html',
@@ -14,16 +17,20 @@ const V = 'leaves-@@',
   ];
 self.addEventListener('install', (e) =>
   e.waitUntil(
-    caches
-      .open(V)
-      .then((c) => c.addAll(F.map((f) => new Request(f, { cache: 'reload' }))))
-      .then(() => self.skipWaiting()),
+    (async () => {
+      const c = await caches.open(V),
+        t = await caches.open(T),
+        need = [];
+      for (const f of G) if (!(await t.match(f))) need.push(new Request(f, { cache: 'reload' }));
+      await Promise.all([c.addAll(F.map((f) => new Request(f, { cache: 'reload' }))), t.addAll(need)]);
+      await self.skipWaiting();
+    })(),
   ),
 );
 self.addEventListener('activate', (e) =>
   e.waitUntil(
     (async () => {
-      for (const k of await caches.keys()) if ((k.startsWith('leaves-') && k !== V) || (k.startsWith('lv-whisper-') && k !== W)) await caches.delete(k);
+      for (const k of await caches.keys()) if ((k.startsWith('leaves-') && k !== V) || (k.startsWith('lv-whisper-') && k !== W) || (k.startsWith('lv-fonts-') && k !== T)) await caches.delete(k);
       await self.clients.claim();
       for (const c of await self.clients.matchAll()) c.postMessage('new');
     })(),
@@ -70,6 +77,7 @@ self.addEventListener('fetch', (e) => {
         if (r.ok) await w.put(e.request, r.clone()).catch(() => {});
         return apart(r);
       }
+      if (u.pathname.includes('/fonts/')) return apart((await (await caches.open(T)).match(e.request, { ignoreSearch: true })) || (await fetch(e.request)));
       const h = await c.match(
         e.request.mode === 'navigate' && /\/(index\.html)?$/.test(u.pathname) ? 'index.html' : e.request,
         { ignoreSearch: true },

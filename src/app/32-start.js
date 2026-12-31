@@ -123,6 +123,8 @@ async function start() {
   rescue();
   inkRescue().then(() => setTimeout(inkText, 4000));
   setTimeout(textRun, 3000);
+  setTimeout(warm8, 1800);
+  setTimeout(keepPhotos, 9000);
   if (s.length > 1 && matchMedia('(pointer:coarse)').matches && !ls('leaves-held'))
     setTimeout(() => {
       if ($('toast').hidden && view === 'notes' && !document.querySelector('dialog[open]')) {

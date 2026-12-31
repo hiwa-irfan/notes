@@ -1,6 +1,7 @@
-const $ = (i) => document.getElementById(i),
+// Every part has its own type of element, so this one says nothing about it
+const $ = (i: string): any => document.getElementById(i),
   E = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' },
-  esc = (s) => String(s).replace(/[&<>"']/g, (c) => E[c]);
+  esc = (s: any) => String(s).replace(/[&<>"']/g, (c) => E[c as keyof typeof E]);
 const I = {
     dots: '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>',
     col: '<path d="M4 5h9M4 10h9M4 15h5M17 11v8M13 15h8"/>',
@@ -34,17 +35,27 @@ const I = {
     copy: '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5a1.5 1.5 0 0 0-1.5-1.5h-9A1.5 1.5 0 0 0 4 5v9.500A1.500 1.500 0 0 0 5.500 16H8"/>',
     bin: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
   },
-  ico = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
-document.querySelectorAll('[data-i]').forEach((b) => (b.innerHTML = ico(b.dataset.i)));
+  ico = (n: any) => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[n as keyof typeof I]}</svg>`;
+document.querySelectorAll<HTMLElement>('[data-i]').forEach((b) => (b.innerHTML = ico(b.dataset.i)));
 // A tag in the text: #topic, or #topic/inner
 const HTAG = /(^|\s)#([\p{L}\p{N}_-]+(?:\/[\p{L}\p{N}_-]+)*)/gu;
+// Making a date into words is slow the first time and quick after that, so each way of writing it is kept
+const DTF = new Map<string, Intl.DateTimeFormat>(),
+  dtext = (t: number | Date, l: string, o: Intl.DateTimeFormatOptions) => {
+    const k = l + JSON.stringify(o);
+    let f = DTF.get(k);
+    if (!f) DTF.set(k, (f = new Intl.DateTimeFormat(l, o)));
+    return f.format(t);
+  };
+// The device can have come to another time zone
+document.addEventListener('visibilitychange', () => DTF.clear());
 const H = 36e5,
   D = 24 * H;
-let N = [],
+let N: Note8[] = [],
   view = 'notes',
   tag = '',
   q = '',
-  cur = null,
+  cur: Note8 | null = null,
   write = false,
   loose = false,
-  sim = null;
+  sim: any = null;

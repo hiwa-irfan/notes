@@ -65,6 +65,13 @@ A note missing from the folder is only removed here after Drive confirms it was 
 
 For older versions, Leaves asks Drive to keep the last version for good before each new round of editing.
 
+## Staying quick
+
+- **Only what's near the screen is drawn.** The wall and the timeline add notes while you scroll. When something changes, cards that look the same are used again. Because of this, the browser's own "find in page" only finds notes that are drawn. The search in Leaves finds all of them.
+- **Cards show a small copy of a photo.** It's made once and kept on the device as `small:` and the photo's name. The photos themselves are still brought to the device in the background, so they're there without internet.
+- **Long work goes in small pieces.** The map reads and arranges a little in each frame, and the words of your notes are made ready while nothing else is going on.
+- **Fonts are stored apart from the app.** An update doesn't bring them again unless one has changed.
+
 ## Security
 
 | Part | How |
@@ -87,7 +94,8 @@ For older versions, Leaves asks Drive to keep the last version for good before e
 
 | File | What it does |
 |---|---|
-| `index.html` | The page, its styles and fonts |
+| `index.html` | The page and its styles |
+| `fonts/` | The fonts, each loaded when it's used |
 | `app.js` | The app |
 | `look.js` | Themes and fonts, loaded first so the page opens in the right colours |
 | `config.js` | Client IDs and the helper's address |
@@ -102,20 +110,21 @@ For older versions, Leaves asks Drive to keep the last version for good before e
 
 ## Change the app
 
-`index.html`, `app.js`, `look.js` and `sw.js` are built from `src/`. **Don't edit them directly,** because the next build overwrites them.
+`index.html`, `app.js`, `look.js`, `sw.js` and `fonts/` are built from `src/`. **Don't edit them directly,** because the next build overwrites them.
 
 | In `src/` | What's there |
 |---|---|
-| `app/` | The code, one file per feature, such as `19-trash.js` |
+| `app/` | The code, one file per feature, such as `19-trash.js`. Files that end in `.ts` are TypeScript: saving and syncing, where a mistake would cost the most. `types.d.ts` says what a note looks like |
 | `styles/` | The styles, one file per area |
-| `fonts/` | Fonts, which the build puts inside the page |
+| `fonts/` | Fonts, which the build copies |
 | `page.html` | The page itself |
 | `look.js`, `sw.js` | Themes, and offline use |
 | `build.py` | Puts it all together |
+| `package.json`, `tsconfig.json` | The tools for that: esbuild makes the code small, TypeScript checks it |
 
 1. Change a file in `src/`.
-2. Run `python3 src/build.py`. It needs only Python 3, and no packages.
-3. Run `tests/run.sh`. The top of that file says what it needs.
+2. Run `npm ci --prefix src` once, and then `python3 src/build.py`. It needs Python 3 and Node. The app itself still uses no packages.
+3. Run `npm run check --prefix src` to check the types, and then `tests/run.sh`. The top of that file says what it needs.
 4. Commit everything, including the built files. GitHub Pages serves those.
 
 The files in `app/` are joined in the order of their numbers and share one scope. So two files can't both declare the same name at the top level.

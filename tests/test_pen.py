@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 bad=0;er=[]
 def ck(n,c,x=''):
   global bad;print(('ok   ' if c else 'FAIL ')+n,'' if c else str(x)[:300],flush=True);bad+=not c
-SRC=open(ROOT+'/app.js').read().rstrip()[:-1]+"window.T={K,inkView,kc,kl};}"
+SRC=open(ROOT+'/app.js').read().rstrip()[:-1]+";window.T={K,inkView,kc,kl};}"
 JS="""()=>{const l=T.kl;window.ev=(t,id,type,x,y,q,o={})=>{const r=l.getBoundingClientRect();l.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:id,pointerType:type,isPrimary:true,button:0,buttons:t==='pointerup'?0:1,clientX:r.left+x,clientY:r.top+y,pressure:q??(type==='pen'?.5:0),width:20,height:20,...o}))};
 window.fr=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));let id=100;
 window.line=async(P,type='pen')=>{const i=id++;ev('pointerdown',i,type,...P[0]);for(const p of P.slice(1)){ev('pointermove',i,type,...p);if(Math.random()<.4)await fr()}ev('pointerup',i,type,...P.at(-1));await fr()};

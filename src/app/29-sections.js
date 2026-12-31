@@ -2,6 +2,7 @@
 const PIN8 = 'pinned',
   KIN8 = 'kinds';
 let SEC = [],
+  /** @type {any} */
   SED = null;
 const secLive = () => SEC.filter((s) => !s.del && s.id !== PIN8 && s.id !== KIN8).sort((a, b) => a.n - b.n),
   secOf = (t) => secLive().find((s) => s.tags.includes(t)),
@@ -133,7 +134,8 @@ $('sc8').addEventListener('click', (e) => {
     }
   } else if (x === 'del') {
     const s = SED;
-    SED = null;
+    /** @type {any} */
+  SED = null;
     s.del = 1;
     $('sc8').close();
     secSave(s);
@@ -145,6 +147,7 @@ $('sc8').addEventListener('click', (e) => {
 });
 $('sc8').addEventListener('close', () => {
   const s = SED;
+  /** @type {any} */
   SED = null;
   if (!s) return;
   if (!s.name && !s.tags.length && !s.at) {
