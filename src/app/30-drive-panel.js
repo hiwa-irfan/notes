@@ -90,6 +90,13 @@ function syState() {
     SY.last ? 'Checked ' + (ago(SY.last) === 'now' ? 'just now' : ago(SY.last) + ' ago') + '.' : '',
   ];
 }
+// "Waiting" goes from a note as soon as it's in Drive. The page isn't always drawn again after sending.
+const unwait = () =>
+  document.querySelectorAll('#v .wt').forEach((e) => {
+    const c = e.closest('[data-n]'),
+      n = c && N.find((x) => x.id === c.dataset.n);
+    if (n && !due(n)) e.remove();
+  });
 let pst = 0;
 function paintSync() {
   // One already on its way shows the newest state too. Starting over each time would mean never, in a fast sync.
@@ -113,6 +120,7 @@ function paintSync() {
       else if (!typing()) syDraw();
     }
     if ($('ed').open && cur) $('es').textContent = wst8(cur);
+    unwait();
   }, 60);
 }
 const wst8 = (n) =>

@@ -1,4 +1,4 @@
-const V = 'leaves-5b175634cc',
+const V = 'leaves-c8908bdc7b',
   // The part that runs a Whisper model. Kept the first time it's used, and only fetched again when it changes.
   W = 'lv-whisper-62f63d75a6',
   // Fonts are kept from one version of the app to the next
