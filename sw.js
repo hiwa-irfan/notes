@@ -1,4 +1,4 @@
-const V = 'leaves-470df754ae',
+const V = 'leaves-5b175634cc',
   // The part that runs a Whisper model. Kept the first time it's used, and only fetched again when it changes.
   W = 'lv-whisper-62f63d75a6',
   // Fonts are kept from one version of the app to the next
@@ -49,8 +49,45 @@ const apart = (r) => {
     headers: h,
   });
 };
+// Something was shared to Leaves from another app. It's put away before anything else happens, and the app makes a note of it.
+// What says that it's complete comes last, so half of it is never taken for the whole.
+const take = async (q) => {
+  let ok = 1;
+  try {
+    const f = await q.formData(),
+      c = await caches.open('lv-shared'),
+      at = Date.now(),
+      id = at + Math.random().toString(36).slice(2, 6),
+      files = f.getAll('files').filter((x) => x instanceof File && x.size),
+      s = (k) => f.getAll(k).filter((x) => typeof x === 'string').join('\n');
+    if (files.length || s('title') || s('text') || s('url')) {
+      for (const [i, x] of files.entries())
+        await c.put(`shared/${id}/${i}`, new Response(x, { headers: { 'content-type': x.type || 'application/octet-stream' } }));
+      await c.put(
+        `shared/${id}/meta`,
+        new Response(
+          JSON.stringify({
+            id,
+            at,
+            title: s('title'),
+            text: s('text'),
+            url: s('url'),
+            files: files.map((x) => ({ name: x.name || '', type: x.type })),
+          }),
+        ),
+      );
+    }
+  } catch (x) {
+    ok = 0;
+  }
+  return Response.redirect(new URL(ok ? './?shared=1' : './?shared=no', location).href, 303);
+};
 self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url);
+  if (e.request.method === 'POST' && u.origin === location.origin && u.pathname === new URL('./', location).pathname && u.searchParams.has('share')) {
+    e.respondWith(take(e.request));
+    return;
+  }
   if (
     e.request.method !== 'GET' ||
     u.origin !== location.origin ||

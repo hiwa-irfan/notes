@@ -65,6 +65,10 @@ A note missing from the folder is only removed here after Drive confirms it was 
 
 For older versions, Leaves asks Drive to keep the last version for good before each new round of editing.
 
+## Shared from other apps
+
+On Android the installed app can receive files, text and links (`share_target` in the manifest). `sw.js` puts what was shared in a store called `lv-shared`, and the file that says it's complete comes last. When the app starts, `16a-shared.js` makes notes of it, saves them, and only then empties the store. Each note's id comes from the share, so doing it twice makes nothing twice.
+
 ## Staying quick
 
 - **Only what's near the screen is drawn.** The wall and the timeline add notes while you scroll. When something changes, cards that look the same are used again. Because of this, the browser's own "find in page" only finds notes that are drawn. The search in Leaves finds all of them.

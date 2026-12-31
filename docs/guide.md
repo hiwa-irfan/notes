@@ -3,6 +3,7 @@
 [Back to the front page](../README.md)
 
 - [Install it](#install-it)
+- [Share to Leaves](#share-to-leaves)
 - [Write](#write)
 - [Voice notes](#voice-notes)
 - [Handwriting](#handwriting)
@@ -30,7 +31,23 @@
 
 **iPhone and iPad:** open Leaves in Safari, tap **Share**, then **Add to Home Screen**. Always open it from that icon. Safari and the icon keep separate sign-ins.
 
-On Android, hold the installed icon for shortcuts to a quick note, a voice note and the typewriter. You can also share text or a link from another app to Leaves.
+On Android, hold the installed icon for shortcuts to a quick note, a voice note and the typewriter.
+
+## Share to Leaves
+
+**Android:** in another app, press **Share** and choose **Leaves**. If you don't see it, look under **More**. Leaves has to be installed.
+
+| What you share | What you get |
+|---|---|
+| A screenshot or photo | A note with the picture. Several at once go in one note |
+| A web page | A note with its title and link |
+| Text you selected | A note with that text |
+| A recording | A voice note. Open it to have it written out |
+| A text or Markdown file | A note with what's in it |
+
+The note opens right away, so you can add words or tags. This also works without internet.
+
+**iPhone and iPad** don't let web apps into the share menu. Save a picture or a text file to your Leaves folder in Google Drive instead, and it becomes a note at the next sync.
 
 ## Write
 

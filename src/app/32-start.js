@@ -159,11 +159,12 @@ async function start() {
     }
     paintSync();
   } else if (q0.get('text') || q0.get('title') || q0.get('url')) {
-    const x = [q0.get('text'), q0.get('url')].filter(Boolean).join('\n');
-    add({ t: q0.get('title') || '', b: x });
+    add(sharedText({ title: q0.get('title'), text: q0.get('text'), url: q0.get('url') }));
     draw();
     toast('Saved as a note');
   }
+  if (q0.get('shared') === 'no') toast("That couldn't be saved. Your device may be full. Please share it again.");
+  await inbox().catch(() => {});
   if (h === 'quick') quick();
   else if (h === 'type') zenOpen('type', '');
   else if (h === 'talk') talk();
