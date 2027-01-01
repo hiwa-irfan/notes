@@ -74,7 +74,7 @@ Brackets close themselves: type `(`, `[` or `{` and the other half appears. With
 
 **Pasting** keeps the formatting of web pages, Google Docs, Word and other apps: headings, bold, italic, crossed out, lists, tick boxes, quotes, links, tables and code. Colours, fonts and pictures don't come along, because a note is a plain text file. For the words alone, press **Plain text** in the message that follows, or paste with Ctrl Shift V.
 
-- **Quick note** is a small box for one thought. On a computer, press Ctrl Enter to save it.
+- **Quick note** is a small box for one thought. On a computer, press Ctrl Enter to save it. Under the text you can choose its kind and add tags before you save. If you opened it while looking at one tag, that tag is already there, and the cross takes it off.
 - **Focus** is a blank page with nothing else on it.
 - **Typewriter** is a dark page with a lamp in the cursor. The light goes along with it and shines up over what you just wrote. Scroll back and the whole page can be read. Under **Options** you can change the light, or write on lit paper: Paper, Rose, Sage or Sky. There are three switches too:
     - **No going back:** Backspace crosses out instead of deleting. The words stay in the note as `~~words~~`, and you can tidy up later in the normal editor.
@@ -182,9 +182,9 @@ Type in the search box. It looks in titles, text and tags.
 
 Press a tag in an open note to see every note with it. The cross beside a tag at the bottom takes it off.
 
-**Kinds** say what a note *is*, such as a poem, a story or a journal. Every other tag says what it's *about*. In an open note the kind has its own filled button before the tags: press it to choose or change the kind. In your files a kind is an ordinary tag, so it works in other apps too.
+**Kinds** say what a note *is*, such as a poem, a story or a journal. Every other tag says what it's *about*. In an open note the kind has its own filled button before the tags: press it to choose or change the kind. A quick note has the same button. In your files a kind is an ordinary tag, so it works in other apps too.
 
-**Edit kinds** is in that menu, and beside **Kinds** in the tag list and on the **Index** page. You can add a kind, rename it, put the kinds in your own order, or take one off the list. A new name changes in every note, except locked ones. Taking a kind off the list keeps it as an ordinary tag. The dots beside any tag also have **Make it a kind**.
+**Edit kinds** is in that menu, and beside **Kinds** in the tag list and on the **Index** page. You can add a kind, rename it, drag them by the dots into your own order, or take one off the list. A new name changes in every note, except locked ones. Taking a kind off the list keeps it as an ordinary tag. The dots beside any tag also have **Make it a kind**.
 
 **Tags inside tags:** write a slash, like `story/novel` or `#story/novel`. Opening **story** then shows everything in it, and you can go further in from there. On the map, the outer tag stands for all of them. To move a tag you already use, press the dots beside it in the list, then **Rename or move**. It changes every note with that tag, except locked ones, and you can undo it right after.
 

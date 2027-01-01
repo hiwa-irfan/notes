@@ -44,6 +44,7 @@
   background: transparent;
 }
 .kdl {
+  outline: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 6px;
@@ -140,8 +141,23 @@
   width: 19px;
   height: 19px;
 }
-#kdb .ic:disabled {
-  opacity: 0.25;
+#kdb li {
+  border-radius: 12px;
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+#kdb .grp {
+  width: 40px;
+  min-height: 48px;
+  margin-inline-start: -10px;
+}
+#kdb li.drg {
+  position: relative;
+  z-index: 5;
+  transition: none;
+  background: var(--card);
+  box-shadow:
+    0 0 0 1px var(--ring),
+    0 12px 28px #0000002e;
 }
 .kdf {
   flex: none;
@@ -162,7 +178,8 @@
   opacity: 0.45;
 }
 @media (prefers-reduced-motion: reduce) {
-  .kdc {
+  .kdc,
+  #kdb li {
     transition: none;
   }
 }

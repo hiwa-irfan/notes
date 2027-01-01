@@ -16,9 +16,29 @@
   resize: none;
   font: 400 19px/1.5 var(--read);
   min-height: 116px;
-  max-height: 46vh;
+  max-height: max(116px, min(46vh, calc(100vh - var(--qb, 0px) - 240px)));
   caret-color: var(--go);
   padding: 0;
+}
+#qg {
+  margin-top: 10px;
+  max-height: 88px;
+  overflow-y: auto;
+}
+#qgc {
+  display: contents;
+}
+#qg .tgc8 > span {
+  padding: 0 2px 0 6px;
+}
+.tgc8 [data-qg] {
+  min-width: 34px;
+  padding: 0;
+  font-size: 17px;
+  color: var(--soft);
+}
+.tgc8 [data-qg]:hover {
+  color: var(--ink);
 }
 .qf {
   display: flex;

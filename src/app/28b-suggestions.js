@@ -45,7 +45,7 @@ const rank8 = (s, w) =>
       .sort((a, b) => a[0] - b[0] || a[1] - b[1]);
 // What is being typed at the cursor, if it asks for suggestions
 function acAsk(x) {
-  if (x.id === 'gi') return { k: 'g', w: x.value, a: 0, b: x.value.length };
+  if (x.id === 'gi' || x.id === 'qi') return { k: 'g', w: x.value, a: 0, b: x.value.length };
   if (x.selectionStart !== x.selectionEnd) return null;
   const p = x.selectionStart,
     pre = x.value.slice(0, p),
@@ -60,7 +60,7 @@ function acAsk(x) {
 function acFor(x) {
   const c = acAsk(x);
   // The note can have closed in the meantime
-  if (!c || (c.k === 'g' && !cur)) return acHide();
+  if (!c || (c.k === 'g' && x.id === 'gi' && !cur)) return acHide();
   let L,
     on = 0;
   if (c.k === 'n') {
@@ -74,7 +74,7 @@ function acFor(x) {
   } else {
     const typed = tagf(c.w),
       whole = x.value.slice(c.a, c.b).toLowerCase(),
-      mine = c.k === 'g' ? tagsOf(cur) : [],
+      mine = c.k === 'g' ? tagsOf(x.id === 'qi' ? QN : cur) : [],
       // The word being typed is already in this note, but isn't a tag of yours yet
       half = (t, n) => c.k === 't' && x.id !== 'q' && cur && whole && n === 1 && holds(t, whole) && inTag(cur, t),
       PN = pinned(),
@@ -159,7 +159,8 @@ function acPlace() {
     below = top + H8 - s.b - 12,
     above = s.t - top - 12,
     want = Math.min(268, AC.scrollHeight + 2),
-    up = below < Math.min(want, 170) && above > below;
+    // In the quick note it opens upwards, so that Save stays free
+    up = above > below ? below < Math.min(want, 170) || ac.x.id === 'qi' : ac.x.id === 'qi' && above > 170;
   // Scrolled away with the text
   if (s.b < top - 4 || s.t > top + H8) return acHide();
   AC.style.maxHeight = Math.max(90, Math.min(268, up ? above : below)) + 'px';
@@ -170,6 +171,11 @@ function acPick(i) {
   const { x, c, L } = ac,
     o = L[i];
   acHide();
+  if (x.id === 'qi') {
+    qkTag(o.v);
+    acFor(x);
+    return;
+  }
   if (c.k === 'g') {
     if (!tagsOf(cur).includes(o.v)) {
       cur.g.push(o.v);
@@ -189,10 +195,10 @@ function acPick(i) {
 }
 document.addEventListener('input', (e) => {
   const x = e.target;
-  if (WRT.has(x.id) || x.id === 'q' || x.id === 'gi') acFor(x);
+  if (WRT.has(x.id) || x.id === 'q' || x.id === 'gi' || x.id === 'qi') acFor(x);
 });
 document.addEventListener('focusin', (e) => {
-  if (e.target.id === 'gi') acFor(e.target);
+  if (e.target.id === 'gi' || e.target.id === 'qi') acFor(e.target);
   else if (ac && e.target !== ac.x) acHide();
 });
 document.addEventListener('focusout', (e) => ac && e.target === ac.x && acHide());

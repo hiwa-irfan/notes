@@ -163,8 +163,11 @@ function mvTags(M, say) {
       draw();
       if ($('td8').open) twDraw();
       if ($('kd8').open) kdDraw();
+      if ($('qk').open) qkTags();
     };
   S0.forEach(([s]) => (s.tags = uni(s.tags)));
+  const q0 = QN.g;
+  if ($('qk').open) QN.g = uni(q0);
   tag = tag && mv(tag);
   show();
   if (S0.length) secSave(...S0.map((x) => x[0]));
@@ -176,6 +179,7 @@ function mvTags(M, say) {
     });
     S0.forEach(([s, t]) => (s.tags = t));
     tag = tag0;
+    if ($('qk').open && QN.g.join() === uni(q0).join()) QN.g = q0;
     show();
     if (S0.length) secSave(...S0.map((x) => x[0]));
   });

@@ -15,24 +15,59 @@ const grow = (x) => {
   x.style.height = x.scrollHeight + 'px';
   p.minHeight = '';
 };
+// What the quick note will be: its text, and the kind and tags chosen for it
+const QN = { b: '', g: [] };
+function qkTags() {
+  QN.b = $('qt').value;
+  const h =
+    kindSlot(QN) +
+    QN.g
+      .filter((t) => !isKind(t))
+      .map(
+        (t) =>
+          `<span class="chip tgc8" style="${col(t)}"><span dir="auto">${esc(t)}</span><button data-qg="${esc(t)}" aria-label="Remove tag ${esc(t)}">×</button></span>`,
+      )
+      .join('');
+  if ($('qgc').innerHTML !== h) $('qgc').innerHTML = h;
+  ls('leaves-quick-tags', JSON.stringify(QN.g));
+}
+function qkTag(t) {
+  QN.b = $('qt').value;
+  if (t && !tagsOf(QN).includes(t)) QN.g = [...QN.g, t];
+  $('qi').value = '';
+  qkTags();
+}
 function quick() {
   if ($('zen').open || $('qk').open) return;
   $('qt').value = ls('leaves-quick') || '';
+  $('qi').value = '';
+  // With one tag open, a new note gets that tag, and here you can see it and take it off
+  QN.g = tag ? [tag] : [];
+  if ($('qt').value)
+    try {
+      const g = JSON.parse(ls('leaves-quick-tags'));
+      if (Array.isArray(g)) QN.g = g.map(tagf).filter(Boolean);
+    } catch (e) {}
+  qkTags();
   $('qk').showModal();
   above();
   grow($('qt'));
   $('qt').focus();
 }
 const takeQuick = () => {
-  const b = $('qt').value.trim();
+  // A tag that was typed and not yet added counts too
+  qkTag(tagf($('qi').value));
+  const q = { b: $('qt').value.trim(), g: QN.g };
   $('qt').value = '';
+  QN.g = [];
   ls('leaves-quick', null);
-  return b;
+  ls('leaves-quick-tags', null);
+  return q;
 };
 function quickSave() {
-  const b = takeQuick();
-  if (b) {
-    const n = add({ b });
+  const q = takeQuick();
+  if (q.b) {
+    const n = add(q);
     draw();
     toast('Saved', () => {
       N = N.filter((x) => x !== n);
@@ -44,7 +79,32 @@ function quickSave() {
 $('qt').oninput = () => {
   grow($('qt'));
   ls('leaves-quick', $('qt').value);
+  // A kind typed with # shows on the button too
+  qkTags();
 };
+$('qi').onkeydown = (e) => {
+  if (e.isComposing) return;
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+    e.preventDefault();
+    $('qk').close();
+  } else if (e.key === 'Enter' || e.key === ',') {
+    e.preventDefault();
+    const t = tagf($('qi').value);
+    qkTag(t);
+    // Enter in the empty box goes back to the text
+    t ? acFor($('qi')) : $('qt').focus();
+  }
+};
+// Pressing a button here leaves the cursor, and a phone's keyboard, where it is
+$('qg').addEventListener('mousedown', (e) => e.target.closest('button') && e.preventDefault());
+$('qg').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  e.stopPropagation();
+  if (b.dataset.kd !== undefined) return kindMenu(b);
+  QN.g = QN.g.filter((t) => t !== b.dataset.qg);
+  qkTags();
+});
 $('qt').onkeydown = (e) => {
   if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
     e.preventDefault();
@@ -87,11 +147,11 @@ const Z = {
   zs = $('zs'),
   mk = document.createElement('span'),
   calm = matchMedia('(prefers-reduced-motion:reduce)');
-function zenOpen(mode, text) {
+function zenOpen(mode, text, g) {
   if (mode) Z.mode = mode;
   Z.own = false;
   if (text !== undefined || !cur) {
-    const n = add({ b: text || '' });
+    const n = add({ b: text || '', ...(g && { g }) });
     if ($('ed').open) open(n, true);
     else {
       cur = n;
@@ -580,9 +640,9 @@ for (const D0 of [zen, $('qk')])
     const z = b.dataset.z;
     if (z === 'qsave') $('qk').close();
     else if (z === 'qfocus' || z === 'qtype') {
-      const t = takeQuick();
+      const q = takeQuick();
       $('qk').close();
-      zenOpen(z === 'qtype' ? 'type' : 'focus', t);
+      zenOpen(z === 'qtype' ? 'type' : 'focus', q.b, q.g);
     } else if (z === 'done') zen.close();
     else if (z === 'ribbon') {
       freshRibbon();
